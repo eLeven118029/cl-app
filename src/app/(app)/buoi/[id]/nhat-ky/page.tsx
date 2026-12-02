@@ -1,7 +1,8 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { Block, List, ListItem, Navbar, NavbarBackLink, Page } from 'konsta/react';
+import { Block, List, ListItem, Navbar, Page } from 'konsta/react';
+import { BackButton } from '@/components/Glass';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';
 import { fmtTime } from '@/lib/format';
@@ -16,7 +17,7 @@ export default function SessionLog() {
     .select('id, action, detail, created_at, actor_guest, profiles(display_name)').eq('session_id', id).order('created_at', { ascending: false })) as unknown as { data: Row[] | null; error: unknown }), [id]);
   return (
     <Page>
-      <Navbar title="Nhật ký thay đổi" left={<NavbarBackLink onClick={() => router.back()} />} />
+      <Navbar title="Nhật ký thay đổi" left={<BackButton onClick={() => router.back()} />} />
       {data?.length === 0 && <Block className="opacity-70">Chưa có thay đổi nào.</Block>}
       <List strong inset dividers>
         {data?.map((l) => (

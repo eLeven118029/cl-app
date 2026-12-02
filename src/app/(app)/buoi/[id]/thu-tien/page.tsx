@@ -1,7 +1,8 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { Block, BlockTitle, Button, List, ListItem, Navbar, NavbarBackLink, Page, Preloader } from 'konsta/react';
+import { Block, BlockTitle, Button, List, ListItem, Navbar, Page, Preloader } from 'konsta/react';
+import { BackButton } from '@/components/Glass';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
@@ -55,7 +56,7 @@ export default function Collect() {
 
   return (
     <Page>
-      <Navbar title="Thu tiền" left={<NavbarBackLink onClick={() => router.push(`/buoi/${id}`)} />} />
+      <Navbar title="Thu tiền" left={<BackButton onClick={() => router.push(`/buoi/${id}`)} />} />
       <Block strong inset className="space-y-1">
         <p className="text-lg font-semibold tabular">{fmt(per)}/người · {d.regs.length} người</p>
         <p className="text-sm opacity-70">{done.length}/{d.regs.length} người đã xong</p>

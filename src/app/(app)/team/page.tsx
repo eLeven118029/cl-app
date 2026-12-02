@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   Block, BlockTitle, Button, Chip, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton, Sheet,
 } from 'konsta/react';
+import { GlassButton } from '@/components/Glass';
 import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';
@@ -32,8 +33,8 @@ export default function TeamPage() {
   const [edit, setEdit] = useState<Member | null>(null);
 
   return (
-    <Page className="pb-20">
-      <Navbar title={<TeamSwitcher />} right={canHost(team?.role) ? <Link href="/team/link" className="px-3 text-primary">Mời</Link> : undefined} />
+    <Page className="pb-28">
+      <Navbar title={<TeamSwitcher />} right={canHost(team?.role) ? <GlassButton href="/team/link" className="mr-2">Mời</GlassButton> : undefined} />
       <Block>
         <Segmented strong>
           <SegmentedButton active={tab === 'members'} onClick={() => setTab('members')}>Thành viên</SegmentedButton>

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, BlockTitle, Button, List, ListInput, Navbar, NavbarBackLink, Page } from 'konsta/react';
+import { Block, BlockTitle, Button, List, ListInput, Navbar, Page } from 'konsta/react';
+import { BackButton } from '@/components/Glass';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { fromHHMM, parseK, toHHMM } from '@/lib/format';
@@ -72,7 +73,7 @@ export default function VenueEdit() {
 
   return (
     <Page>
-      <Navbar title={isNew ? 'Thêm địa điểm' : 'Sửa địa điểm'} left={<NavbarBackLink onClick={() => router.back()} />} />
+      <Navbar title={isNew ? 'Thêm địa điểm' : 'Sửa địa điểm'} left={<BackButton onClick={() => router.back()} />} />
       <List strongIos insetIos>
         <ListInput label="Tên sân" placeholder="Sân cầu lông Hoàng Mai" value={name} onChange={(e) => setName(e.target.value)} />
         <ListInput label="Địa chỉ" placeholder="Số nhà, đường, quận" value={address} onChange={(e) => setAddress(e.target.value)} />

@@ -4,8 +4,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  Block, BlockTitle, Button, Dialog, DialogButton, List, ListInput, ListItem, Navbar, NavbarBackLink, Page, Preloader, Sheet,
+  Block, BlockTitle, Button, Dialog, DialogButton, List, ListInput, ListItem, Navbar, Page, Preloader, Sheet,
 } from 'konsta/react';
+import { BackButton, GlassButton } from '@/components/Glass';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
@@ -85,8 +86,8 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
 
   return (
     <Page className="pb-24">
-      <Navbar title={s.title} left={<NavbarBackLink onClick={() => router.push('/buoi')} />}
-        right={<button aria-label="Chia sẻ" className="px-3 text-primary" onClick={share}><IconShare /></button>} />
+      <Navbar title={s.title} left={<BackButton onClick={() => router.push('/buoi')} />}
+        right={<GlassButton onClick={share} label="Chia sẻ" className="mr-2 !px-0 w-11"><IconShare /></GlassButton>} />
 
       <Block strong inset className="space-y-2">
         <div className="flex items-center justify-between gap-2">

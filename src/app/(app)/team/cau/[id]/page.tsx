@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, Button, List, ListInput, Navbar, NavbarBackLink, Page } from 'konsta/react';
+import { Block, Button, List, ListInput, Navbar, Page } from 'konsta/react';
+import { BackButton } from '@/components/Glass';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { parseK } from '@/lib/format';
@@ -69,7 +70,7 @@ export default function ShuttleEdit() {
 
   return (
     <Page>
-      <Navbar title={isNew ? 'Thêm loại cầu' : 'Sửa loại cầu'} left={<NavbarBackLink onClick={() => router.back()} />} />
+      <Navbar title={isNew ? 'Thêm loại cầu' : 'Sửa loại cầu'} left={<BackButton onClick={() => router.back()} />} />
       <Block className="text-center">
         <label className="inline-block cursor-pointer">
           {preview

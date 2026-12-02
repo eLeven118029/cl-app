@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, BlockTitle, Button, Navbar, NavbarBackLink, Page, Preloader } from 'konsta/react';
+import { Block, BlockTitle, Button, Navbar, Page, Preloader } from 'konsta/react';
+import { BackButton } from '@/components/Glass';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { fmt, split } from '@/lib/money';
@@ -54,7 +55,7 @@ export default function CloseSession() {
 
   return (
     <Page className="pb-40">
-      <Navbar title="Chốt buổi" left={<NavbarBackLink onClick={() => router.back()} />} />
+      <Navbar title="Chốt buổi" left={<BackButton onClick={() => router.back()} />} />
       <BlockTitle>Số quả đã dùng</BlockTitle>
       {lines.length === 0 && <Block className="text-amber-600">Team chưa có loại cầu nào. Nhờ quản trị thêm ở tab Team.</Block>}
       <Block className="space-y-3">

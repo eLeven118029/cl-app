@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Block, BlockTitle, Button, Chip, List, ListInput, Navbar, NavbarBackLink, Page } from 'konsta/react';
+import { Block, BlockTitle, Button, Chip, List, ListInput, Navbar, Page } from 'konsta/react';
+import { BackButton } from '@/components/Glass';
 import { useApp } from '@/lib/app-context';
 import { supabase, errorText } from '@/lib/supabase';
 import { shareLink } from '@/lib/share';
@@ -38,7 +39,7 @@ export default function InviteLinkPage() {
 
   return (
     <Page>
-      <Navbar title="Link mời vào team" left={<NavbarBackLink onClick={() => router.back()} />} />
+      <Navbar title="Link mời vào team" left={<BackButton onClick={() => router.back()} />} />
       <BlockTitle>Link có hiệu lực trong</BlockTitle>
       <Block className="flex flex-wrap gap-2">
         {QUICK.map((q) => (

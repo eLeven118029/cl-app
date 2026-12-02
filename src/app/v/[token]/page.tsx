@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Block, BlockTitle, Button, Checkbox, List, ListInput, Navbar, Page, Preloader } from 'konsta/react';
+import { GlassButton } from '@/components/Glass';
 import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
 import { fmtDate, isFullName, PARTS } from '@/lib/format';
@@ -78,8 +79,8 @@ export default function PollPage() {
   return (
     <Page className="pb-10">
       <Navbar title={p.poll.title} subtitle={p.team_name}
-        left={asMember ? <Link href="/buoi" className="px-3 text-primary">Đóng</Link> : undefined}
-        right={<button className="px-3 text-primary text-sm" onClick={share}>Chia sẻ</button>} />
+        left={asMember ? <GlassButton href="/buoi" className="ml-2">Đóng</GlassButton> : undefined}
+        right={<GlassButton onClick={share} className="mr-2">Chia sẻ</GlassButton>} />
       {!asMember && (
         <List strongIos insetIos>
           <ListInput label="Họ và tên của bạn" placeholder="Nguyễn Văn Tuấn" value={name} onChange={(e) => setName(e.target.value)} />

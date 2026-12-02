@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Block, Button, List, ListInput, Navbar, NavbarBackLink, Page } from 'konsta/react';
+import { Block, Button, List, ListInput, Navbar, Page } from 'konsta/react';
+import { BackButton } from '@/components/Glass';
 import { supabase, errorText } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 
@@ -24,7 +25,7 @@ export default function CreateTeam() {
 
   return (
     <Page>
-      <Navbar title="Tạo team" left={<NavbarBackLink onClick={() => router.back()} />} />
+      <Navbar title="Tạo team" left={<BackButton onClick={() => router.back()} />} />
       <List strongIos insetIos>
         <ListInput label="Tên team" placeholder="Ví dụ: Hội C3" value={name} onChange={(e) => setName(e.target.value)} error={err} />
       </List>

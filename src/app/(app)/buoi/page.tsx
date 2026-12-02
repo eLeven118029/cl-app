@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Block, BlockTitle, List, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
+import { GlassButton } from '@/components/Glass';
 import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';
@@ -33,10 +34,10 @@ export default function SessionsPage() {
 
   const addHref = tab === 'sessions' ? '/buoi/moi' : '/vote/moi';
   return (
-    <Page className="pb-20">
+    <Page className="pb-28">
       <Navbar
         title={<TeamSwitcher />}
-        right={host ? <Link href={addHref} aria-label="Tạo mới" className="px-3 text-primary"><IconPlus /></Link> : undefined}
+        right={host ? <GlassButton href={addHref} label="Tạo mới" className="mr-2 !px-0 w-11"><IconPlus /></GlassButton> : undefined}
       />
       <Block>
         <Segmented strong>

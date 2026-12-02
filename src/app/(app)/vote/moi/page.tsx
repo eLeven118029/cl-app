@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Block, BlockTitle, Button, List, ListInput, Navbar, NavbarBackLink, Page, Toggle } from 'konsta/react';
+import { Block, BlockTitle, Button, List, ListInput, Navbar, Page, Toggle } from 'konsta/react';
+import { BackButton } from '@/components/Glass';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { fmtDate } from '@/lib/format';
@@ -37,7 +38,7 @@ export default function NewPoll() {
 
   return (
     <Page>
-      <Navbar title="Vote lịch" left={<NavbarBackLink onClick={() => router.back()} />} />
+      <Navbar title="Vote lịch" left={<BackButton onClick={() => router.back()} />} />
       <List strongIos insetIos>
         <ListInput label="Câu hỏi" value={title} onChange={(e) => setTitle(e.target.value)} />
       </List>

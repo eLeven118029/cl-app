@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Block, BlockTitle, Button, Checkbox, List, ListInput, ListItem, Navbar, NavbarBackLink, Page } from 'konsta/react';
+import { Block, BlockTitle, Button, Checkbox, List, ListInput, ListItem, Navbar, Page } from 'konsta/react';
+import { GlassButton, BackButton } from '@/components/Glass';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { loadVenues } from '@/lib/venue';
@@ -77,7 +78,7 @@ function NewSession() {
 
   return (
     <Page>
-      <Navbar title="Tạo buổi" left={<NavbarBackLink onClick={() => router.back()} />} right={<button className="px-3 text-primary text-sm" onClick={copyLast}>Giống buổi trước</button>} />
+      <Navbar title="Tạo buổi" left={<BackButton onClick={() => router.back()} />} right={<GlassButton onClick={copyLast} className="mr-2 !text-[15px]">Giống buổi trước</GlassButton>} />
       {voters.length > 0 && <Block className="text-sm opacity-80">{voters.length} người đã vote sẽ có sẵn trong danh sách.</Block>}
       <List strongIos insetIos>
         <ListInput label="Tên buổi" value={title} onChange={(e) => setTitle(e.target.value)} />

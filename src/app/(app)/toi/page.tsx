@@ -30,7 +30,7 @@ export default function Mine() {
   };
 
   return (
-    <Page className="pb-20">
+    <Page className="pb-28">
       <Navbar title="Của tôi" />
       <Block strong inset className="flex items-center gap-3">
         {profile?.avatar_url && <img src={profile.avatar_url} alt="" className="w-12 h-12 rounded-full" />}
