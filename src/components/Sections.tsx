@@ -94,7 +94,7 @@ export function Confirm({ opened, title, text, confirmLabel, danger, onConfirm, 
     <Dialog opened={opened} onBackdropClick={onClose} title={title} content={text}
       buttons={<>
         <DialogButton onClick={onClose}>{cancelLabel}</DialogButton>
-        <DialogButton strong className={danger ? '!text-red-600' : ''} onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
+        <DialogButton strong className={danger ? '!bg-red-600 !text-white' : ''} onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
       </>} />
   );
 }

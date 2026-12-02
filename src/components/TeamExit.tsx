@@ -96,7 +96,7 @@ export default function TeamExit({ members }: { members: Member[] }) {
       <Dialog opened={!!notice} onBackdropClick={() => setNotice(null)} title={notice?.title} content={notice?.text}
         buttons={<>
           <DialogButton strong={!notice?.action} onClick={() => setNotice(null)}>{notice?.action ? 'Không' : 'Đã hiểu'}</DialogButton>
-          {notice?.action && <DialogButton strong className="!text-red-600" onClick={() => { const a = notice.action!; setNotice(null); a.run(); }}>{notice.action.label}</DialogButton>}
+          {notice?.action && <DialogButton strong className="!bg-red-600 !text-white" onClick={() => { const a = notice.action!; setNotice(null); a.run(); }}>{notice.action.label}</DialogButton>}
         </>} />
 
       <Confirm opened={askLeave} onClose={() => setAskLeave(false)} danger title={`Rời ${teamName}?`} confirmLabel="Rời team"
@@ -123,7 +123,7 @@ export default function TeamExit({ members }: { members: Member[] }) {
         </span>}
         buttons={<>
           <DialogButton onClick={() => setAskDissolve(false)}>Không</DialogButton>
-          <DialogButton strong className={typed.trim() === teamName ? '!text-red-600' : '!text-black/30 pointer-events-none'}
+          <DialogButton strong className={typed.trim() === teamName ? '!bg-red-600 !text-white' : '!bg-red-600 !text-white opacity-30 pointer-events-none'}
             onClick={() => typed.trim() === teamName && !busy && dissolve()}>Giải tán</DialogButton>
         </>} />
     </>
