@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import 'konsta/react/theme.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand: court green. Konsta derives its iOS and Material palettes from this. */
+@theme {
+  --color-brand-primary: #0b7a5a;
+}
+
+html,
+body {
+  height: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

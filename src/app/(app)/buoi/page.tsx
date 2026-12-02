@@ -1,0 +1,99 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { Block, BlockTitle, List, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
+import { canHost, useApp } from '@/lib/app-context';
+import { supabase } from '@/lib/supabase';
+import { must, useLoad } from '@/lib/useLoad';
+import { fmtDate, PARTS } from '@/lib/format';
+import type { Poll, PollOption, Session } from '@/lib/types';
+import TeamSwitcher from '@/components/TeamSwitcher';
+import StatusChip from '@/components/StatusChip';
+import { IconPlus } from '@/components/Icons';
+
+type Row = Session & { registrations: { count: number }[] };
+type PollRow = Poll & { poll_options: PollOption[] };
+
+export default function SessionsPage() {
+  const { team } = useApp();
+  const [tab, setTab] = useState<'sessions' | 'polls'>('sessions');
+  const host = canHost(team?.role);
+  const teamId = team!.id;
+
+  const sessions = useLoad(async () => must<Row[]>(await supabase
+    .from('sessions').select('*, registrations(count)').eq('team_id', teamId)
+    .order('play_date', { ascending: false }).limit(60)), [teamId]);
+  const polls = useLoad(async () => must<PollRow[]>(await supabase
+    .from('polls').select('*, poll_options(*)').eq('team_id', teamId)
+    .order('created_at', { ascending: false }).limit(20)), [teamId]);
+
+  const upcoming = (sessions.data ?? []).filter((s) => s.status === 'open' || s.status === 'locked').reverse();
+  const past = (sessions.data ?? []).filter((s) => s.status === 'closed' || s.status === 'cancelled');
+
+  const addHref = tab === 'sessions' ? '/buoi/moi' : '/vote/moi';
+  return (
+    <Page className="pb-20">
+      <Navbar
+        title={<TeamSwitcher />}
+        right={host ? <Link href={addHref} aria-label="Tạo mới" className="px-3 text-primary"><IconPlus /></Link> : undefined}
+      />
+      <Block>
+        <Segmented strong>
+          <SegmentedButton active={tab === 'sessions'} onClick={() => setTab('sessions')}>Buổi chơi</SegmentedButton>
+          <SegmentedButton active={tab === 'polls'} onClick={() => setTab('polls')}>Vote lịch</SegmentedButton>
+        </Segmented>
+      </Block>
+
+      {tab === 'sessions' && (sessions.loading && !sessions.data ? <Block className="text-center"><Preloader /></Block> : (
+        <>
+          <BlockTitle>Sắp tới</BlockTitle>
+          {upcoming.length === 0 && (
+            <Block className="opacity-70">{host ? 'Chưa có buổi nào. Bấm + để tạo buổi, hoặc tạo vote lịch để hỏi mọi người trước.' : 'Chưa có buổi nào. Host tạo buổi xong sẽ hiện ở đây.'}</Block>
+          )}
+          <List strong inset dividers>
+            {upcoming.map((s) => <SessionItem key={s.id} s={s} />)}
+          </List>
+          {past.length > 0 && (
+            <>
+              <BlockTitle>Đã chơi</BlockTitle>
+              <List strong inset dividers>{past.map((s) => <SessionItem key={s.id} s={s} />)}</List>
+            </>
+          )}
+        </>
+      ))}
+
+      {tab === 'polls' && (
+        <>
+          {polls.data?.length === 0 && <Block className="opacity-70">{host ? 'Bấm + để hỏi mọi người tuần này đánh ngày nào.' : 'Chưa có vote nào.'}</Block>}
+          <List strong inset dividers>
+            {polls.data?.map((p) => (
+              <ListItem
+                key={p.id}
+                link
+                component={Link}
+                linkProps={{ href: `/v/${p.public_token}` }}
+                title={p.title}
+                subtitle={[...p.poll_options].sort((a, b) => a.day.localeCompare(b.day) || a.sort - b.sort)
+                  .map((o) => `${fmtDate(o.day)}${o.part ? ' ' + PARTS[o.part].toLowerCase() : ''}`).join(' · ')}
+              />
+            ))}
+          </List>
+        </>
+      )}
+    </Page>
+  );
+}
+
+function SessionItem({ s }: { s: Row }) {
+  return (
+    <ListItem
+      link
+      component={Link}
+      linkProps={{ href: `/buoi/${s.id}` }}
+      title={s.title}
+      subtitle={`${fmtDate(s.play_date)} · ${s.registrations[0]?.count ?? 0} người`}
+      after={<StatusChip status={s.status} />}
+    />
+  );
+}

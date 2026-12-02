@@ -1,0 +1,93 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { Block, Button, List, ListInput, Navbar, NavbarBackLink, Page } from 'konsta/react';
+import { useApp } from '@/lib/app-context';
+import { supabase } from '@/lib/supabase';
+import { parseK } from '@/lib/format';
+import { fmt } from '@/lib/money';
+import { logAction } from '@/lib/share';
+import { shuttleImg } from '@/lib/venue';
+
+/** Shrink photos on the phone before upload (max 800px JPEG). */
+async function shrink(file: File): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * scale);
+  c.height = Math.round(bmp.height * scale);
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res) => c.toBlob((b) => res(b!), 'image/jpeg', 0.82));
+}
+
+export default function ShuttleEdit() {
+  const { id } = useParams<{ id: string }>();
+  const isNew = id === 'moi';
+  const { team } = useApp();
+  const router = useRouter();
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState('');
+  const [imagePath, setImagePath] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (isNew) return;
+    supabase.from('shuttles').select('*').eq('id', id).single().then(({ data }) => {
+      if (!data) return;
+      setName(data.name); setPrice(String(data.tube_price)); setImagePath(data.image_path);
+    });
+  }, [id, isNew]);
+
+  const preview = file ? URL.createObjectURL(file) : shuttleImg(imagePath);
+
+  const save = async () => {
+    const tube = parseK(price);
+    if (!name.trim() || !tube) return setErr('Nhập tên và giá một lốc.');
+    setBusy(true);
+    let path = imagePath;
+    if (file) {
+      path = `${team!.id}/${crypto.randomUUID()}.jpg`;
+      const { error } = await supabase.storage.from('shuttles').upload(path, await shrink(file), { contentType: 'image/jpeg' });
+      if (error) { path = imagePath; setErr('Tải ảnh lỗi, đã lưu không kèm ảnh mới.'); }
+    }
+    const body = { team_id: team!.id, name: name.trim(), tube_price: tube, image_path: path };
+    const { error } = isNew ? await supabase.from('shuttles').insert(body) : await supabase.from('shuttles').update(body).eq('id', id);
+    if (error) { setErr('Không lưu được, thử lại nhé.'); setBusy(false); return; }
+    await logAction(team!.id, null, isNew ? 'shuttle_create' : 'shuttle_update', { name: body.name, tube_price: tube });
+    router.replace('/team');
+  };
+
+  // Old sessions keep their own price snapshot, so hiding a shuttle is safe.
+  const hide = async () => {
+    await supabase.from('shuttles').update({ active: false }).eq('id', id);
+    await logAction(team!.id, null, 'shuttle_hide', { name });
+    router.replace('/team');
+  };
+
+  return (
+    <Page>
+      <Navbar title={isNew ? 'Thêm loại cầu' : 'Sửa loại cầu'} left={<NavbarBackLink onClick={() => router.back()} />} />
+      <Block className="text-center">
+        <label className="inline-block cursor-pointer">
+          {preview
+            ? <img src={preview} alt="Ảnh lốc cầu" className="w-32 h-32 rounded-xl object-cover mx-auto" />
+            : <div className="w-32 h-32 rounded-xl bg-black/5 dark:bg-white/10 flex items-center justify-center text-sm opacity-70 mx-auto">Thêm ảnh lốc</div>}
+          <input type="file" accept="image/*" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        </label>
+      </Block>
+      <List strongIos insetIos>
+        <ListInput label="Tên loại cầu" placeholder="VB, Pro X, TC77..." value={name} onChange={(e) => setName(e.target.value)} />
+        <ListInput label="Giá một lốc (12 quả)" inputMode="numeric" placeholder="200 = 200.000đ" value={price} onChange={(e) => setPrice(e.target.value)}
+          info={parseK(price) ? `${fmt(parseK(price))}/lốc · ${fmt(Math.round(parseK(price) / 12))}/quả` : 'Mua lốc mới giá khác thì sửa ở đây.'} />
+      </List>
+      <Block className="space-y-2">
+        {err && <p className="text-red-600 text-sm">{err}</p>}
+        <Button large rounded disabled={busy} onClick={save}>Lưu</Button>
+        {!isNew && <Button clear className="text-red-600" onClick={hide}>Không dùng loại cầu này nữa</Button>}
+      </Block>
+    </Page>
+  );
+}
