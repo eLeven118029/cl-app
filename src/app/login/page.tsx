@@ -32,6 +32,9 @@ function Login() {
       {inApp ? <InAppBrowserNotice /> : (
         <Block><Button large rounded onClick={signIn}>Tiếp tục với Google</Button></Block>
       )}
+      {/* Sample team without Google (see /demo). Also the only way in from an iPhone home-screen app,
+          which does not share Safari's login. */}
+      <Block className="!mt-0"><Button large rounded tonal onClick={() => router.push('/demo')}>Demo (dev mode)</Button></Block>
     </Page>
   );
 }
