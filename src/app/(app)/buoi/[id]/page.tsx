@@ -351,6 +351,7 @@ function CourtsSheet({ opened, onClose, d, onDone }: { opened: boolean; onClose:
   const s = d.session;
   const defaultTime = s.start_min != null && s.end_min != null ? { start: toHHMM(s.start_min), end: toHHMM(s.end_min) } : undefined;
   const save = async () => {
+    if (courts.some((c) => fromHHMM(c.end) <= fromHHMM(c.start))) return setErr('Có sân giờ kết thúc trước giờ bắt đầu.');
     if (courts.some((c) => draftPrice(slots, c) === null)) return setErr('Nhập giá cho sân chưa có giá.');
     await supabase.from('sessions').update({ venue_id: venueId || null }).eq('id', s.id);
     await supabase.from('session_courts').delete().eq('session_id', s.id);

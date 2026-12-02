@@ -111,6 +111,7 @@ function NewSession() {
   const create = async () => {
     setErr('');
     if (endMin <= startMin) return setErr('Giờ kết thúc phải sau giờ bắt đầu.');
+    if (courts.some((c) => fromHHMM(c.end) <= fromHHMM(c.start))) return setErr('Có sân giờ kết thúc trước giờ bắt đầu.');
     if (courts.some((c) => draftPrice(slots, c) === null)) return setErr('Có sân chưa có giá. Nhập giá cho sân đó nhé.');
     setBusy(true);
     const lockAt = lock !== 'none' ? new Date(new Date(date + 'T00:00:00').getTime() + (startMin - Number(lock)) * 6e4).toISOString() : null;

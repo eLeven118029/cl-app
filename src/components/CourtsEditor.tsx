@@ -52,6 +52,13 @@ export default function CourtsEditor({ courts, onChange, slots, defaultTime }: {
                 </button>
               ))}
             </div>
+            {fromHHMM(c.end) <= fromHHMM(c.start) ? (
+              <p className="text-[15px] text-red-600">Giờ kết thúc phải sau giờ bắt đầu.</p>
+            ) : defaultTime && (fromHHMM(c.start) < fromHHMM(defaultTime.start) || fromHHMM(c.end) > fromHHMM(defaultTime.end)) && (
+              <p className="rounded-xl bg-amber-100 px-3 py-2 text-[15px] text-amber-900">
+                Giờ sân lệch giờ chơi ({defaultTime.start}–{defaultTime.end}). Kiểm tra lại nếu đặt nhầm.
+              </p>
+            )}
             {fromTable === null && (
               <label className="flex items-center gap-2 text-[15px]">
                 <span className="flex-1">{slots.length ? 'Giờ này chưa có trong bảng giá. Giá sân:' : 'Giá sân:'}</span>
