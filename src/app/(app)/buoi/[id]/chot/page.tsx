@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, BlockTitle, Button, Navbar, Page, Preloader } from 'konsta/react';
+import { Block, Button, List, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
+import { Footnote, SectionTitle } from '@/components/Sections';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { fmt, split } from '@/lib/money';
@@ -13,7 +14,22 @@ import { shuttleImg } from '@/lib/venue';
 import type { Shuttle } from '@/lib/types';
 
 type Line = { shuttle_id: string | null; name: string; tube_price: number; qty: string; image: string | null };
-const field = 'ios-field tabular';
+const field = 'ios-field tabular text-right';
+
+/** − 12 + : iOS stepper with a typeable number in the middle. */
+function Stepper({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  const n = Number(value) || 0;
+  const btn = 'w-9 h-8 grid place-items-center text-[22px] leading-none text-black/70 active:bg-black/10 disabled:opacity-30';
+  return (
+    <span className="inline-flex items-center rounded-lg bg-[rgb(118_118_128/0.12)] overflow-hidden">
+      <button type="button" aria-label={`Bớt ${label}`} className={btn} disabled={n === 0} onClick={() => onChange(String(Math.max(0, n - 1)))}>−</button>
+      <input inputMode="numeric" aria-label={`Số quả ${label}`} placeholder="0" value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
+        className="w-10 h-8 bg-transparent text-center text-[17px] font-semibold tabular outline-none border-x border-black/10" />
+      <button type="button" aria-label={`Thêm ${label}`} className={btn} onClick={() => onChange(String(n + 1))}>+</button>
+    </span>
+  );
+}
 
 /** Close the session in under 30 s: type shuttle counts, prices are prefilled, summary updates live. */
 export default function CloseSession() {
@@ -54,55 +70,47 @@ export default function CloseSession() {
   const setLine = (i: number, patch: Partial<Line>) => setLines(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
 
   return (
-    <Page className="pb-40">
+    <Page className="pb-56">
       <Navbar title="Chốt buổi" left={<BackButton onClick={() => router.back()} />} />
-      <BlockTitle>Số quả đã dùng</BlockTitle>
-      {lines.length === 0 && <Block className="text-amber-600">Team chưa có loại cầu nào. Nhờ quản trị thêm ở tab Team.</Block>}
-      <Block className="space-y-3">
+
+      <SectionTitle>Số quả đã dùng</SectionTitle>
+      {lines.length === 0 && <p className="px-4 text-[15px] text-amber-600">Team chưa có loại cầu nào. Nhờ quản trị thêm ở tab Team.</p>}
+      <List strong inset dividers className="!mt-0">
         {lines.map((l, i) => (
-          <div key={l.name} className="flex items-center gap-3">
-            {l.image ? <img src={l.image} alt="" className="w-10 h-10 rounded-lg object-cover" /> : <div className="w-10 h-10 rounded-lg bg-black/5" />}
-            <div className="flex-1 min-w-0">
-              <p className="font-medium">{l.name}</p>
-              <p className="text-xs opacity-60 tabular">{fmt(l.tube_price)}/lốc</p>
-            </div>
-            <input inputMode="numeric" aria-label={`Số quả ${l.name}`} placeholder="0" value={l.qty}
-              onChange={(e) => setLine(i, { qty: e.target.value.replace(/\D/g, '') })} className={`${field} w-20 text-right text-lg`} />
-            <span className="text-sm opacity-60 w-6">quả</span>
-          </div>
+          <ListItem key={l.name}
+            media={l.image ? <img src={l.image} alt="" className="w-10 h-10 rounded-lg object-cover" /> : <span className="w-10 h-10 rounded-lg bg-black/5" />}
+            title={l.name} subtitle={<span className="tabular">{fmt(l.tube_price)}/lốc</span>}
+            after={<Stepper label={l.name} value={l.qty} onChange={(qty) => setLine(i, { qty })} />} />
         ))}
-      </Block>
+      </List>
 
-      <Block>
-        <Button clear small onClick={() => setEditPrices(!editPrices)}>{editPrices ? 'Ẩn phần sửa giá' : 'Sửa giá cho buổi này'}</Button>
-      </Block>
-      {editPrices && (
-        <Block strong inset className="space-y-3">
-          <p className="text-xs opacity-60">Chỉ đổi cho buổi này, không đổi giá chung của team. Ví dụ buổi này vẫn đánh nốt lốc cũ giá cũ.</p>
-          {lines.map((l, i) => (
-            <label key={l.name} className="flex items-center justify-between gap-2 text-sm">
-              <span>{l.name} (giá lốc)</span>
-              <input inputMode="numeric" defaultValue={l.tube_price} onBlur={(e) => setLine(i, { tube_price: parseK(e.target.value) })} className={`${field} w-28 text-right`} />
-            </label>
-          ))}
-          {d.courts.map((c) => (
-            <label key={c.id} className="flex items-center justify-between gap-2 text-sm">
-              <span>{c.label} {toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>
-              <input inputMode="numeric" value={courtActual[c.id!] ?? ''} onChange={(e) => setCourtActual({ ...courtActual, [c.id!]: e.target.value.replace(/\D/g, '') })} className={`${field} w-28 text-right`} />
-            </label>
-          ))}
-        </Block>
-      )}
+      <List strong inset dividers>
+        <ListItem title="Sửa giá cho buổi này" after={<Toggle checked={editPrices} onChange={() => setEditPrices(!editPrices)} />} />
+        {editPrices && lines.map((l, i) => (
+          <ListItem key={l.name} title={`${l.name} · giá lốc`}
+            after={<input inputMode="numeric" aria-label={`Giá lốc ${l.name}`} defaultValue={l.tube_price}
+              onBlur={(e) => setLine(i, { tube_price: parseK(e.target.value) })} className={`${field} w-28`} />} />
+        ))}
+        {editPrices && d.courts.map((c) => (
+          <ListItem key={c.id} title={c.label} subtitle={`${toHHMM(c.start_min)}–${toHHMM(c.end_min)}`}
+            after={<input inputMode="numeric" aria-label={`Tiền ${c.label}`} value={courtActual[c.id!] ?? ''}
+              onChange={(e) => setCourtActual({ ...courtActual, [c.id!]: e.target.value.replace(/\D/g, '') })} className={`${field} w-28`} />} />
+        ))}
+      </List>
+      <Footnote>{editPrices
+        ? 'Chỉ đổi cho buổi này, không đổi giá chung của team. Ví dụ buổi này vẫn đánh nốt lốc cũ giá cũ.'
+        : `${d.regs.length} người chia tiền: mọi người trong danh sách đã chốt và người thêm sau, có mặt hay vắng đều chia như nhau.`}</Footnote>
 
-      <BlockTitle>Người chia tiền ({d.regs.length})</BlockTitle>
-      <Block className="text-sm opacity-80">Gồm mọi người trong danh sách đã chốt và người thêm sau, có mặt hay vắng đều chia như nhau.</Block>
-
-      <div className="fixed left-0 right-0 bottom-0 z-20 bg-white/95 backdrop-blur border-t border-black/10 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] space-y-2">
-        <div className="flex justify-between text-sm tabular">
-          <span>{d.regs.length} người · {totalQty} quả · sân {fmt(courtSum)}</span>
-          <span className="opacity-70">cầu {fmt(share.shuttle)} + sân {fmt(share.court)}</span>
+      {/* Live summary, pinned above the tab bar */}
+      <div className="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-20 glass rounded-[28px] p-4 space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[13px] text-black/50 tabular">{d.regs.length} người · {totalQty} quả · sân {fmt(courtSum)}</p>
+            <p className="text-[13px] text-black/50 tabular">cầu {fmt(share.shuttle)} + sân {fmt(share.court)}</p>
+          </div>
+          <p className="text-right"><span className="text-[28px] font-bold tabular leading-none">{fmt(share.total)}</span><span className="text-[15px] text-black/50">/người</span></p>
         </div>
-        <Button large rounded disabled={busy || !d.regs.length} onClick={save}>Chốt · {fmt(share.total)}/người</Button>
+        <Button large rounded disabled={busy || !d.regs.length} onClick={save}>Chốt buổi</Button>
       </div>
     </Page>
   );

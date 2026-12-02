@@ -29,7 +29,7 @@ export default function Mine() {
             ? <img src={profile.avatar_url} alt="" className="w-14 h-14 rounded-full" />
             : <span className="w-14 h-14 rounded-full bg-black/10 grid place-items-center text-xl font-semibold text-black/60">{profile?.display_name?.charAt(0)}</span>}
           title={<span className="text-[20px] font-semibold">{profile?.display_name}</span>}
-          subtitle={user?.email}
+          subtitle={user?.is_anonymous ? 'Bản demo · dữ liệu mẫu' : user?.email}
         />
       </List>
 
@@ -77,7 +77,7 @@ export default function Mine() {
         <NavListItem href={'/toi/ngan-hang'} title="Tài khoản nhận tiền"
           after={<span className={bankName ? 'text-black/50' : 'text-amber-600'}>{bankName ? `${bankName} ···${profile?.bank_acc?.slice(-4)}` : 'Chưa nhập'}</span>} />
       </List>
-      <DangerRow onClick={() => supabase.auth.signOut()}>Đăng xuất</DangerRow>
+      <DangerRow onClick={() => supabase.auth.signOut()}>{user?.is_anonymous ? 'Thoát bản demo' : 'Đăng xuất'}</DangerRow>
     </Page>
   );
 }

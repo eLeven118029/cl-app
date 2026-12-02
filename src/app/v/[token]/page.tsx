@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { Block, BlockTitle, Button, Checkbox, List, ListInput, Navbar, Page, Preloader } from 'konsta/react';
-import { GlassButton } from '@/components/Glass';
+import { useParams, useRouter } from 'next/navigation';
+import { Block, List, ListInput, Navbar, Page, Preloader } from 'konsta/react';
+import { BackButton, GlassButton } from '@/components/Glass';
+import { Footnote, SectionTitle } from '@/components/Sections';
+import { IconCheck, IconShare } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
 import { fmtDate, isFullName, PARTS } from '@/lib/format';
@@ -18,6 +19,7 @@ type PubPoll = { poll: { id: string; team_id: string; title: string }; team_name
 export default function PollPage() {
   const { token } = useParams<{ token: string }>();
   const { ready, user, teams } = useApp();
+  const router = useRouter();
   const [p, setP] = useState<PubPoll | null | undefined>(undefined);
   const [mine, setMine] = useState<string[]>([]);
   const [name, setName] = useState('');
@@ -77,37 +79,47 @@ export default function PollPage() {
   const max = Math.max(1, ...p.options.map((o) => o.votes.length));
 
   return (
-    <Page className="pb-10">
-      <Navbar title={p.poll.title} subtitle={p.team_name}
-        left={asMember ? <GlassButton href="/buoi" className="ml-2">Đóng</GlassButton> : undefined}
-        right={<GlassButton onClick={share} className="mr-2">Chia sẻ</GlassButton>} />
+    <Page className="pb-28">
+      <Navbar left={asMember ? <BackButton onClick={() => router.push('/buoi')} /> : undefined}
+        right={<GlassButton onClick={share} label="Chia sẻ" className="mr-2 !px-0 w-11"><IconShare /></GlassButton>} />
+      <div className="px-4 pt-1 pb-2">
+        <p className="text-[15px] text-black/50">{p.team_name} · Vote lịch</p>
+        <h1 className="text-[28px] leading-tight font-bold tracking-tight">{p.poll.title}</h1>
+      </div>
       {!asMember && (
         <List strongIos insetIos>
           <ListInput label="Họ và tên của bạn" placeholder="Nguyễn Văn Tuấn" value={name} onChange={(e) => setName(e.target.value)} />
         </List>
       )}
-      <BlockTitle>Chọn được nhiều ngày</BlockTitle>
-      <List strong inset dividers>
-        {p.options.map((o) => (
-          <li key={o.id} className="px-4 py-3 space-y-2">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <Checkbox component="div" checked={mine.includes(o.id)} onChange={() => toggle(o)} />
-              <span className="flex-1 font-medium">{fmtDate(o.day)}{o.part ? ` · ${PARTS[o.part]}` : ''}</span>
-              <span className="tabular text-sm">{o.votes.length}</span>
-            </label>
-            <div className="h-1.5 rounded-full bg-black/5 overflow-hidden">
-              <div className="h-full bg-primary" style={{ width: `${(o.votes.length / max) * 100}%` }} />
-            </div>
-            {o.votes.length > 0 && <p className="text-xs opacity-70">{o.votes.map((v) => v.name).join(', ')}</p>}
-            {canHost(team?.role) && o.votes.length > 0 && (
-              <Button small outline rounded component={Link} href={`/buoi/moi?from=${o.id}`}>Tạo buổi từ lựa chọn này</Button>
-            )}
-          </li>
-        ))}
+      <SectionTitle>Bạn đi được hôm nào?</SectionTitle>
+      <Footnote>Chọn được nhiều ngày.</Footnote>
+      <List strong inset dividers className="!mt-0">
+        {p.options.map((o) => {
+          const on = mine.includes(o.id);
+          return (
+            <li key={o.id} className="px-4 py-3 space-y-2">
+              <button type="button" onClick={() => toggle(o)} className="w-full flex items-center gap-3 text-left">
+                <span className={`w-6 h-6 shrink-0 rounded-full grid place-items-center ${on ? 'bg-primary text-white' : 'border-[1.5px] border-black/25'}`}>
+                  {on && <IconCheck className="w-4 h-4" />}
+                </span>
+                <span className="flex-1 text-[17px]">{fmtDate(o.day)}{o.part ? ` · ${PARTS[o.part]}` : ''}</span>
+                <span className="tabular text-[17px] text-black/50">{o.votes.length}</span>
+              </button>
+              <div className="ml-9 h-1.5 rounded-full bg-black/6 overflow-hidden">
+                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(o.votes.length / max) * 100}%` }} />
+              </div>
+              {o.votes.length > 0 && <p className="ml-9 text-[13px] text-black/50">{o.votes.map((v) => v.name).join(', ')}</p>}
+              {canHost(team?.role) && o.votes.length > 0 && (
+                <button type="button" onClick={() => router.push(`/buoi/moi?from=${o.id}`)}
+                  className="ml-9 h-8 px-3 rounded-full bg-primary/12 text-[15px] font-semibold text-primary">Tạo buổi từ lựa chọn này</button>
+              )}
+            </li>
+          );
+        })}
       </List>
-      {err && <Block className="text-red-600 text-sm">{err}</Block>}
-      {msg && <Block className="text-sm">{msg}</Block>}
-      <Block className="text-xs opacity-60">Vote chỉ là dự kiến, chưa tính tiền. Khi host tạo buổi từ lựa chọn bạn vote, bạn sẽ có tên trong danh sách. Không đi thì vào buổi bấm hủy trước khi host chốt danh sách.</Block>
+      {err && <p className="px-8 text-red-600 text-[15px]">{err}</p>}
+      {msg && <p className="px-8 text-[15px] text-black/60">{msg}</p>}
+      <Footnote>Vote chỉ là dự kiến, chưa tính tiền. Khi host tạo buổi từ lựa chọn bạn vote, bạn sẽ có tên trong danh sách. Không đi thì vào buổi bấm hủy trước khi host chốt danh sách.</Footnote>
     </Page>
   );
 }

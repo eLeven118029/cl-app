@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, BlockTitle, Button, List, ListInput, ListItem, Navbar, Page, Preloader } from 'konsta/react';
+import { Block, Button, List, ListInput, ListItem, Page, Preloader } from 'konsta/react';
+import { Avatar, Footnote, SectionTitle } from '@/components/Sections';
 import { supabase, errorText } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 import { balance, courtEstimate, fmt } from '@/lib/money';
@@ -87,54 +88,70 @@ export default function GuestSession() {
 
   return (
     <Page className="pb-10">
-      <Navbar title={s.title} subtitle={p.team_name} />
-      <Block strong inset className="space-y-2">
-        <div className="flex items-center justify-between"><p className="font-semibold">{fmtDate(s.play_date)}</p><StatusChip status={s.status} /></div>
-        <p className="text-sm opacity-70">Host: {p.host.name}</p>
-        {p.venue ? (
-          <a href={mapsLink(p.venue)} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-primary text-sm"><IconMap className="w-4 h-4" />{p.venue.name}</a>
-        ) : <p className="text-sm opacity-70">Chưa chốt sân</p>}
-        {p.courts.map((c) => (
-          <div key={c.id} className="flex justify-between text-sm tabular"><span>{c.label} · {toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span><span>{fmt(c.actual_price ?? c.est_price)}</span></div>
-        ))}
-        {est > 0 && s.status !== 'closed' && <p className="text-sm font-medium">Tạm tính tiền sân ~{fmt(est)}/người</p>}
-      </Block>
+      {/* No account here: a plain large title instead of a navbar with buttons */}
+      <div className="px-4 pt-[calc(env(safe-area-inset-top)+20px)] pb-2">
+        <p className="text-[15px] text-black/50">{p.team_name}</p>
+        <h1 className="text-[34px] leading-tight font-bold tracking-tight">{s.title}</h1>
+        <div className="mt-1 flex items-center gap-2"><span className="text-[17px] text-black/50">{fmtDate(s.play_date)}</span><StatusChip status={s.status} /></div>
+      </div>
 
-      <BlockTitle>Đã đăng ký ({p.regs.length})</BlockTitle>
       <List strong inset dividers>
+        <ListItem title="Địa điểm" link={!!p.venue} onClick={p.venue ? () => window.open(mapsLink(p.venue!), '_blank') : undefined}
+          after={p.venue
+            ? <span className="flex items-center gap-1 text-primary"><IconMap className="w-4 h-4" />{p.venue.name}</span>
+            : <span className="text-black/40">Chưa chốt</span>} />
+        <ListItem title="Host" after={<span className="text-black/50">{p.host.name}</span>} />
+        {p.courts.map((c) => (
+          <ListItem key={c.id} title={c.label} subtitle={`${toHHMM(c.start_min)}–${toHHMM(c.end_min)}`}
+            after={<span className="tabular text-black/70">{fmt(c.actual_price ?? c.est_price)}</span>} />
+        ))}
+      </List>
+      {est > 0 && s.status !== 'closed' && <Footnote>Tạm tính tiền sân khoảng {fmt(est)}/người. Tiền cầu tính khi chốt buổi.</Footnote>}
+
+      {mine && (
+        <div className="mx-4 mt-4 rounded-2xl bg-white p-4 space-y-1">
+          <p className="text-[15px] text-black/50">Bạn đã đăng ký là</p>
+          <p className="text-[20px] font-semibold">{mine.name}</p>
+          {s.status === 'closed' && myBal > 0 && <p className="pt-2 text-[34px] leading-tight font-bold tabular">{fmt(myBal)}</p>}
+          {s.status === 'closed' && myBal === 0 && <p className="pt-1 font-semibold text-green-700">Bạn đã trả đủ</p>}
+          {claimed && <p className="text-[15px] text-amber-600">Đã báo chuyển, chờ host xác nhận</p>}
+          {s.status === 'locked' && <p className="text-[13px] text-black/45">Danh sách đã chốt. Bạn vẫn chia tiền dù vắng.</p>}
+          {!claimed && qrAmount > 0 && !(s.status !== 'closed' && myPays.length) && (
+            <Button large rounded className="!mt-3" tonal={s.status !== 'closed'} onClick={() => setQr(true)}>
+              {s.status === 'closed' ? 'Mở mã QR để trả' : `Trả trước tiền sân ~${fmt(est)}`}
+            </Button>
+          )}
+        </div>
+      )}
+
+      <SectionTitle action={<span className="text-[17px] text-black/40 tabular">{p.regs.length} người</span>}>Đã đăng ký</SectionTitle>
+      <List strong inset dividers className="!mt-0">
         {regs.map((r) => (
-          <ListItem key={r.id} title={r.name}
+          <ListItem key={r.id} media={<Avatar name={r.name} guest={r.is_guest} />} title={r.name}
             subtitle={r.is_guest ? `${r.device_label ?? 'Khách'} · ${fmtTime(r.created_at)}` : undefined}
-            after={r.id === myRegId ? <span className="text-xs text-primary font-semibold">Bạn</span> : undefined} />
+            after={r.id === myRegId ? <span className="text-[15px] text-primary font-semibold">Bạn</span> : undefined} />
         ))}
       </List>
 
-      <Block className="space-y-3">
-        {mine ? (
-          <>
-            <p className="text-center">Bạn đã đăng ký là <b>{mine.name}</b></p>
-            {s.status === 'closed' && myBal > 0 && <p className="text-center text-lg font-semibold">Bạn cần trả {fmt(myBal)}</p>}
-            {s.status === 'closed' && myBal === 0 && <p className="text-center font-semibold text-green-700">Bạn đã trả đủ</p>}
-            {claimed && <p className="text-center text-sm text-amber-600">Đã báo chuyển, chờ host xác nhận</p>}
-            {!claimed && qrAmount > 0 && !(s.status !== 'closed' && myPays.length) && (
-              <Button large rounded onClick={() => setQr(true)}>{s.status === 'closed' ? 'Mở mã QR để trả' : `Trả trước tiền sân ~${fmt(est)}`}</Button>
-            )}
-            {s.status === 'open' && <Button rounded outline onClick={cancel}>Hủy đăng ký</Button>}
-            {s.status === 'locked' && <p className="text-center text-sm opacity-70">Danh sách đã chốt, buổi này bạn vẫn chia tiền dù vắng.</p>}
-          </>
-        ) : s.status === 'open' ? (
-          <>
-            <p className="text-sm opacity-70">Xem danh sách ở trên trước nhé. Có tên mình rồi thì không cần đăng ký lại.</p>
-            <List strongIos insetIos className="!m-0">
-              <ListInput label="Họ và tên" placeholder="Nguyễn Văn Tuấn" value={name} onChange={(e) => { setName(e.target.value); setErr(''); }} />
-            </List>
-            <Button large rounded disabled={busy} onClick={register}>Đăng ký</Button>
-          </>
-        ) : (
-          <p className="text-center opacity-70">{s.status === 'cancelled' ? 'Buổi này đã hủy.' : 'Danh sách đã chốt, nhờ host thêm bạn nhé.'}</p>
-        )}
-        {err && <p className="text-red-600 text-sm text-center">{err}</p>}
-      </Block>
+      {!mine && s.status === 'open' && (
+        <>
+          <SectionTitle>Đăng ký chơi</SectionTitle>
+          <Footnote>Xem danh sách ở trên trước nhé. Có tên mình rồi thì không cần đăng ký lại.</Footnote>
+          <List strongIos insetIos className="!mt-0">
+            <ListInput label="Họ và tên" placeholder="Nguyễn Văn Tuấn" value={name} onChange={(e) => { setName(e.target.value); setErr(''); }} />
+          </List>
+          <Block><Button large rounded disabled={busy} onClick={register}>Đăng ký</Button></Block>
+        </>
+      )}
+      {!mine && s.status !== 'open' && (
+        <p className="mt-6 px-8 text-center text-[15px] text-black/50">{s.status === 'cancelled' ? 'Buổi này đã hủy.' : 'Danh sách đã chốt, nhờ host thêm bạn nhé.'}</p>
+      )}
+      {mine && s.status === 'open' && (
+        <div className="mx-4 mt-8 rounded-xl bg-white overflow-hidden">
+          <button type="button" onClick={cancel} className="w-full py-3 text-[17px] text-red-600 active:bg-black/5">Hủy đăng ký</button>
+        </div>
+      )}
+      {err && <p className="mt-3 px-8 text-red-600 text-[15px] text-center">{err}</p>}
 
       {mine && (
         <QrSheet opened={qr} onClose={() => setQr(false)} amount={qrAmount} note={`${mine.name} ${s.title}`}
