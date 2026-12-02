@@ -9,7 +9,7 @@ import { teamOpenMoney, type OpenMoney } from '@/lib/debts';
 import { fmt } from '@/lib/money';
 import { fmtDay } from '@/lib/format';
 import type { Member } from '@/lib/types';
-import { AppSheet, Avatar, Confirm, DangerRow, Footnote } from './Sections';
+import { AppSheet, Avatar, Confirm } from './Sections';
 
 type Notice = { title: string; text: React.ReactNode; action?: { label: string; run: () => void } };
 
@@ -84,13 +84,13 @@ export default function TeamExit({ members }: { members: Member[] }) {
   const teamName = team!.name;
   return (
     <>
-      <DangerRow onClick={() => !busy && startLeave()}>Rời team</DangerRow>
-      {team!.role === 'admin' && (
-        <>
-          <DangerRow onClick={() => !busy && startDissolve()}>Giải tán team</DangerRow>
-          <Footnote>Giải tán xóa vĩnh viễn mọi buổi, tiền và vote của team.</Footnote>
-        </>
-      )}
+      <div className="mx-4 mt-8 rounded-xl bg-white overflow-hidden divide-y divide-black/10">
+        <button type="button" onClick={() => !busy && startLeave()} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">Rời team</button>
+        {team!.role === 'admin' && (
+          <button type="button" onClick={() => !busy && startDissolve()} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">Giải tán team</button>
+        )}
+      </div>
+      {team!.role === 'admin' && <p className="px-8 mt-2 text-[13px] leading-snug text-black/60">Giải tán xóa vĩnh viễn mọi buổi, tiền và vote của team.</p>}
 
       <Dialog opened={!!notice} onBackdropClick={() => setNotice(null)} title={notice?.title} content={notice?.text}
         buttons={<>
