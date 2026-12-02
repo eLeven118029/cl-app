@@ -34,20 +34,21 @@ export async function myLines(userId: string, teamId?: string): Promise<MyLine[]
     });
 }
 
-export type OpenMoney = { session_id: string; title: string; play_date: string; host_id: string; owers: { user_id: string | null; amount: number }[] };
+export type OpenMoney = { session_id: string; title: string; play_date: string; host_id: string; owers: { user_id: string | null; guest_name: string | null; amount: number }[] };
 
 /** Closed sessions of a team where someone (not the host) still owes or is owed money. */
 export async function teamOpenMoney(teamId: string): Promise<OpenMoney[]> {
   const { data } = await supabase
     .from('sessions')
-    .select('id, title, play_date, host_id, registrations(id, user_id), charges(registration_id, total), payments(registration_id, amount, kind, status)')
+    .select('id, title, play_date, host_id, registrations(id, user_id, guest_name), charges(registration_id, total), payments(registration_id, amount, kind, status)')
     .eq('team_id', teamId).eq('status', 'closed');
-  type Row = { id: string; title: string; play_date: string; host_id: string; registrations: { id: string; user_id: string | null }[];
+  type Row = { id: string; title: string; play_date: string; host_id: string; registrations: { id: string; user_id: string | null; guest_name: string | null }[];
     charges: { registration_id: string; total: number }[]; payments: (PaymentRow & { registration_id: string })[] };
   return ((data ?? []) as unknown as Row[]).map((s) => ({
     session_id: s.id, title: s.title, play_date: s.play_date, host_id: s.host_id,
     owers: s.registrations.filter((r) => r.user_id !== s.host_id).map((r) => ({
       user_id: r.user_id,
+      guest_name: r.guest_name,
       amount: balance(s.charges.find((c) => c.registration_id === r.id)?.total ?? 0, s.payments.filter((p) => p.registration_id === r.id)),
     })).filter((o) => o.amount !== 0),
   })).filter((s) => s.owers.length > 0);

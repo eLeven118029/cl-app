@@ -30,9 +30,10 @@ export default function TeamExit({ members }: { members: Member[] }) {
   const teamId = team!.id;
   const others = members.filter((m) => m.user_id !== me);
   const lastAdmin = team!.role === 'admin' && !others.some((m) => m.role === 'admin');
-  const name = (uid: string | null) => {
-    const m = members.find((x) => x.user_id === uid);
-    return m ? m.nickname || m.profiles.display_name : 'Khách';
+  const name = (o: { user_id: string | null; guest_name: string | null }) => {
+    if (o.user_id === me) return 'Bạn';
+    const m = members.find((x) => x.user_id === o.user_id);
+    return m ? m.nickname || m.profiles.display_name : o.guest_name || 'Khách';
   };
   const when = (s: OpenMoney) => `${s.title} · ${fmtDay(s.play_date)}`;
 
@@ -68,7 +69,7 @@ export default function TeamExit({ members }: { members: Member[] }) {
     const open = await teamOpenMoney(teamId);
     setBusy(false);
     if (open.length) {
-      return setNotice({ title: 'Chưa giải tán được', text: <>Các buổi này còn tiền chưa thu hoặc chưa trả lại. Xong hết thì giải tán được.{listOf(open.map((s) => `${when(s)}: ${s.owers.map((o) => name(o.user_id)).join(', ')}`))}</> });
+      return setNotice({ title: 'Chưa giải tán được', text: <>Các buổi này còn tiền chưa thu hoặc chưa trả lại. Xong hết thì giải tán được.{listOf(open.map((s) => `${when(s)}: ${s.owers.map(name).join(', ')}`))}</> });
     }
     setTyped('');
     setAskDissolve(true);
