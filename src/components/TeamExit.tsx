@@ -30,11 +30,6 @@ export default function TeamExit({ members }: { members: Member[] }) {
   const teamId = team!.id;
   const others = members.filter((m) => m.user_id !== me);
   const lastAdmin = team!.role === 'admin' && !others.some((m) => m.role === 'admin');
-  const name = (o: { user_id: string | null; guest_name: string | null }) => {
-    if (o.user_id === me) return 'Bạn';
-    const m = members.find((x) => x.user_id === o.user_id);
-    return m ? m.nickname || m.profiles.display_name : o.guest_name || 'Khách';
-  };
   const when = (s: OpenMoney) => `${s.title} · ${fmtDay(s.play_date)}`;
 
   const done = async () => {
@@ -64,13 +59,7 @@ export default function TeamExit({ members }: { members: Member[] }) {
     await done();
   };
 
-  async function startDissolve() {
-    setBusy(true);
-    const open = await teamOpenMoney(teamId);
-    setBusy(false);
-    if (open.length) {
-      return setNotice({ title: 'Chưa giải tán được', text: <>Các buổi này còn tiền chưa thu hoặc chưa trả lại. Xong hết thì giải tán được.{listOf(open.map((s) => `${when(s)}: ${s.owers.map(name).join(', ')}`))}</> });
-    }
+  function startDissolve() {
     setTyped('');
     setAskDissolve(true);
   }
@@ -88,10 +77,10 @@ export default function TeamExit({ members }: { members: Member[] }) {
       <div className="mx-4 mt-8 rounded-xl bg-white overflow-hidden divide-y divide-black/10">
         <button type="button" onClick={() => !busy && startLeave()} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">Rời team</button>
         {team!.role === 'admin' && (
-          <button type="button" onClick={() => !busy && startDissolve()} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">Giải tán team</button>
+          <button type="button" onClick={startDissolve} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">Giải tán team</button>
         )}
       </div>
-      {team!.role === 'admin' && <p className="px-8 mt-2 text-[13px] leading-snug text-black/60">Giải tán xóa vĩnh viễn mọi buổi, tiền và vote của team.</p>}
+      {team!.role === 'admin' && <p className="px-8 mt-2 text-[13px] leading-snug text-black/60">Giải tán xóa vĩnh viễn mọi dữ liệu của team, kể cả các khoản nợ chưa trả.</p>}
 
       <Dialog opened={!!notice} onBackdropClick={() => setNotice(null)} title={notice?.title} content={notice?.text}
         buttons={<>
@@ -117,7 +106,7 @@ export default function TeamExit({ members }: { members: Member[] }) {
 
       <Dialog opened={askDissolve} onBackdropClick={() => setAskDissolve(false)} title={`Giải tán ${teamName}?`}
         content={<span className="block">
-          Mọi buổi, tiền, vote, sân và cầu của team bị xóa vĩnh viễn, không lấy lại được. Gõ tên team để xác nhận.
+          Mọi buổi, tiền (kể cả nợ chưa trả), vote, sân và cầu của team bị xóa vĩnh viễn, không lấy lại được. Gõ tên team để xác nhận.
           <input aria-label="Tên team" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={teamName}
             className="ios-field mt-3 w-full text-left text-black" />
         </span>}
