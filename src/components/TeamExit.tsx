@@ -32,7 +32,6 @@ export default function TeamExit({ members }: { members: Member[] }) {
   const [renameErr, setRenameErr] = useState('');
 
   const [photoErr, setPhotoErr] = useState('');
-  // ponytail: old photo stays in storage after a change; clean up if storage grows.
   const savePhoto = async (file?: File) => {
     if (!file) return;
     setPhotoErr(''); setBusy(true);
@@ -41,6 +40,7 @@ export default function TeamExit({ members }: { members: Member[] }) {
     const { error } = up.error ? up : await supabase.from('teams').update({ avatar_path: path }).eq('id', team!.id);
     setBusy(false);
     if (error) return setPhotoErr('Không đổi được ảnh, thử lại nhé.');
+    if (team!.avatar_path) supabase.storage.from('shuttles').remove([team!.avatar_path]);
     reload();
   };
 

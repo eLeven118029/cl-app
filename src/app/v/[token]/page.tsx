@@ -178,10 +178,6 @@ export default function PollPage() {
         })}
       </List>
       <FieldError>{err}</FieldError>
-      {host && (
-        <button type="button" onClick={() => (closed ? setClosed(false) : setAskClose(true))}
-          className="block mx-4 mt-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-primary active:bg-black/5">{closed ? 'Mở lại vote' : 'Đóng vote'}</button>
-      )}
       <TopLayer>
         <Dialog opened={askClose} onBackdropClick={() => setAskClose(false)} title="Đóng vote?"
           content="Mọi người không chọn hay bỏ chọn được nữa. Bạn vẫn tạo buổi từ ngày đã vote được, và mở lại được."
@@ -191,6 +187,10 @@ export default function PollPage() {
           </>} />
       </TopLayer>
       {!closed && <Footnote>Vote chưa phải đăng ký. Host tạo buổi từ ngày bạn chọn thì bạn có tên sẵn; không đi được thì vào buổi bấm Hủy trước hạn.</Footnote>}
+      {host && (
+        <button type="button" onClick={() => (closed ? setClosed(false) : setAskClose(true))}
+          className="block mx-4 mt-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-primary active:bg-black/5">{closed ? 'Mở lại vote' : 'Đóng vote'}</button>
+      )}
     </Page>
   );
 }

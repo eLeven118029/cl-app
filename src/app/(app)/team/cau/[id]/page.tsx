@@ -43,8 +43,9 @@ export default function ShuttleEdit() {
     let path = imagePath;
     if (file) {
       path = `${team!.id}/${crypto.randomUUID()}.jpg`;
-      const { error } = await supabase.storage.from('shuttles').upload(path, await shrink(file), { contentType: 'image/jpeg' });
+      const { error } = await supabase.storage.from('shuttles').upload(path, await shrink(file, 384, true), { contentType: 'image/jpeg' });
       if (error) { path = imagePath; setErr('Tải ảnh lỗi, đã lưu không kèm ảnh mới.'); }
+      else if (imagePath) supabase.storage.from('shuttles').remove([imagePath]);
     }
     const body = { team_id: team!.id, name: name.trim(), tube_price: tube, image_path: path };
     const { error } = isNew ? await supabase.from('shuttles').insert(body) : await supabase.from('shuttles').update(body).eq('id', id);
