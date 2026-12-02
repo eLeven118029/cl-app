@@ -93,7 +93,7 @@ export default function TeamPage() {
                 link={isAdmin}
                 component={isAdmin ? Link : 'div'}
                 linkProps={isAdmin ? { href: `/team/cau/${s.id}` } : undefined}
-                media={shuttleImg(s.image_path) ? <img src={shuttleImg(s.image_path)!} alt="" className="w-12 h-12 rounded-lg object-cover" /> : <div className="w-12 h-12 rounded-lg bg-black/5 dark:bg-white/10" />}
+                media={shuttleImg(s.image_path) ? <img src={shuttleImg(s.image_path)!} alt="" className="w-12 h-12 rounded-lg object-cover" /> : <div className="w-12 h-12 rounded-lg bg-black/5" />}
                 title={s.name}
                 subtitle={`${fmt(s.tube_price)}/lốc · ${fmt(Math.round(s.tube_price / 12))}/quả`}
               />

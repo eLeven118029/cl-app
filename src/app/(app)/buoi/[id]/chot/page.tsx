@@ -12,7 +12,7 @@ import { shuttleImg } from '@/lib/venue';
 import type { Shuttle } from '@/lib/types';
 
 type Line = { shuttle_id: string | null; name: string; tube_price: number; qty: string; image: string | null };
-const field = 'rounded-lg border border-black/10 dark:border-white/20 bg-transparent px-2 py-2 tabular';
+const field = 'rounded-lg border border-black/10 bg-transparent px-2 py-2 tabular';
 
 /** Close the session in under 30 s: type shuttle counts, prices are prefilled, summary updates live. */
 export default function CloseSession() {
@@ -60,7 +60,7 @@ export default function CloseSession() {
       <Block className="space-y-3">
         {lines.map((l, i) => (
           <div key={l.name} className="flex items-center gap-3">
-            {l.image ? <img src={l.image} alt="" className="w-10 h-10 rounded-lg object-cover" /> : <div className="w-10 h-10 rounded-lg bg-black/5 dark:bg-white/10" />}
+            {l.image ? <img src={l.image} alt="" className="w-10 h-10 rounded-lg object-cover" /> : <div className="w-10 h-10 rounded-lg bg-black/5" />}
             <div className="flex-1 min-w-0">
               <p className="font-medium">{l.name}</p>
               <p className="text-xs opacity-60 tabular">{fmt(l.tube_price)}/lốc</p>
@@ -96,7 +96,7 @@ export default function CloseSession() {
       <BlockTitle>Người chia tiền ({d.regs.length})</BlockTitle>
       <Block className="text-sm opacity-80">Gồm mọi người trong danh sách đã chốt và người thêm sau, có mặt hay vắng đều chia như nhau.</Block>
 
-      <div className="fixed left-0 right-0 bottom-0 z-20 bg-white/95 dark:bg-neutral-900/95 backdrop-blur border-t border-black/10 dark:border-white/10 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] space-y-2">
+      <div className="fixed left-0 right-0 bottom-0 z-20 bg-white/95 backdrop-blur border-t border-black/10 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] space-y-2">
         <div className="flex justify-between text-sm tabular">
           <span>{d.regs.length} người · {totalQty} quả · sân {fmt(courtSum)}</span>
           <span className="opacity-70">cầu {fmt(share.shuttle)} + sân {fmt(share.court)}</span>

@@ -45,7 +45,7 @@ export default function NewPoll() {
       <Block className="grid grid-cols-4 gap-2">
         {next14().map((d) => (
           <button key={d} onClick={() => toggleDay(d)}
-            className={`rounded-xl py-2 text-sm border ${days.includes(d) ? 'bg-primary text-white border-primary' : 'border-black/10 dark:border-white/20'}`}>
+            className={`rounded-xl py-2 text-sm border ${days.includes(d) ? 'bg-primary text-white border-primary' : 'border-black/10'}`}>
             {fmtDate(d)}
           </button>
         ))}

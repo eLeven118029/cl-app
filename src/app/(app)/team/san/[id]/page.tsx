@@ -82,10 +82,10 @@ export default function VenueEdit() {
       <Block className="space-y-2">
         {rows.map((r, i) => (
           <div key={i} className="flex items-center gap-2">
-            <input type="time" value={r.start} onChange={(e) => set(i, 'start', e.target.value)} className="flex-1 min-w-0 rounded-lg border border-black/10 dark:border-white/20 bg-transparent px-2 py-2" />
+            <input type="time" value={r.start} onChange={(e) => set(i, 'start', e.target.value)} className="flex-1 min-w-0 rounded-lg border border-black/10 bg-transparent px-2 py-2" />
             <span>–</span>
-            <input type="time" value={r.end} onChange={(e) => set(i, 'end', e.target.value)} className="flex-1 min-w-0 rounded-lg border border-black/10 dark:border-white/20 bg-transparent px-2 py-2" />
-            <input inputMode="numeric" placeholder="Giá/giờ" value={r.price} onChange={(e) => set(i, 'price', e.target.value)} className="w-24 rounded-lg border border-black/10 dark:border-white/20 bg-transparent px-2 py-2 text-right" />
+            <input type="time" value={r.end} onChange={(e) => set(i, 'end', e.target.value)} className="flex-1 min-w-0 rounded-lg border border-black/10 bg-transparent px-2 py-2" />
+            <input inputMode="numeric" placeholder="Giá/giờ" value={r.price} onChange={(e) => set(i, 'price', e.target.value)} className="w-24 rounded-lg border border-black/10 bg-transparent px-2 py-2 text-right" />
             <button aria-label="Xóa khung giờ" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="p-1 opacity-60"><IconTrash className="w-5 h-5" /></button>
           </div>
         ))}

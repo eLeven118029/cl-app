@@ -55,7 +55,7 @@ export default function InviteLinkPage() {
         <p className="text-xs opacity-60">Tạo link mới thì link cũ không dùng được nữa.</p>
         {url && (
           <>
-            <p className="break-all text-sm p-3 rounded-lg bg-black/5 dark:bg-white/10">{url}</p>
+            <p className="break-all text-sm p-3 rounded-lg bg-black/5">{url}</p>
             <Button large rounded outline onClick={share}>Chia sẻ vào Zalo</Button>
           </>
         )}

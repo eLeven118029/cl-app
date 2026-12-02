@@ -94,7 +94,7 @@ export default function PollPage() {
               <span className="flex-1 font-medium">{fmtDate(o.day)}{o.part ? ` · ${PARTS[o.part]}` : ''}</span>
               <span className="tabular text-sm">{o.votes.length}</span>
             </label>
-            <div className="h-1.5 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
+            <div className="h-1.5 rounded-full bg-black/5 overflow-hidden">
               <div className="h-full bg-primary" style={{ width: `${(o.votes.length / max) * 100}%` }} />
             </div>
             {o.votes.length > 0 && <p className="text-xs opacity-70">{o.votes.map((v) => v.name).join(', ')}</p>}
