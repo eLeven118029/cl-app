@@ -18,11 +18,10 @@ import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components
 
 const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const today = () => iso(new Date());
-/** Next date (today or later) on the same weekday as `d`: teams play the same evening every week. */
+/** A week after the last session, moved forward to today or later: teams play the same evening every week. */
 const nextSameWeekday = (d: string) => {
-  const t = new Date(today() + 'T00:00:00');
-  const want = new Date(d + 'T00:00:00').getDay();
-  t.setDate(t.getDate() + ((want - t.getDay() + 7) % 7));
+  const t = new Date(d + 'T00:00:00');
+  do t.setDate(t.getDate() + 7); while (iso(t) < today());
   return iso(t);
 };
 const LOCKS = [

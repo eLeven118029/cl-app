@@ -114,7 +114,7 @@ export function TimeSelect({ value, onChange, label, className = '' }: { value: 
   const opts = TIME_OPTIONS.includes(value) || !value ? TIME_OPTIONS : [...TIME_OPTIONS, value].sort();
   return (
     <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}
-      className={`ios-field tabular text-center appearance-none ${className}`}>
+      className={`ios-field tabular text-center text-black appearance-none ${className}`}>
       {opts.map((t) => <option key={t} value={t}>{t}</option>)}
     </select>
   );
