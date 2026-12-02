@@ -11,7 +11,7 @@ import type { Status } from './types';
 export type Kind = 'b' | 'v' | 'moi';
 type Team = { name: string; avatar: string | null };
 export type Preview =
-  | { kind: 'b'; team: Team; title: string; when: string; venue: string | null; status: Status; names: string[]; est: number }
+  | { kind: 'b'; team: Team; title: string; custom: boolean; date: string; time: string; when: string; venue: string | null; status: Status; names: string[]; est: number }
   | { kind: 'v'; team: Team; title: string; closed: boolean; voters: number; options: { label: string; count: number }[] }
   | { kind: 'moi'; team: Team; count: number | null; names: string[] };
 
@@ -43,8 +43,10 @@ export async function loadPreview(kind: Kind, token: string): Promise<Preview | 
     const courtSum = p.courts.reduce((t, c) => t + (c.actual_price ?? c.est_price), 0);
     // Members first, then guests: same order as the session page.
     const names = [...p.regs.filter((r) => !r.is_guest), ...p.regs.filter((r) => r.is_guest)].map((r) => r.name);
+    const time = sessionTime(s, p.courts);
     return {
-      kind, team: { name: p.team_name, avatar: await teamAvatar(sb, s.team_id) }, title: s.title, when: fmtWhen(s.play_date, sessionTime(s, p.courts)),
+      kind, team: { name: p.team_name, avatar: await teamAvatar(sb, s.team_id) }, title: s.title, custom: isCustomTitle(s.title),
+      date: fmtDate(s.play_date), time, when: fmtWhen(s.play_date, time),
       venue: p.venue?.name ?? null, status: s.status, names, est: s.status === 'open' ? courtEstimate(courtSum, names.length) : 0,
     };
   }
@@ -68,6 +70,9 @@ export async function loadPreview(kind: Kind, token: string): Promise<Preview | 
   const i = (data as { team_name: string; valid: boolean }[] | null)?.[0];
   return i?.valid ? { kind, team: { name: i.team_name, avatar: null }, count: null, names: [] } : null;
 }
+
+/** False for names like "Tối thứ 5" (autoTitle), which only repeat the date. */
+export const isCustomTitle = (t: string) => !/^(sáng|chiều|tối) (thứ [2-7]|chủ nhật)$/i.test(t.trim());
 
 /** "Hùng, Lan, Tuấn và 5 người khác" */
 export const nameList = (names: string[], max = 6) =>
