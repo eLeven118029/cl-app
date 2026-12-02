@@ -10,6 +10,20 @@ export function SectionTitle({ children, action }: { children: React.ReactNode; 
   );
 }
 
+/** Destructive action as its own grouped row with centered red text (iOS "Delete Contact" style). */
+export function DangerRow({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+  return (
+    <div className="mx-4 mt-8 rounded-xl bg-white overflow-hidden">
+      <button type="button" onClick={onClick} className="w-full py-3 text-[17px] text-red-600 active:bg-black/5">{children}</button>
+    </div>
+  );
+}
+
+/** Small grey helper text under a group (iOS section footer). */
+export const Footnote = ({ children }: { children: React.ReactNode }) => (
+  <p className="px-8 -mt-2 mb-4 text-[13px] leading-snug text-black/45">{children}</p>
+);
+
 /** ContentUnavailableView: centered icon, title, one line of help, optional action. */
 export function EmptyState({ icon, title, text, action }: {
   icon: React.ReactNode; title: string; text: string; action?: React.ReactNode;

@@ -13,7 +13,7 @@ import { shuttleImg } from '@/lib/venue';
 import type { Shuttle } from '@/lib/types';
 
 type Line = { shuttle_id: string | null; name: string; tube_price: number; qty: string; image: string | null };
-const field = 'rounded-lg border border-black/10 bg-transparent px-2 py-2 tabular';
+const field = 'ios-field tabular';
 
 /** Close the session in under 30 s: type shuttle counts, prices are prefilled, summary updates live. */
 export default function CloseSession() {

@@ -12,17 +12,21 @@ type BtnProps = {
   href?: string;
   label?: string; // accessible name when children is only an icon
   className?: string;
+  /** Tinted with the brand color: the screen's confirm action (Lưu, Tạo), like iOS 27's checkmark button. */
+  prominent?: boolean;
+  disabled?: boolean;
 };
 
 /** Round (icon) or capsule (text) glass button for the navbar. Plain text link on Android. */
-export function GlassButton({ children, onClick, href, label, className = '' }: BtnProps) {
+export function GlassButton({ children, onClick, href, label, className = '', prominent, disabled }: BtnProps) {
   const ios = usePlatform() === 'ios';
+  const look = prominent ? 'glass-prominent text-white font-semibold' : 'glass text-black font-medium';
   const cls = ios
-    ? `glass inline-flex items-center justify-center h-11 min-w-11 px-3.5 rounded-full text-[17px] font-medium text-black ${className}`
-    : `inline-flex items-center justify-center h-11 min-w-11 px-3 text-primary font-medium ${className}`;
+    ? `${look} inline-flex items-center justify-center h-11 min-w-11 px-4 rounded-full text-[17px] disabled:opacity-40 ${className}`
+    : `inline-flex items-center justify-center h-11 min-w-11 px-3 text-primary font-medium disabled:opacity-40 ${className}`;
   return href
     ? <Link href={href} aria-label={label} className={cls}>{children}</Link>
-    : <button type="button" onClick={onClick} aria-label={label} className={cls}>{children}</button>;
+    : <button type="button" onClick={onClick} aria-label={label} disabled={disabled} className={cls}>{children}</button>;
 }
 
 /** Back button: glass circle with a chevron on iOS, the standard Material back arrow on Android. */

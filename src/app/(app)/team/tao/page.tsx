@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Block, Button, List, ListInput, Navbar, Page } from 'konsta/react';
-import { BackButton } from '@/components/Glass';
+import { List, ListInput, Navbar, Page } from 'konsta/react';
+import { BackButton, GlassButton } from '@/components/Glass';
+import { Footnote } from '@/components/Sections';
 import { supabase, errorText } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 
@@ -25,14 +26,12 @@ export default function CreateTeam() {
 
   return (
     <Page>
-      <Navbar title="Tạo team" left={<BackButton onClick={() => router.back()} />} />
+      <Navbar title="Tạo team" left={<BackButton onClick={() => router.back()} />}
+        right={<GlassButton prominent className="mr-2" disabled={!name.trim() || busy} onClick={create}>Tạo</GlassButton>} />
       <List strongIos insetIos>
         <ListInput label="Tên team" placeholder="Ví dụ: Hội C3" value={name} onChange={(e) => setName(e.target.value)} error={err} />
       </List>
-      <Block>
-        <Button large rounded disabled={!name.trim() || busy} onClick={create}>Tạo team</Button>
-        <p className="text-sm opacity-60 mt-3">Bạn sẽ là quản trị của team này: thêm sân, loại cầu và cấp quyền host cho người khác.</p>
-      </Block>
+      <Footnote>Bạn sẽ là quản trị của team này: thêm sân, loại cầu và cấp quyền host cho người khác.</Footnote>
     </Page>
   );
 }

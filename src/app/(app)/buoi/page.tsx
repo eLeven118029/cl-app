@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Block, Button, List, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
+import NavListItem from '@/components/NavListItem';
+import { Block, Button, List, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
 import { EmptyState, SectionTitle } from '@/components/Sections';
 import { canHost, useApp } from '@/lib/app-context';
@@ -88,11 +89,9 @@ export default function SessionsPage() {
           )}
           <List strong inset dividers>
             {polls.data?.map((p) => (
-              <ListItem
+              <NavListItem
                 key={p.id}
-                link
-                component={Link}
-                linkProps={{ href: `/v/${p.public_token}` }}
+                href={`/v/${p.public_token}`}
                 title={p.title}
                 subtitle={[...p.poll_options].sort((a, b) => a.day.localeCompare(b.day) || a.sort - b.sort)
                   .map((o) => `${fmtDate(o.day)}${o.part ? ' ' + PARTS[o.part].toLowerCase() : ''}`).join(' · ')}
@@ -107,10 +106,8 @@ export default function SessionsPage() {
 
 function SessionItem({ s }: { s: Row }) {
   return (
-    <ListItem
-      link
-      component={Link}
-      linkProps={{ href: `/buoi/${s.id}` }}
+    <NavListItem
+      href={`/buoi/${s.id}`}
       title={s.title}
       subtitle={`${fmtDate(s.play_date)} · ${s.registrations[0]?.count ?? 0} người`}
       after={<StatusChip status={s.status} />}

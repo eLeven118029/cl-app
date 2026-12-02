@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Block, BlockTitle, Button, Checkbox, List, ListInput, ListItem, Navbar, Page } from 'konsta/react';
+import { Block, BlockTitle, List, ListInput, ListItem, Navbar, Page } from 'konsta/react';
 import { GlassButton, BackButton } from '@/components/Glass';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
@@ -10,6 +10,9 @@ import { loadVenues } from '@/lib/venue';
 import { fromHHMM, fmtDate } from '@/lib/format';
 import { logAction } from '@/lib/share';
 import type { Member, Venue } from '@/lib/types';
+import PickerRow from '@/components/PickerRow';
+import { Footnote } from '@/components/Sections';
+import { IconCheck } from '@/components/Icons';
 import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components/CourtsEditor';
 
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -78,16 +81,18 @@ function NewSession() {
 
   return (
     <Page>
-      <Navbar title="Tạo buổi" left={<BackButton onClick={() => router.back()} />} right={<GlassButton onClick={copyLast} className="mr-2 !text-[15px]">Giống buổi trước</GlassButton>} />
-      {voters.length > 0 && <Block className="text-sm opacity-80">{voters.length} người đã vote sẽ có sẵn trong danh sách.</Block>}
+      <Navbar title="Tạo buổi" left={<BackButton onClick={() => router.back()} />}
+        right={<GlassButton prominent className="mr-2" disabled={busy || !title.trim()} onClick={create}>Tạo</GlassButton>} />
+      {voters.length > 0 && <p className="px-8 pt-3 text-[15px] text-black/50">{voters.length} người đã vote sẽ có sẵn trong danh sách.</p>}
       <List strongIos insetIos>
         <ListInput label="Tên buổi" value={title} onChange={(e) => setTitle(e.target.value)} />
         <ListInput label="Ngày" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        <ListInput label="Địa điểm" type="select" dropdown value={venueId} onChange={(e) => setVenueId(e.target.value)}
-          info={venues.length ? 'Chưa đặt sân thì để trống, nhập sau khi chốt danh sách.' : 'Team chưa có sân quen. Nhờ quản trị thêm ở tab Team.'}>
-          <option value="">Chưa chọn</option>
-          {venues.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-        </ListInput>
+        <PickerRow label="Địa điểm" value={venueId} placeholder="Chưa chọn" onChange={setVenueId}
+          options={venues.map((v) => ({ value: v.id, label: v.name }))} />
+      </List>
+      <Footnote>{venues.length ? 'Chưa đặt sân thì để trống, nhập sau khi chốt danh sách.' : 'Team chưa có sân quen. Nhờ quản trị thêm ở tab Team.'}</Footnote>
+      <List strong inset>
+        <ListItem link title={<span className="text-primary">Điền giống buổi trước</span>} onClick={copyLast} />
       </List>
       {venueId && (
         <>
@@ -95,19 +100,19 @@ function NewSession() {
           <Block><CourtsEditor courts={courts} onChange={setCourts} slots={slots} /></Block>
         </>
       )}
+      {members.length > 1 && (<>
       <BlockTitle>Co-host</BlockTitle>
       <List strong inset dividers>
         {members.filter((m) => m.user_id !== user!.id).map((m) => (
-          <ListItem key={m.user_id} label title={m.nickname || m.profiles.display_name}
-            media={<Checkbox component="div" checked={cohosts.includes(m.user_id)}
-              onChange={() => setCohosts(cohosts.includes(m.user_id) ? cohosts.filter((x) => x !== m.user_id) : [...cohosts, m.user_id])} />} />
+          <ListItem key={m.user_id} link chevron={false} title={m.nickname || m.profiles.display_name}
+            after={cohosts.includes(m.user_id) ? <IconCheck className="w-5 h-5 text-primary" /> : undefined}
+            onClick={() => setCohosts(cohosts.includes(m.user_id) ? cohosts.filter((x) => x !== m.user_id) : [...cohosts, m.user_id])} />
         ))}
       </List>
-      <Block className="space-y-2">
-        {err && <p className="text-red-600 text-sm">{err}</p>}
-        {!profile?.bank_acc && <p className="text-sm text-amber-600">Bạn chưa nhập tài khoản ngân hàng nên mọi người chưa quét QR trả bạn được. Nhập ở tab Của tôi.</p>}
-        <Button large rounded disabled={busy || !title.trim()} onClick={create}>Mở đăng ký</Button>
-      </Block>
+      <Footnote>Co-host chốt buổi giúp bạn được. Tiền vẫn chuyển vào tài khoản của bạn.</Footnote>
+      </>)}
+      {err && <p className="px-8 text-red-600 text-[15px]">{err}</p>}
+      {!profile?.bank_acc && <p className="px-8 pb-6 text-[15px] text-amber-600">Bạn chưa nhập tài khoản ngân hàng nên mọi người chưa quét QR trả bạn được. Nhập ở tab Của tôi.</p>}
     </Page>
   );
 }

@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Block, BlockTitle, Button, Chip, List, ListInput, Navbar, Page } from 'konsta/react';
-import { BackButton } from '@/components/Glass';
+import { BlockTitle, List, ListItem, Navbar, Page } from 'konsta/react';
+import { BackButton, GlassButton } from '@/components/Glass';
+import { Footnote } from '@/components/Sections';
+import { IconCheck } from '@/components/Icons';
 import { useApp } from '@/lib/app-context';
 import { supabase, errorText } from '@/lib/supabase';
 import { shareLink } from '@/lib/share';
@@ -39,29 +41,34 @@ export default function InviteLinkPage() {
 
   return (
     <Page>
-      <Navbar title="Link mời vào team" left={<BackButton onClick={() => router.back()} />} />
+      <Navbar title="Link mời vào team" left={<BackButton onClick={() => router.back()} />}
+        right={<GlassButton prominent className="mr-2" onClick={create}>{url ? 'Tạo lại' : 'Tạo'}</GlassButton>} />
       <BlockTitle>Link có hiệu lực trong</BlockTitle>
-      <Block className="flex flex-wrap gap-2">
+      <List strong inset dividers>
         {QUICK.map((q) => (
-          <Chip key={q.label} outline={!(customMinutes === 0 && minutes === q.minutes)} onClick={() => { setMinutes(q.minutes); setCustom({ h: '', m: '' }); }}>{q.label}</Chip>
+          <ListItem key={q.label} link chevron={false} title={q.label}
+            after={customMinutes === 0 && minutes === q.minutes ? <IconCheck className="w-5 h-5 text-primary" /> : undefined}
+            onClick={() => { setMinutes(q.minutes); setCustom({ h: '', m: '' }); }} />
         ))}
-      </Block>
-      <BlockTitle>Hoặc tự nhập</BlockTitle>
-      <List strongIos insetIos>
-        <ListInput label="Giờ" type="number" inputMode="numeric" value={custom.h} onChange={(e) => setCustom({ ...custom, h: e.target.value })} />
-        <ListInput label="Phút" type="number" inputMode="numeric" value={custom.m} onChange={(e) => setCustom({ ...custom, m: e.target.value })} />
+        <ListItem title="Tùy chỉnh"
+          after={
+            <span className="flex items-center gap-1.5 text-[15px] text-black/50">
+              <input aria-label="Số giờ" inputMode="numeric" placeholder="0" value={custom.h} onChange={(e) => setCustom({ ...custom, h: e.target.value.replace(/\D/g, '') })} className="ios-field w-14 text-right !py-1" />giờ
+              <input aria-label="Số phút" inputMode="numeric" placeholder="0" value={custom.m} onChange={(e) => setCustom({ ...custom, m: e.target.value.replace(/\D/g, '') })} className="ios-field w-14 text-right !py-1" />phút
+            </span>
+          } />
       </List>
-      <Block className="space-y-3">
-        <Button large rounded onClick={create}>{url ? 'Tạo link khác' : 'Tạo link'}</Button>
-        <p className="text-xs opacity-60">Tạo link mới thì link cũ không dùng được nữa.</p>
-        {url && (
-          <>
-            <p className="break-all text-sm p-3 rounded-lg bg-black/5">{url}</p>
-            <Button large rounded outline onClick={share}>Chia sẻ vào Zalo</Button>
-          </>
-        )}
-        {msg && <p className="text-sm">{msg}</p>}
-      </Block>
+      <Footnote>Tạo link mới thì link cũ không dùng được nữa.</Footnote>
+      {url && (
+        <>
+          <BlockTitle>Link mời</BlockTitle>
+          <List strong inset dividers>
+            <ListItem title={<span className="break-all text-[15px] text-black/60">{url}</span>} />
+            <ListItem link chevron={false} title={<span className="text-primary">Chia sẻ vào Zalo</span>} onClick={share} />
+          </List>
+        </>
+      )}
+      {msg && <Footnote>{msg}</Footnote>}
     </Page>
   );
 }

@@ -20,13 +20,13 @@ export default function CourtsEditor({ courts, onChange, slots }: {
   courts: CourtDraft[]; onChange: (c: CourtDraft[]) => void; slots: PriceSlot[];
 }) {
   const set = (i: number, patch: Partial<CourtDraft>) => onChange(courts.map((c, j) => (j === i ? { ...c, ...patch } : c)));
-  const input = 'min-w-0 rounded-lg border border-black/10 bg-transparent px-2 py-2';
+  const input = 'ios-field !px-2.5';
   return (
     <div className="space-y-3">
       {courts.map((c, i) => {
         const price = draftPrice(slots, c);
         return (
-          <div key={i} className="space-y-2 rounded-xl p-3 bg-black/[0.03]">
+          <div key={i} className="space-y-2 rounded-2xl p-3 bg-white">
             <div className="flex items-center gap-2">
               <input aria-label="Tên sân" value={c.label} onChange={(e) => set(i, { label: e.target.value })} className={`${input} flex-1`} />
               <input type="time" aria-label="Bắt đầu" value={c.start} onChange={(e) => set(i, { start: e.target.value })} className={`${input} w-24`} />
@@ -35,7 +35,7 @@ export default function CourtsEditor({ courts, onChange, slots }: {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {QUICK.map((t) => (
-                <button key={t} onClick={() => set(i, { start: t, end: toHHMM(fromHHMM(t) + 120) })} className="text-xs px-2 py-1 rounded-full border border-black/10">
+                <button key={t} onClick={() => set(i, { start: t, end: toHHMM(fromHHMM(t) + 120) })} className="text-[13px] px-2.5 py-1 rounded-full bg-black/[0.06] font-medium">
                   {t.slice(0, 2)}h–{toHHMM(fromHHMM(t) + 120).slice(0, 2)}h
                 </button>
               ))}

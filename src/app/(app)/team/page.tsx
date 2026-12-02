@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Block, BlockTitle, Button, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton, Sheet,
 } from 'konsta/react';
@@ -23,6 +24,7 @@ export default function TeamPage() {
   const { team, user } = useApp();
   const [tab, setTab] = useState<'members' | 'courts'>('members');
   const isAdmin = team?.role === 'admin';
+  const router = useRouter();
   const teamId = team!.id;
 
   const members = useLoad(async () => must<Member[]>(await supabase
@@ -92,8 +94,7 @@ export default function TeamPage() {
               <ListItem
                 key={s.id}
                 link={isAdmin}
-                component={isAdmin ? Link : 'div'}
-                linkProps={isAdmin ? { href: `/team/cau/${s.id}` } : undefined}
+                onClick={isAdmin ? () => router.push(`/team/cau/${s.id}`) : undefined}
                 media={shuttleImg(s.image_path) ? <img src={shuttleImg(s.image_path)!} alt="" className="w-12 h-12 rounded-lg object-cover" /> : <div className="w-12 h-12 rounded-lg bg-black/5" />}
                 title={s.name}
                 subtitle={`${fmt(s.tube_price)}/lốc · ${fmt(Math.round(s.tube_price / 12))}/quả`}

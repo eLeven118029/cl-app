@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, BlockTitle, Button, List, ListInput, Navbar, Page } from 'konsta/react';
-import { BackButton } from '@/components/Glass';
+import { Block, BlockTitle, List, ListInput, Navbar, Page } from 'konsta/react';
+import { BackButton, GlassButton } from '@/components/Glass';
+import { DangerRow, Footnote } from '@/components/Sections';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { fromHHMM, parseK, toHHMM } from '@/lib/format';
@@ -73,31 +74,35 @@ export default function VenueEdit() {
 
   return (
     <Page>
-      <Navbar title={isNew ? 'Thêm địa điểm' : 'Sửa địa điểm'} left={<BackButton onClick={() => router.back()} />} />
+      <Navbar title={isNew ? 'Thêm địa điểm' : 'Sửa địa điểm'} left={<BackButton onClick={() => router.back()} />}
+        right={<GlassButton prominent className="mr-2" disabled={busy} onClick={save}>Lưu</GlassButton>} />
       <List strongIos insetIos>
         <ListInput label="Tên sân" placeholder="Sân cầu lông Hoàng Mai" value={name} onChange={(e) => setName(e.target.value)} />
         <ListInput label="Địa chỉ" placeholder="Số nhà, đường, quận" value={address} onChange={(e) => setAddress(e.target.value)} />
         <ListInput label="Link Google Maps (không bắt buộc)" placeholder="Để trống thì app tự tìm theo địa chỉ" value={maps} onChange={(e) => setMaps(e.target.value)} />
       </List>
       <BlockTitle>Bảng giá theo khung giờ</BlockTitle>
-      <Block className="space-y-2">
+      <Block strong inset className="space-y-2">
         {rows.map((r, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <input type="time" value={r.start} onChange={(e) => set(i, 'start', e.target.value)} className="flex-1 min-w-0 rounded-lg border border-black/10 bg-transparent px-2 py-2" />
-            <span>–</span>
-            <input type="time" value={r.end} onChange={(e) => set(i, 'end', e.target.value)} className="flex-1 min-w-0 rounded-lg border border-black/10 bg-transparent px-2 py-2" />
-            <input inputMode="numeric" placeholder="Giá/giờ" value={r.price} onChange={(e) => set(i, 'price', e.target.value)} className="w-24 rounded-lg border border-black/10 bg-transparent px-2 py-2 text-right" />
-            <button aria-label="Xóa khung giờ" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="p-1 opacity-60"><IconTrash className="w-5 h-5" /></button>
+          <div key={i} className="space-y-2 pb-3 border-b border-black/5 last:border-0">
+            <div className="flex items-center gap-2">
+              <input type="time" aria-label="Từ giờ" value={r.start} onChange={(e) => set(i, 'start', e.target.value)} className="flex-1 min-w-0 ios-field !px-2.5" />
+              <span className="text-black/40">–</span>
+              <input type="time" aria-label="Đến giờ" value={r.end} onChange={(e) => set(i, 'end', e.target.value)} className="flex-1 min-w-0 ios-field !px-2.5" />
+              <button aria-label="Xóa khung giờ" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="p-1 text-red-600/80"><IconTrash className="w-5 h-5" /></button>
+            </div>
+            <label className="flex items-center gap-2 text-[15px] text-black/50">
+              Giá
+              <input inputMode="numeric" placeholder="60" value={r.price} onChange={(e) => set(i, 'price', e.target.value)} className="flex-1 ios-field !px-2.5 text-right text-black tabular" />
+              nghìn/giờ
+            </label>
           </div>
         ))}
-        <p className="text-xs opacity-60">Gõ giá theo nghìn: 60 = 60.000đ/giờ.</p>
-        <Button clear small onClick={() => setRows([...rows, { start: rows.at(-1)?.end ?? '05:00', end: '23:00', price: '' }])}>+ Thêm khung giờ</Button>
+        <button type="button" className="text-primary text-[17px] py-1" onClick={() => setRows([...rows, { start: rows.at(-1)?.end ?? '05:00', end: '23:00', price: '' }])}>Thêm khung giờ</button>
       </Block>
-      <Block className="space-y-2">
-        {err && <p className="text-red-600 text-sm">{err}</p>}
-        <Button large rounded disabled={busy} onClick={save}>Lưu</Button>
-        {!isNew && <Button clear className="text-red-600" onClick={remove}>Xóa địa điểm</Button>}
-      </Block>
+      <Footnote>Gõ giá theo nghìn: 60 = 60.000đ/giờ. Giờ chơi rơi vào khung chưa có giá thì host không tạo buổi được.</Footnote>
+      {err && <p className="px-8 text-red-600 text-[15px]">{err}</p>}
+      {!isNew && <DangerRow onClick={remove}>Xóa địa điểm</DangerRow>}
     </Page>
   );
 }

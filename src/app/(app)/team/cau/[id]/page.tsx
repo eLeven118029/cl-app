@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, Button, List, ListInput, Navbar, Page } from 'konsta/react';
-import { BackButton } from '@/components/Glass';
+import { Block, List, ListInput, Navbar, Page } from 'konsta/react';
+import { BackButton, GlassButton } from '@/components/Glass';
+import { DangerRow } from '@/components/Sections';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { parseK } from '@/lib/format';
@@ -70,12 +71,13 @@ export default function ShuttleEdit() {
 
   return (
     <Page>
-      <Navbar title={isNew ? 'Thêm loại cầu' : 'Sửa loại cầu'} left={<BackButton onClick={() => router.back()} />} />
+      <Navbar title={isNew ? 'Thêm loại cầu' : 'Sửa loại cầu'} left={<BackButton onClick={() => router.back()} />}
+        right={<GlassButton prominent className="mr-2" disabled={busy} onClick={save}>Lưu</GlassButton>} />
       <Block className="text-center">
         <label className="inline-block cursor-pointer">
           {preview
-            ? <img src={preview} alt="Ảnh lốc cầu" className="w-32 h-32 rounded-xl object-cover mx-auto" />
-            : <div className="w-32 h-32 rounded-xl bg-black/5 flex items-center justify-center text-sm opacity-70 mx-auto">Thêm ảnh lốc</div>}
+            ? <img src={preview} alt="Ảnh lốc cầu" className="w-32 h-32 rounded-3xl object-cover mx-auto" />
+            : <div className="w-32 h-32 rounded-3xl bg-white flex flex-col items-center justify-center gap-1 text-[15px] text-primary mx-auto"><span className="text-3xl leading-none">+</span>Thêm ảnh lốc</div>}
           <input type="file" accept="image/*" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
       </Block>
@@ -84,11 +86,8 @@ export default function ShuttleEdit() {
         <ListInput label="Giá một lốc (12 quả)" inputMode="numeric" placeholder="200 = 200.000đ" value={price} onChange={(e) => setPrice(e.target.value)}
           info={parseK(price) ? `${fmt(parseK(price))}/lốc · ${fmt(Math.round(parseK(price) / 12))}/quả` : 'Mua lốc mới giá khác thì sửa ở đây.'} />
       </List>
-      <Block className="space-y-2">
-        {err && <p className="text-red-600 text-sm">{err}</p>}
-        <Button large rounded disabled={busy} onClick={save}>Lưu</Button>
-        {!isNew && <Button clear className="text-red-600" onClick={hide}>Không dùng loại cầu này nữa</Button>}
-      </Block>
+      {err && <p className="px-8 text-red-600 text-[15px]">{err}</p>}
+      {!isNew && <DangerRow onClick={hide}>Không dùng loại cầu này nữa</DangerRow>}
     </Page>
   );
 }

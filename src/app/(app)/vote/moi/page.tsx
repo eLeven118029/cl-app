@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Block, BlockTitle, Button, List, ListInput, Navbar, Page, Toggle } from 'konsta/react';
-import { BackButton } from '@/components/Glass';
+import { BlockTitle, List, ListInput, ListItem, Navbar, Page, Toggle } from 'konsta/react';
+import { BackButton, GlassButton } from '@/components/Glass';
+import { Footnote } from '@/components/Sections';
+import { IconCheck } from '@/components/Icons';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { fmtDate } from '@/lib/format';
@@ -38,36 +40,28 @@ export default function NewPoll() {
 
   return (
     <Page>
-      <Navbar title="Vote lịch" left={<BackButton onClick={() => router.back()} />} />
+      <Navbar title="Vote lịch" left={<BackButton onClick={() => router.back()} />}
+        right={<GlassButton prominent className="mr-2" disabled={busy || !days.length || !title.trim()} onClick={create}>Tạo</GlassButton>} />
       <List strongIos insetIos>
         <ListInput label="Câu hỏi" value={title} onChange={(e) => setTitle(e.target.value)} />
       </List>
       <BlockTitle>Chọn các ngày</BlockTitle>
-      <Block className="grid grid-cols-4 gap-2">
-        {next14().map((d) => (
-          <button key={d} onClick={() => toggleDay(d)}
-            className={`rounded-xl py-2 text-sm border ${days.includes(d) ? 'bg-primary text-white border-primary' : 'border-black/10'}`}>
-            {fmtDate(d)}
-          </button>
-        ))}
-      </Block>
-      {days.length > 0 && (
-        <>
-          <BlockTitle>Chia buổi sáng / chiều / tối?</BlockTitle>
-          <List strong inset dividers>
-            {days.map((d) => (
-              <li key={d} className="flex items-center justify-between px-4 py-3">
-                <span>{fmtDate(d)}</span>
-                <Toggle checked={!!split[d]} onChange={() => setSplit({ ...split, [d]: !split[d] })} />
-              </li>
-            ))}
-          </List>
-        </>
-      )}
-      <Block>
-        <Button large rounded disabled={busy || !days.length || !title.trim()} onClick={create}>Tạo vote và chia sẻ</Button>
-        <p className="text-xs opacity-60 mt-2">Chưa cần chọn sân. Chốt được ngày đông người rồi mới đi đặt sân.</p>
-      </Block>
+      <List strong inset dividers>
+        {next14().map((d) => {
+          const on = days.includes(d);
+          return (
+            <ListItem key={d} link chevron={false} title={fmtDate(d)} onClick={() => toggleDay(d)}
+              after={on ? <IconCheck className="w-5 h-5 text-primary" /> : undefined}
+              footer={on ? (
+                <span className="flex items-center justify-between pt-1" onClick={(e) => e.stopPropagation()}>
+                  <span className="text-[15px] text-black/60">Chia sáng / chiều / tối</span>
+                  <Toggle checked={!!split[d]} onChange={() => setSplit({ ...split, [d]: !split[d] })} />
+                </span>
+              ) : undefined} />
+          );
+        })}
+      </List>
+      <Footnote>Chưa cần chọn sân. Chốt được ngày đông người rồi mới đi đặt sân.</Footnote>
     </Page>
   );
 }

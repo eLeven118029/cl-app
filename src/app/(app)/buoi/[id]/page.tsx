@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import NavListItem from '@/components/NavListItem';
 import { useParams, useRouter } from 'next/navigation';
 import {
   Block, BlockTitle, Button, Dialog, DialogButton, List, ListInput, ListItem, Navbar, Page, Preloader, Sheet,
@@ -187,7 +188,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         <BlockTitle>Đã đăng ký. Bạn còn khoản chưa trả</BlockTitle>
         <List strong inset dividers>
           {debts.map((l) => (
-            <ListItem key={l.registration_id} link component={Link} linkProps={{ href: `/buoi/${l.session.id}` }}
+            <NavListItem key={l.registration_id} href={`/buoi/${l.session.id}`}
               title={l.session.title} after={<span className="font-semibold tabular">{fmt(l.balance)}</span>} />
           ))}
         </List>
