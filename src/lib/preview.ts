@@ -19,12 +19,18 @@ const db = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env
 const avatarUrl = (path?: string | null) => (path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/shuttles/${path}` : null);
 
 type Pub = {
-  session: { title: string; play_date: string; status: Status; start_min: number | null; end_min: number | null };
+  session: { team_id: string; title: string; play_date: string; status: Status; start_min: number | null; end_min: number | null };
   team_name: string; venue: { name: string } | null;
   courts: { start_min: number; end_min: number; est_price: number; actual_price: number | null }[];
   regs: { name: string; is_guest: boolean }[];
 };
-type Poll = { poll: { title: string; closed_at?: string | null }; team_name: string; options: { day: string; part: string | null; votes: { name: string }[] }[] };
+type Poll = { poll: { team_id: string; title: string; closed_at?: string | null }; team_name: string; options: { day: string; part: string | null; votes: { name: string }[] }[] };
+
+/** Team photo (migration 0007); none before it runs. */
+async function teamAvatar(sb: ReturnType<typeof db>, teamId: string) {
+  const { data, error } = await sb.rpc('team_avatar', { p_team: teamId });
+  return error ? null : avatarUrl(data as string | null);
+}
 
 export async function loadPreview(kind: Kind, token: string): Promise<Preview | null> {
   if (!/^[\w-]{6,64}$/.test(token)) return null;
@@ -38,7 +44,7 @@ export async function loadPreview(kind: Kind, token: string): Promise<Preview | 
     // Members first, then guests: same order as the session page.
     const names = [...p.regs.filter((r) => !r.is_guest), ...p.regs.filter((r) => r.is_guest)].map((r) => r.name);
     return {
-      kind, team: { name: p.team_name, avatar: null }, title: s.title, when: fmtWhen(s.play_date, sessionTime(s, p.courts)),
+      kind, team: { name: p.team_name, avatar: await teamAvatar(sb, s.team_id) }, title: s.title, when: fmtWhen(s.play_date, sessionTime(s, p.courts)),
       venue: p.venue?.name ?? null, status: s.status, names, est: s.status === 'open' ? courtEstimate(courtSum, names.length) : 0,
     };
   }
@@ -48,7 +54,7 @@ export async function loadPreview(kind: Kind, token: string): Promise<Preview | 
     if (!p?.poll) return null;
     const voters = new Set(p.options.flatMap((o) => o.votes.map((v) => v.name))).size;
     return {
-      kind, team: { name: p.team_name, avatar: null }, title: p.poll.title, closed: !!p.poll.closed_at, voters,
+      kind, team: { name: p.team_name, avatar: await teamAvatar(sb, p.poll.team_id) }, title: p.poll.title, closed: !!p.poll.closed_at, voters,
       options: p.options.map((o) => ({ label: `${fmtDate(o.day)}${o.part ? ` · ${PARTS[o.part]}` : ''}`, count: o.votes.length })),
     };
   }

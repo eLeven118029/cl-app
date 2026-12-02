@@ -12,3 +12,8 @@ language sql stable security definer set search_path = public as $$
   from team_invites i join teams t on t.id = i.team_id where i.token = p_token
 $$;
 grant execute on function public.invite_preview(text) to anon, authenticated;
+
+-- Team photo for session and poll previews (the photo itself is in a public bucket).
+create or replace function public.team_avatar(p_team uuid) returns text
+language sql stable security definer set search_path = public as $$ select avatar_path from teams where id = p_team $$;
+grant execute on function public.team_avatar(uuid) to anon, authenticated;
