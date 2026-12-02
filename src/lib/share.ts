@@ -1,5 +1,9 @@
+/** Adds a fresh code to a shared link so chat apps (Zalo, Messenger) fetch a new preview, not the cached one. */
+export const fresh = (url: string) => `${url}${url.includes('?') ? '&' : '?'}v=${Date.now().toString(36)}`;
+
 /** Native share sheet (any chat app on phones); falls back to copying. Returns 'shared' | 'copied' | 'failed'. */
-export async function shareLink(title: string, text: string, url: string) {
+export async function shareLink(title: string, text: string, link: string) {
+  const url = fresh(link);
   try {
     if (navigator.share) {
       await navigator.share({ title, text, url });

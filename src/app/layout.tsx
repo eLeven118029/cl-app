@@ -7,6 +7,8 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin', 'vietnamese'], variable: '--font-inter', display: 'swap' });
 
 export const metadata: Metadata = {
+  // Absolute URLs for link previews (og:image).
+  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'),
   title: 'CL',
   description: 'Tổ chức buổi cầu lông, chia tiền sân và cầu minh bạch.',
   appleWebApp: { capable: true, title: 'CL', statusBarStyle: 'default' },

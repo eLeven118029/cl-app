@@ -7,7 +7,7 @@ import { BackButton } from '@/components/Glass';
 import { ActionRow, Confirm, FieldError, Footnote } from '@/components/Sections';
 import { useApp } from '@/lib/app-context';
 import { supabase, errorText } from '@/lib/supabase';
-import { COPIED_MSG, copyText, shareLink } from '@/lib/share';
+import { COPIED_MSG, copyText, fresh, shareLink } from '@/lib/share';
 import { fmtDeadline } from '@/lib/format';
 
 /** The team's invite link, ready to share. Made automatically the first time; never expires unless changed. */
@@ -37,7 +37,7 @@ export default function InviteLinkPage() {
     const r = await shareLink(`Vào team ${team!.name}`, `Vào team ${team!.name} trên CL để đăng ký đánh cầu:`, url);
     if (r === 'copied') setMsg(COPIED_MSG);
   };
-  const copy = async () => { if (await copyText(url) === 'copied') setMsg(COPIED_MSG); };
+  const copy = async () => { if (await copyText(fresh(url)) === 'copied') setMsg(COPIED_MSG); };
 
   return (
     <Page className="pb-10">

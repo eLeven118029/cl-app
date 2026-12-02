@@ -1,0 +1,196 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import PullToRefresh from '@/components/PullToRefresh';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { Block, Button, Dialog, DialogButton, List, ListInput, Navbar, Page, Preloader } from 'konsta/react';
+import { BackButton, GlassButton } from '@/components/Glass';
+import { FieldError, Footnote, SectionTitle, TopLayer } from '@/components/Sections';
+import { IconCheck, IconShare } from '@/components/Icons';
+import { supabase, errorText } from '@/lib/supabase';
+import { canHost, useApp } from '@/lib/app-context';
+import { fmtDate, isFullName, PARTS } from '@/lib/format';
+import { guestDeviceId } from '@/lib/device';
+import { COPIED_MSG, shareLink } from '@/lib/share';
+
+type Opt = { id: string; day: string; part: string | null; session_token: string | null; votes: { name: string; is_guest: boolean }[] };
+type PubPoll = { poll: { id: string; team_id: string; title: string; closed_at: string | null }; team_name: string; options: Opt[] };
+
+/** "Hùng, Lan, Tuấn và 5 người khác"; tap to see everyone. */
+function Voters({ names }: { names: string[] }) {
+  const [all, setAll] = useState(false);
+  if (!names.length) return null;
+  const shown = all ? names : names.slice(0, 3);
+  const more = names.length - shown.length;
+  return (
+    <p className="ml-9 text-[13px] text-black/60">
+      {shown.join(', ')}
+      {more > 0 && <> và <button type="button" onClick={() => setAll(true)} className="text-primary font-medium">{more} người khác</button></>}
+    </p>
+  );
+}
+
+/** Poll page for both team members (vote as themselves) and guests (vote with full name). */
+export default function PollPage() {
+  const { token } = useParams<{ token: string }>();
+  const { ready, user, teams } = useApp();
+  const router = useRouter();
+  const [p, setP] = useState<PubPoll | null | undefined>(undefined);
+  const [mine, setMine] = useState<string[]>([]);
+  const [name, setName] = useState('');
+  const [nameErr, setNameErr] = useState('');
+  const [err, setErr] = useState('');
+  const [msg, setMsg] = useState('');
+  const [fresh, setFresh] = useState(false);
+  const [askClose, setAskClose] = useState(false);
+
+  const team = p ? teams.find((t) => t.id === p.poll.team_id) : undefined;
+  const asMember = !!user && !!team;
+  const host = canHost(team?.role);
+  const key = `cl.vote.${token}`;
+
+  const load = useCallback(async () => {
+    const { data } = await supabase.rpc('public_poll', { p_token: token });
+    setP((data as PubPoll) ?? null);
+  }, [token]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => setFresh(new URLSearchParams(location.search).has('new')), []);
+
+  useEffect(() => {
+    if (!p || !ready) return;
+    if (asMember) {
+      supabase.from('poll_votes').select('option_id').eq('user_id', user!.id).in('option_id', p.options.map((o) => o.id))
+        .then(({ data }) => setMine((data ?? []).map((v) => v.option_id)));
+    } else {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+        setMine(saved.options ?? []);
+        if (saved.name) setName(saved.name);
+      } catch {}
+    }
+  }, [p, ready, asMember, user, key]);
+
+  if (p === undefined) return <Page><Block className="text-center mt-24"><Preloader /></Block></Page>;
+  if (p === null) return <Page><Block strong inset className="mt-24 text-center">Không tìm thấy vote này.</Block></Page>;
+
+  const closed = !!p.poll.closed_at;
+  const setClosed = async (on: boolean) => {
+    setAskClose(false);
+    const { error } = await supabase.from('polls').update({ closed_at: on ? new Date().toISOString() : null }).eq('id', p.poll.id);
+    if (error) return setErr(errorText(error));
+    load();
+  };
+
+  const toggle = async (o: Opt) => {
+    if (closed) return;
+    const on = !mine.includes(o.id);
+    setErr(''); setNameErr('');
+    if (asMember) {
+      const { error } = on
+        ? await supabase.from('poll_votes').insert({ option_id: o.id, user_id: user!.id })
+        : await supabase.from('poll_votes').delete().eq('option_id', o.id).eq('user_id', user!.id);
+      if (error) return setErr(errorText(error));
+    } else {
+      if (on && !isFullName(name)) return setNameErr('Nhập đủ họ và tên trước khi chọn ngày, để host biết ai đi.');
+      const { error } = await supabase.rpc('guest_vote', { p_token: token, p_option: o.id, p_name: name, p_device: guestDeviceId(), p_on: on });
+      if (error) return setErr(errorText(error));
+    }
+    const next = on ? [...mine, o.id] : mine.filter((x) => x !== o.id);
+    setMine(next);
+    if (!asMember) try { localStorage.setItem(key, JSON.stringify({ name, options: next })); } catch {}
+    load();
+  };
+
+  const share = async () => {
+    const r = await shareLink(p.poll.title, `${p.poll.title} Chọn ngày bạn đi được ở đây:`, `${location.origin}/v/${token}`);
+    if (r === 'copied') setMsg(COPIED_MSG);
+  };
+  const max = Math.max(0, ...p.options.map((o) => o.votes.length));
+
+  return (
+    <Page className="pb-[calc(env(safe-area-inset-bottom)+32px)]">
+      <PullToRefresh onRefresh={load} />
+      <Navbar left={asMember ? <BackButton onClick={() => router.push('/buoi')} /> : undefined}
+        right={<GlassButton onClick={share} label="Chia sẻ" className="mr-2 !px-0 w-11"><IconShare /></GlassButton>} />
+      <div className="px-4 pt-1 pb-2">
+        <p className="text-[15px] text-black/60">{p.team_name} · Vote lịch</p>
+        <h1 className="text-[28px] leading-tight font-bold tracking-tight">{p.poll.title}</h1>
+      </div>
+
+      {closed && (
+        <p className="mx-4 mt-2 rounded-xl bg-black/5 px-4 py-3 text-[15px] text-black/60">Vote đã đóng. Kết quả bên dưới là chốt cuối.</p>
+      )}
+      {fresh && host && !closed && (
+        <div className="mx-4 mt-2 rounded-2xl bg-white p-4">
+          <p className="text-[17px] font-semibold">Đã tạo vote</p>
+          <p className="mt-1 text-[15px] text-black/60">Gửi link vào nhóm chat để mọi người chọn ngày đi được.</p>
+          <Button large rounded className="mt-3" onClick={share}>Chia sẻ link vote</Button>
+        </div>
+      )}
+      {msg && <p className="px-8 pt-2 text-[15px] text-black/60">{msg}</p>}
+
+      {!asMember && !closed && (
+        <>
+          <List strong inset>
+            <ListInput label="Họ và tên của bạn" placeholder="Nguyễn Văn Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
+          </List>
+          <FieldError>{nameErr}</FieldError>
+          {!user && (
+            <p className="px-8 -mt-2 mb-2 text-[13px] text-black/60">
+              Đã ở trong team? <Link href={`/login?next=${encodeURIComponent(`/v/${token}`)}`} className="text-primary font-medium">Đăng nhập</Link> để vote bằng tài khoản.
+            </p>
+          )}
+        </>
+      )}
+
+      <SectionTitle>{closed ? 'Kết quả' : 'Bạn đi được hôm nào?'}</SectionTitle>
+      {!closed && <Footnote under="title">Chọn được nhiều ngày.</Footnote>}
+      <List strong inset className="!mt-0">
+        {p.options.map((o) => {
+          const on = mine.includes(o.id);
+          const top = max > 0 && o.votes.length === max;
+          return (
+            <li key={o.id} className="px-4 py-3 space-y-2 [&:not(:first-child)]:border-t border-black/10">
+              <button type="button" onClick={() => toggle(o)} aria-pressed={on} disabled={closed} className="w-full min-h-11 flex items-center gap-3 text-left disabled:cursor-default">
+                <span className={`w-6 h-6 shrink-0 rounded-full grid place-items-center ${on ? 'bg-primary text-white' : 'border-[1.5px] border-black/25'}`}>
+                  {on && <IconCheck className="w-4 h-4" />}
+                </span>
+                <span className="flex-1 text-[17px]">
+                  {fmtDate(o.day)}{o.part ? ` · ${PARTS[o.part]}` : ''}
+                  {top && <span className="ml-2 align-middle inline-block rounded-full bg-primary/12 px-2 py-0.5 text-[13px] font-semibold text-primary">Đông nhất</span>}
+                </span>
+                <span className={`tabular text-[17px] ${top ? 'font-semibold' : 'text-black/60'}`}>{o.votes.length}</span>
+              </button>
+              <div className="ml-9 h-1.5 rounded-full bg-black/6 overflow-hidden">
+                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${max ? (o.votes.length / max) * 100 : 0}%` }} />
+              </div>
+              <Voters names={o.votes.map((v) => v.name)} />
+              {o.session_token ? (
+                <Link href={`/b/${o.session_token}`}
+                  className="ml-9 flex h-11 items-center justify-center rounded-xl bg-primary/12 text-[15px] font-semibold text-primary active:opacity-60">Xem buổi đã tạo</Link>
+              ) : host && o.votes.length > 0 && (
+                <button type="button" onClick={() => router.push(`/buoi/moi?from=${o.id}`)}
+                  className="ml-9 w-[calc(100%-36px)] h-11 rounded-xl bg-primary/12 text-[15px] font-semibold text-primary active:opacity-60">Tạo buổi từ ngày này</button>
+              )}
+            </li>
+          );
+        })}
+      </List>
+      <FieldError>{err}</FieldError>
+      <TopLayer>
+        <Dialog opened={askClose} onBackdropClick={() => setAskClose(false)} title="Đóng vote?"
+          content="Mọi người không chọn hay bỏ chọn được nữa. Bạn vẫn tạo buổi từ ngày đã vote được, và mở lại được."
+          buttons={<>
+            <DialogButton onClick={() => setAskClose(false)}>Không</DialogButton>
+            <DialogButton strong onClick={() => setClosed(true)}>Đóng vote</DialogButton>
+          </>} />
+      </TopLayer>
+      {!closed && <Footnote>Vote chưa phải đăng ký. Host tạo buổi từ ngày bạn chọn thì bạn có tên sẵn; không đi được thì vào buổi bấm Hủy trước hạn.</Footnote>}
+      {host && (
+        <button type="button" onClick={() => (closed ? setClosed(false) : setAskClose(true))}
+          className="block mx-4 mt-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-primary active:bg-black/5">{closed ? 'Mở lại vote' : 'Đóng vote'}</button>
+      )}
+    </Page>
+  );
+}
