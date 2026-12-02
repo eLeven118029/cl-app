@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
-  Block, BlockTitle, Button, Chip, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton, Sheet,
+  Block, BlockTitle, Button, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton, Sheet,
 } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
 import { canHost, useApp } from '@/lib/app-context';
@@ -34,7 +34,7 @@ export default function TeamPage() {
 
   return (
     <Page className="pb-28">
-      <Navbar title={<TeamSwitcher />} right={canHost(team?.role) ? <GlassButton href="/team/link" className="mr-2">Mời</GlassButton> : undefined} />
+      <Navbar large transparent title="Team" left={<TeamSwitcher />} right={canHost(team?.role) ? <GlassButton href="/team/link" className="mr-2">Mời</GlassButton> : undefined} />
       <Block>
         <Segmented strong>
           <SegmentedButton active={tab === 'members'} onClick={() => setTab('members')}>Thành viên</SegmentedButton>
@@ -48,10 +48,10 @@ export default function TeamPage() {
             <ListItem
               key={m.user_id}
               link={isAdmin}
-              media={m.profiles.avatar_url ? <img src={m.profiles.avatar_url} alt="" className="w-9 h-9 rounded-full" /> : undefined}
+              media={m.profiles.avatar_url ? <img src={m.profiles.avatar_url} alt="" className="w-10 h-10 rounded-full" /> : <span className="w-10 h-10 rounded-full bg-black/10 grid place-items-center font-semibold text-black/60">{(m.nickname || m.profiles.display_name).charAt(0)}</span>}
               title={m.nickname || m.profiles.display_name}
               subtitle={m.nickname ? m.profiles.display_name : undefined}
-              after={<Chip className="text-xs">{ROLE[m.role]}</Chip>}
+              after={<span className="text-[15px] text-black/45">{ROLE[m.role]}</span>}
               onClick={isAdmin ? () => setEdit(m) : undefined}
             />
           ))}

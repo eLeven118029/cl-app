@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Block, BlockTitle, List, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
+import { Block, Button, List, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
+import { EmptyState, SectionTitle } from '@/components/Sections';
 import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';
@@ -11,7 +12,7 @@ import { fmtDate, PARTS } from '@/lib/format';
 import type { Poll, PollOption, Session } from '@/lib/types';
 import TeamSwitcher from '@/components/TeamSwitcher';
 import StatusChip from '@/components/StatusChip';
-import { IconPlus } from '@/components/Icons';
+import { IconCalendarFill, IconPlus } from '@/components/Icons';
 
 type Row = Session & { registrations: { count: number }[] };
 type PollRow = Poll & { poll_options: PollOption[] };
@@ -36,7 +37,10 @@ export default function SessionsPage() {
   return (
     <Page className="pb-28">
       <Navbar
-        title={<TeamSwitcher />}
+        large
+        transparent
+        title="Buổi"
+        left={<TeamSwitcher />}
         right={host ? <GlassButton href={addHref} label="Tạo mới" className="mr-2 !px-0 w-11"><IconPlus /></GlassButton> : undefined}
       />
       <Block>
@@ -48,17 +52,25 @@ export default function SessionsPage() {
 
       {tab === 'sessions' && (sessions.loading && !sessions.data ? <Block className="text-center"><Preloader /></Block> : (
         <>
-          <BlockTitle>Sắp tới</BlockTitle>
-          {upcoming.length === 0 && (
-            <Block className="opacity-70">{host ? 'Chưa có buổi nào. Bấm + để tạo buổi, hoặc tạo vote lịch để hỏi mọi người trước.' : 'Chưa có buổi nào. Host tạo buổi xong sẽ hiện ở đây.'}</Block>
+          {upcoming.length === 0 && past.length === 0 ? (
+            <EmptyState
+              icon={<IconCalendarFill />}
+              title="Chưa có buổi nào"
+              text={host ? 'Tạo buổi để mọi người đăng ký, hoặc tạo vote lịch để hỏi trước.' : 'Host tạo buổi xong sẽ hiện ở đây.'}
+              action={host ? <Button rounded component={Link} href="/buoi/moi" className="px-6">Tạo buổi</Button> : undefined}
+            />
+          ) : (
+            <>
+              <SectionTitle>Sắp tới</SectionTitle>
+              {upcoming.length === 0
+                ? <p className="px-4 text-[15px] text-black/50">Chưa có buổi sắp tới.</p>
+                : <List strong inset dividers className="!mt-0">{upcoming.map((s) => <SessionItem key={s.id} s={s} />)}</List>}
+            </>
           )}
-          <List strong inset dividers>
-            {upcoming.map((s) => <SessionItem key={s.id} s={s} />)}
-          </List>
           {past.length > 0 && (
             <>
-              <BlockTitle>Đã chơi</BlockTitle>
-              <List strong inset dividers>{past.map((s) => <SessionItem key={s.id} s={s} />)}</List>
+              <SectionTitle>Đã chơi</SectionTitle>
+              <List strong inset dividers className="!mt-0">{past.map((s) => <SessionItem key={s.id} s={s} />)}</List>
             </>
           )}
         </>
@@ -66,7 +78,14 @@ export default function SessionsPage() {
 
       {tab === 'polls' && (
         <>
-          {polls.data?.length === 0 && <Block className="opacity-70">{host ? 'Bấm + để hỏi mọi người tuần này đánh ngày nào.' : 'Chưa có vote nào.'}</Block>}
+          {polls.data?.length === 0 && (
+            <EmptyState
+              icon={<IconCalendarFill />}
+              title="Chưa có vote nào"
+              text={host ? 'Hỏi mọi người tuần này đánh ngày nào, chốt được rồi mới đặt sân.' : 'Host tạo vote lịch xong sẽ hiện ở đây.'}
+              action={host ? <Button rounded component={Link} href="/vote/moi" className="px-6">Tạo vote</Button> : undefined}
+            />
+          )}
           <List strong inset dividers>
             {polls.data?.map((p) => (
               <ListItem

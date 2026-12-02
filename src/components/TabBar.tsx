@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Tabbar, TabbarLink } from 'konsta/react';
-import { IconCalendar, IconTeam, IconUser } from './Icons';
+import { IconCalendarFill, IconTeamFill, IconUserFill } from './Icons';
 import { usePlatform } from './KonstaRoot';
 
 const TABS = [
-  { href: '/buoi', label: 'Buổi', Icon: IconCalendar },
-  { href: '/team', label: 'Team', Icon: IconTeam },
-  { href: '/toi', label: 'Của tôi', Icon: IconUser },
+  { href: '/buoi', label: 'Buổi', Icon: IconCalendarFill },
+  { href: '/team', label: 'Team', Icon: IconTeamFill },
+  { href: '/toi', label: 'Của tôi', Icon: IconUserFill },
 ];
 
 /** iOS: floating glass capsule (iOS 27). Android: standard Material tab bar. */
@@ -39,8 +39,8 @@ export default function TabBar() {
               aria-current={active ? 'page' : undefined}
               className={`flex-1 flex flex-col items-center justify-center gap-0.5 rounded-full transition-colors ${active ? 'bg-black/[0.06] text-primary' : 'text-black'}`}
             >
-              <Icon className="w-6 h-6" />
-              <span className="text-[11px] font-semibold leading-none">{label}</span>
+              <Icon className="w-7 h-7" />
+              <span className="text-[11px] font-medium leading-none tracking-tight">{label}</span>
             </Link>
           );
         })}

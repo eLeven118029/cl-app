@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Block, BlockTitle, Button, List, ListInput, ListItem, Navbar, Page } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
+import { SectionTitle } from '@/components/Sections';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { myLines } from '@/lib/debts';
@@ -31,17 +32,25 @@ export default function Mine() {
 
   return (
     <Page className="pb-28">
-      <Navbar title="Của tôi" />
-      <Block strong inset className="flex items-center gap-3">
-        {profile?.avatar_url && <img src={profile.avatar_url} alt="" className="w-12 h-12 rounded-full" />}
-        <div><p className="font-semibold">{profile?.display_name}</p><p className="text-sm opacity-70">{user?.email}</p></div>
-      </Block>
+      <Navbar large transparent title="Của tôi" />
+      <List strong inset dividers>
+        <ListItem
+          media={profile?.avatar_url
+            ? <img src={profile.avatar_url} alt="" className="w-14 h-14 rounded-full" />
+            : <span className="w-14 h-14 rounded-full bg-black/10 grid place-items-center text-xl font-semibold text-black/60">{profile?.display_name?.charAt(0)}</span>}
+          title={<span className="text-[20px] font-semibold">{profile?.display_name}</span>}
+          subtitle={user?.email}
+        />
+      </List>
 
-      <Block strong inset>
-        {totalOwe > 0
-          ? <p className="text-lg font-semibold">Bạn còn nợ {fmt(totalOwe)}</p>
-          : <p className="font-semibold text-green-700">Bạn không nợ ai</p>}
-      </Block>
+      <List strong inset dividers>
+        <ListItem
+          title="Tiền đang nợ"
+          after={totalOwe > 0
+            ? <span className="font-semibold text-black tabular">{fmt(totalOwe)}</span>
+            : <span className="text-green-700">Không nợ ai</span>}
+        />
+      </List>
       {owe.length > 0 && (
         <List strong inset dividers>
           {owe.map((l) => (
@@ -63,9 +72,9 @@ export default function Mine() {
         </>
       )}
 
-      <BlockTitle>Lịch sử</BlockTitle>
-      {lines.data?.length === 0 && <Block className="opacity-70">Chưa có buổi nào.</Block>}
-      <List strong inset dividers>
+      <SectionTitle>Lịch sử</SectionTitle>
+      {lines.data?.length === 0 && <p className="px-4 text-[15px] text-black/50">Chưa có buổi nào.</p>}
+      <List strong inset dividers className="!mt-0">
         {lines.data?.slice(0, 30).map((l) => (
           <ListItem key={l.registration_id} link component={Link} linkProps={{ href: `/buoi/${l.session.id}` }}
             title={l.session.title} subtitle={`${l.session.teams.name} · ${fmtDate(l.session.play_date)}`}

@@ -1,4 +1,5 @@
-// Minimal stroke icons so we don't ship an icon library.
+// Minimal icons so we don't ship an icon library.
+// Stroke icons for inline use; filled icons (SF Symbols style) for the tab bar, as iOS does.
 type P = { className?: string };
 const base = 'w-6 h-6';
 const svg = (d: React.ReactNode) =>
@@ -9,14 +10,36 @@ const svg = (d: React.ReactNode) =>
       </svg>
     );
   };
+const filled = (d: React.ReactNode) =>
+  function Icon({ className }: P) {
+    return <svg viewBox="0 0 24 24" fill="currentColor" className={className ?? base} aria-hidden>{d}</svg>;
+  };
 
 export const IconCalendar = svg(<><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>);
-export const IconTeam = svg(<><circle cx="9" cy="8" r="3.2" /><path d="M3 20c.8-3.5 3.3-5 6-5s5.2 1.5 6 5" /><circle cx="17" cy="9" r="2.4" /><path d="M16 14.5c2.4 0 4.3 1.3 5 4" /></>);
-export const IconUser = svg(<><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6" /></>);
 export const IconPlus = svg(<path d="M12 5v14M5 12h14" />);
 export const IconChevron = svg(<path d="m9 6 6 6-6 6" />);
+export const IconUpDown = svg(<path d="m8 9 4-4 4 4M8 15l4 4 4-4" />);
 export const IconMap = svg(<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></>);
 export const IconShare = svg(<><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></>);
 export const IconLock = svg(<><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>);
 export const IconCheck = svg(<path d="m5 12 5 5 9-10" />);
 export const IconTrash = svg(<><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></>);
+
+/** calendar.fill */
+export const IconCalendarFill = filled(<>
+  <rect x="3" y="4.5" width="18" height="16.5" rx="3.5" />
+  <rect x="6.5" y="2" width="2" height="4.5" rx="1" /><rect x="15.5" y="2" width="2" height="4.5" rx="1" />
+  <g fill="#fff"><rect x="6.5" y="11" width="2.6" height="2.6" rx=".6" /><rect x="10.7" y="11" width="2.6" height="2.6" rx=".6" /><rect x="14.9" y="11" width="2.6" height="2.6" rx=".6" /><rect x="6.5" y="15.2" width="2.6" height="2.6" rx=".6" /><rect x="10.7" y="15.2" width="2.6" height="2.6" rx=".6" /></g>
+</>);
+/** person.2.fill */
+export const IconTeamFill = filled(<>
+  <circle cx="16.5" cy="8.3" r="3" />
+  <path d="M15.6 13.5c3.4 0 6.1 1.8 6.1 4.9 0 .7-.5 1.1-1.1 1.1h-3.4c.2-.4.3-.9.3-1.4 0-1.8-.7-3.4-1.9-4.6Z" />
+  <circle cx="9" cy="7.8" r="3.6" />
+  <path d="M2.3 19.1c0-3.6 3-5.7 6.7-5.7s6.7 2.1 6.7 5.7c0 .7-.5 1.2-1.2 1.2H3.5c-.7 0-1.2-.5-1.2-1.2Z" />
+</>);
+/** person.crop.circle.fill */
+export const IconUserFill = filled(<>
+  <circle cx="12" cy="12" r="10" />
+  <g fill="#fff"><circle cx="12" cy="9.6" r="3.5" /><path d="M5.9 18.3c1.3-2.2 3.5-3.5 6.1-3.5s4.8 1.3 6.1 3.5A8.9 8.9 0 0 1 12 21a8.9 8.9 0 0 1-6.1-2.7Z" /></g>
+</>);

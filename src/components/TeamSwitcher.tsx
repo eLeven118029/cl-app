@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { Block, BlockTitle, List, ListItem, Sheet, Toolbar, Link as KLink } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
-import { IconCheck } from './Icons';
+import { IconCheck, IconUpDown } from './Icons';
 
 /** Navbar title showing the current team; tap to switch or create a team. */
 export default function TeamSwitcher() {
@@ -41,9 +41,14 @@ export default function TeamSwitcher() {
 
   return (
     <>
-      <button className="font-semibold inline-flex items-center gap-1" onClick={() => setOpen(true)}>
-        {team?.name ?? 'Chọn team'}
-        <span aria-hidden className="text-xs opacity-60">▾</span>
+      {/* Like the account switcher at the top-left of iOS 27 apps: tile + up/down chevrons. */}
+      <button onClick={() => setOpen(true)} aria-label={`Đổi team, đang xem ${team?.name ?? ''}`}
+        className="glass ml-2 inline-flex items-center gap-2 h-11 rounded-full pl-1.5 pr-2.5 max-w-[60vw]">
+        <span className="w-8 h-8 shrink-0 rounded-full bg-primary text-white grid place-items-center text-[15px] font-semibold">
+          {(team?.name ?? '?').trim().charAt(0).toUpperCase()}
+        </span>
+        <span className="font-semibold text-[15px] truncate">{team?.name ?? 'Chọn team'}</span>
+        <IconUpDown className="w-4 h-4 shrink-0 text-black/40" />
       </button>
       {root && createPortal(sheet, root)}
     </>
