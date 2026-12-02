@@ -3,25 +3,24 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  Block, BlockTitle, Button, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton, Sheet,
-} from 'konsta/react';
+import { Block, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
+import { ActionRow, AppSheet, Avatar, Confirm, DangerRow, Footnote, SectionTitle, SheetAction } from '@/components/Sections';
 import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';
 import { loadVenues, mapsLink, shuttleImg } from '@/lib/venue';
-import { fmt } from '@/lib/money';
+import { fmt, round100 } from '@/lib/money';
 import { toHHMM } from '@/lib/format';
 import { logAction } from '@/lib/share';
 import type { Member, Role, Shuttle } from '@/lib/types';
 import TeamSwitcher from '@/components/TeamSwitcher';
-import { IconMap } from '@/components/Icons';
+import { IconCheck, IconMap } from '@/components/Icons';
 
-const ROLE: Record<Role, string> = { admin: 'Quản trị', host: 'Host', member: 'Thành viên' };
+const ROLE: Record<Role, string> = { admin: 'Quản trị', host: 'Tạo buổi', member: 'Thành viên' };
 
 export default function TeamPage() {
-  const { team, user } = useApp();
+  const { team, user, profile } = useApp();
   const [tab, setTab] = useState<'members' | 'courts'>('members');
   const isAdmin = team?.role === 'admin';
   const router = useRouter();
@@ -34,9 +33,36 @@ export default function TeamPage() {
     .from('shuttles').select('*').eq('team_id', teamId).eq('active', true).order('name')), [teamId]);
   const [edit, setEdit] = useState<Member | null>(null);
 
+  const list = [...(members.data ?? [])].sort((a, b) => Number(b.user_id === user!.id) - Number(a.user_id === user!.id));
+  const steps = [
+    { done: !!venues.data?.length, label: 'Thêm sân quen', href: '/team/san/moi' },
+    { done: !!shuttles.data?.length, label: 'Thêm loại cầu', href: '/team/cau/moi' },
+    { done: !!profile?.bank_acc, label: 'Nhập tài khoản nhận tiền', href: '/toi/ngan-hang' },
+    { done: (members.data?.length ?? 0) > 1, label: 'Mời mọi người vào team', href: '/team/link' },
+  ];
+  const loaded = members.data && venues.data && shuttles.data;
+  const setupLeft = isAdmin && loaded && steps.some((s) => !s.done);
+
   return (
     <Page className="pb-28">
       <Navbar large transparent title="Team" left={<TeamSwitcher />} right={canHost(team?.role) ? <GlassButton href="/team/link" className="mr-2">Mời</GlassButton> : undefined} />
+
+      {setupLeft && (
+        <>
+          <SectionTitle>Chuẩn bị team</SectionTitle>
+          <Footnote under="title">Làm xong 4 việc này thì tạo buổi và thu tiền chỉ mất vài chạm.</Footnote>
+          <List strong inset dividers className="!mt-0">
+            {steps.map((s) => (
+              <ListItem key={s.href} link={!s.done} chevron={!s.done} strongTitle={false} onClick={s.done ? undefined : () => router.push(s.href)}
+                media={<span className={`w-[22px] h-[22px] rounded-full grid place-items-center ${s.done ? 'bg-primary text-white' : 'border-2 border-black/20'}`}>
+                  {s.done && <IconCheck className="w-3.5 h-3.5" />}
+                </span>}
+                title={<span className={s.done ? 'text-black/60 line-through' : ''}>{s.label}</span>} />
+            ))}
+          </List>
+        </>
+      )}
+
       <Block>
         <Segmented strong>
           <SegmentedButton active={tab === 'members'} onClick={() => setTab('members')}>Thành viên</SegmentedButton>
@@ -46,62 +72,71 @@ export default function TeamPage() {
 
       {tab === 'members' && (members.loading && !members.data ? <Block className="text-center"><Preloader /></Block> : (
         <List strong inset dividers>
-          {members.data?.map((m) => (
-            <ListItem
-              key={m.user_id}
-              link={isAdmin}
-              media={m.profiles.avatar_url ? <img src={m.profiles.avatar_url} alt="" className="w-10 h-10 rounded-full" /> : <span className="w-10 h-10 rounded-full bg-black/10 grid place-items-center font-semibold text-black/60">{(m.nickname || m.profiles.display_name).charAt(0)}</span>}
-              title={m.nickname || m.profiles.display_name}
-              subtitle={m.nickname ? m.profiles.display_name : undefined}
-              after={<span className="text-[15px] text-black/45">{ROLE[m.role]}</span>}
-              onClick={isAdmin ? () => setEdit(m) : undefined}
-            />
-          ))}
+          {list.map((m) => {
+            const nm = m.nickname || m.profiles.display_name;
+            const me = m.user_id === user!.id;
+            return (
+              <ListItem
+                key={m.user_id}
+                link={isAdmin}
+                chevron={isAdmin}
+                strongTitle={false}
+                media={<Avatar name={nm} src={m.profiles.avatar_url} size="w-10 h-10" />}
+                title={nm}
+                subtitle={<span className="text-black/60">{me ? 'Bạn' : m.nickname ? m.profiles.display_name : ''}</span>}
+                after={<span className="text-[15px] text-black/60">{ROLE[m.role]}</span>}
+                onClick={isAdmin ? () => setEdit(m) : undefined}
+              />
+            );
+          })}
         </List>
       ))}
 
       {tab === 'courts' && (
         <>
-          <BlockTitle>Địa điểm</BlockTitle>
-          {venues.data?.length === 0 && <Block className="opacity-70">{isAdmin ? 'Thêm sân quen của team để host tạo buổi nhanh.' : 'Quản trị chưa thêm sân nào.'}</Block>}
+          <SectionTitle>Địa điểm</SectionTitle>
+          {venues.data?.length === 0 && <p className="px-4 text-[15px] text-black/60">{isAdmin ? 'Thêm sân quen của team để tạo buổi nhanh.' : 'Quản trị chưa thêm sân nào.'}</p>}
           {venues.data?.map((v) => (
-            <Block strong inset key={v.id} className="space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-semibold">{v.name}</p>
-                  {v.address && <p className="text-sm opacity-70">{v.address}</p>}
-                </div>
-                {isAdmin && <Link href={`/team/san/${v.id}`} className="text-primary text-sm shrink-0">Sửa</Link>}
-              </div>
-              <table className="w-full text-sm tabular">
+            <div key={v.id} className="mx-4 mb-3 rounded-xl bg-white px-4 pt-3">
+              <p className="text-[17px] font-semibold">{v.name}</p>
+              {v.address && <p className="text-[15px] text-black/60">{v.address}</p>}
+              <table className="mt-2 w-full text-[15px] tabular">
                 <tbody>
                   {v.venue_prices.map((p) => (
-                    <tr key={p.id}><td className="py-0.5 opacity-80">{toHHMM(p.start_min)} – {toHHMM(p.end_min)}</td><td className="text-right">{fmt(p.price_per_hour)}/giờ</td></tr>
+                    <tr key={p.id}><td className="py-0.5 text-black/60">{toHHMM(p.start_min)}–{toHHMM(p.end_min)}</td><td className="text-right">{fmt(p.price_per_hour)}/giờ</td></tr>
                   ))}
                 </tbody>
               </table>
-              <a href={mapsLink(v)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary text-sm font-medium">
-                <IconMap className="w-4 h-4" /> Chỉ đường
-              </a>
-            </Block>
+              <div className="mt-1 flex -mx-2 border-t border-black/8">
+                <a href={mapsLink(v)} target="_blank" rel="noreferrer" className="h-11 px-2 inline-flex items-center gap-1 text-primary text-[15px] font-medium active:opacity-40">
+                  <IconMap className="w-4 h-4" /> Chỉ đường
+                </a>
+                {isAdmin && <Link href={`/team/san/${v.id}`} className="ml-auto h-11 px-2 inline-flex items-center text-primary text-[15px] font-medium active:opacity-40">Sửa</Link>}
+              </div>
+            </div>
           ))}
-          {isAdmin && <Block><Button outline rounded component={Link} href="/team/san/moi">+ Thêm địa điểm</Button></Block>}
+          {isAdmin && <List strong inset className="!mt-0"><ActionRow onClick={() => router.push('/team/san/moi')}>Thêm địa điểm</ActionRow></List>}
 
-          <BlockTitle>Loại cầu</BlockTitle>
-          {shuttles.data?.length === 0 && <Block className="opacity-70">{isAdmin ? 'Thêm các loại cầu team hay dùng.' : 'Quản trị chưa thêm loại cầu nào.'}</Block>}
-          <List strong inset dividers>
-            {shuttles.data?.map((s) => (
-              <ListItem
-                key={s.id}
-                link={isAdmin}
-                onClick={isAdmin ? () => router.push(`/team/cau/${s.id}`) : undefined}
-                media={shuttleImg(s.image_path) ? <img src={shuttleImg(s.image_path)!} alt="" className="w-12 h-12 rounded-lg object-cover" /> : <div className="w-12 h-12 rounded-lg bg-black/5" />}
-                title={s.name}
-                subtitle={`${fmt(s.tube_price)}/lốc · ${fmt(Math.round(s.tube_price / 12))}/quả`}
-              />
-            ))}
+          <SectionTitle>Loại cầu</SectionTitle>
+          {shuttles.data?.length === 0 && <p className="px-4 text-[15px] text-black/60">{isAdmin ? 'Thêm các loại cầu team hay dùng.' : 'Quản trị chưa thêm loại cầu nào.'}</p>}
+          <List strong inset dividers className="!mt-0">
+            {shuttles.data?.map((s) => {
+              const img = shuttleImg(s.image_path);
+              return (
+                <ListItem
+                  key={s.id}
+                  link={isAdmin}
+                  chevron={isAdmin}
+                  strongTitle={false}
+                  onClick={isAdmin ? () => router.push(`/team/cau/${s.id}`) : undefined}
+                  media={img ? <img src={img} alt="" className="w-12 h-12 rounded-lg object-cover" /> : undefined}
+                  title={s.name}
+                  subtitle={<span className="text-black/60 tabular">{fmt(s.tube_price)}/lốc · ~{fmt(round100(s.tube_price / 12))}/quả</span>}
+                />
+              );
+            })}
+            {isAdmin && <ActionRow onClick={() => router.push('/team/cau/moi')}>Thêm loại cầu</ActionRow>}
           </List>
-          {isAdmin && <Block><Button outline rounded component={Link} href="/team/cau/moi">+ Thêm loại cầu</Button></Block>}
         </>
       )}
 
@@ -115,13 +150,12 @@ function MemberSheet({ member, self, teamId, onClose, onSaved }: {
 }) {
   const [nick, setNick] = useState('');
   const [role, setRole] = useState<Role>('member');
-  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [askRemove, setAskRemove] = useState(false);
   const [lastId, setLastId] = useState<string | null>(null);
   if (member && member.user_id !== lastId) {
     setLastId(member.user_id);
     setNick(member.nickname ?? '');
     setRole(member.role);
-    setConfirmRemove(false);
   }
   const save = async () => {
     await supabase.from('team_members').update({ nickname: nick.trim() || null, role }).eq('team_id', teamId).eq('user_id', member!.user_id);
@@ -133,26 +167,26 @@ function MemberSheet({ member, self, teamId, onClose, onSaved }: {
     await logAction(teamId, null, 'member_remove', { user: member!.profiles.display_name });
     onSaved();
   };
+  const name = member?.profiles.display_name ?? '';
   return (
-    <Sheet opened={!!member} onBackdropClick={onClose} className="pb-safe w-full">
-      <BlockTitle>{member?.profiles.display_name}</BlockTitle>
-      <List strongIos insetIos>
-        <ListInput label="Biệt danh trong team" placeholder="Ví dụ: Hùng C3" value={nick} onChange={(e) => setNick(e.target.value)} />
-      </List>
-      <Block>
-        <Segmented strong>
-          {(['member', 'host', 'admin'] as Role[]).map((r) => (
-            <SegmentedButton key={r} active={role === r} onClick={() => setRole(r)} disabled={member?.user_id === self && r !== 'admin'}>{ROLE[r]}</SegmentedButton>
-          ))}
-        </Segmented>
-        <p className="text-xs opacity-60 mt-2">Host tạo được buổi và nhận tiền. Quản trị sửa được sân, cầu và quyền của mọi người.</p>
-      </Block>
-      <Block className="space-y-2">
-        <Button large rounded onClick={save}>Lưu</Button>
-        {member?.user_id !== self && (confirmRemove
-          ? <Button large rounded className="text-red-600" onClick={remove}>Chắc chắn xóa khỏi team</Button>
-          : <Button clear className="text-red-600" onClick={() => setConfirmRemove(true)}>Xóa khỏi team</Button>)}
-      </Block>
-    </Sheet>
+    <>
+      <AppSheet opened={!!member} onClose={onClose} title={name} action={<SheetAction onClick={save}>Lưu</SheetAction>}>
+        <List strong inset>
+          <ListInput label="Biệt danh trong team" placeholder="Ví dụ: Hùng C3" value={nick} onChange={(e) => setNick(e.target.value)} />
+        </List>
+        <SectionTitle>Quyền</SectionTitle>
+        <Block className="!mt-0">
+          <Segmented strong>
+            {(['member', 'host', 'admin'] as Role[]).map((r) => (
+              <SegmentedButton key={r} active={role === r} onClick={() => setRole(r)} disabled={member?.user_id === self && r !== 'admin'}>{ROLE[r]}</SegmentedButton>
+            ))}
+          </Segmented>
+        </Block>
+        <Footnote>Tạo buổi: tạo buổi và nhận tiền. Quản trị: thêm cả sửa sân, cầu và quyền của mọi người.</Footnote>
+        {member?.user_id !== self && <DangerRow onClick={() => setAskRemove(true)}>Xóa khỏi team</DangerRow>}
+      </AppSheet>
+      <Confirm opened={askRemove} onClose={() => setAskRemove(false)} danger title={`Xóa ${name} khỏi team?`} confirmLabel="Xóa"
+        text="Người này không xem được buổi của team nữa. Tiền các buổi cũ vẫn giữ nguyên." onConfirm={remove} />
+    </>
   );
 }

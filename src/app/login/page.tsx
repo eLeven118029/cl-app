@@ -26,8 +26,8 @@ function Login() {
     <Page className="flex flex-col justify-center">
       <Block className="text-center space-y-2">
         <img src="/icon.svg" alt="" className="w-20 h-20 mx-auto rounded-2xl" />
-        <h1 className="text-3xl font-bold">CL</h1>
-        <p className="opacity-70">Tổ chức buổi cầu lông, chia tiền sân và cầu minh bạch.</p>
+        <h1 className="text-[34px] leading-tight font-bold">CL</h1>
+        <p className="text-[17px] text-black/60">Tổ chức buổi cầu lông, chia tiền sân và cầu minh bạch.</p>
       </Block>
       {inApp ? <InAppBrowserNotice /> : (
         <Block><Button large rounded onClick={signIn}>Tiếp tục với Google</Button></Block>

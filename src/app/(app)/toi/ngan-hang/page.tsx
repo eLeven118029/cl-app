@@ -7,7 +7,7 @@ import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { BANKS } from '@/lib/vietqr';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { Footnote } from '@/components/Sections';
+import { FieldError, Footnote } from '@/components/Sections';
 import PickerRow from '@/components/PickerRow';
 
 /** Bank account used to build the VietQR when this person hosts. */
@@ -40,13 +40,11 @@ export default function BankAccount() {
       <List strong inset dividers>
         <PickerRow label="Ngân hàng" value={bin} placeholder="Chọn" onChange={setBin}
           options={BANKS.map(([value, label]) => ({ value, label }))} />
-      </List>
-      <List strongIos insetIos>
         <ListInput label="Số tài khoản" inputMode="numeric" value={acc} onChange={(e) => { setAcc(e.target.value); setErr(''); }} />
         <ListInput label="Tên chủ tài khoản" placeholder="NGUYEN VAN A" value={holder} onChange={(e) => setHolder(e.target.value)} />
       </List>
+      <FieldError>{err}</FieldError>
       <Footnote>Khi bạn làm host, mọi người quét mã QR tạo từ tài khoản này để trả tiền sân và cầu.</Footnote>
-      {err && <p className="px-8 text-red-600 text-[15px]">{err}</p>}
     </Page>
   );
 }

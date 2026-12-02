@@ -35,7 +35,7 @@ export function split(people: number, shuttles: ShuttleUse[], courtTotal: number
 export const courtEstimate = (courtTotal: number, people: number) =>
   people > 0 && courtTotal > 0 ? ceil500(courtTotal / people) : 0;
 
-export type Payment = { amount: number; kind: 'prepay' | 'pay' | 'refund'; status: 'claimed' | 'confirmed' };
+export type Payment = { amount: number; kind: 'prepay' | 'pay' | 'refund'; status: 'claimed' | 'confirmed' | 'rejected' };
 
 /** What a person still owes (>0) or should get back (<0), counting only confirmed payments. */
 export function balance(total: number, payments: Payment[]) {
@@ -46,3 +46,10 @@ export function balance(total: number, payments: Payment[]) {
 }
 
 export const fmt = (n: number) => `${Math.round(n).toLocaleString('vi-VN')}đ`;
+
+/** Still to pay after counting transfers the person already reported (waiting for the host). */
+export const unclaimed = (total: number, payments: Payment[]) =>
+  balance(total, payments) - payments.filter((p) => p.status === 'claimed' && p.kind !== 'refund').reduce((s, p) => s + p.amount, 0);
+
+/** Round to the nearest 100đ, for per-shuttle prices like 16.667đ. */
+export const round100 = (x: number) => Math.round(x / 100) * 100;

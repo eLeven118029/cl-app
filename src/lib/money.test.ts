@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balance, ceil500, courtEstimate, courtPrice, split } from './money';
+import { balance, ceil500, courtEstimate, courtPrice, split, unclaimed } from './money';
 import { crc16, vietqr } from './vietqr';
 
 const slots = [
@@ -52,4 +52,11 @@ describe('vietqr', () => {
     expect(p).toContain('5405230005802VN');
     expect(p.slice(-4)).toBe(crc16(p.slice(0, -4)));
   });
+});
+
+it('unclaimed: a pending prepay does not block paying the rest', () => {
+  const pays = [{ amount: 30000, kind: 'prepay' as const, status: 'claimed' as const }];
+  expect(balance(91000, pays)).toBe(91000);
+  expect(unclaimed(91000, pays)).toBe(61000);
+  expect(unclaimed(91000, [{ amount: 30000, kind: 'prepay', status: 'rejected' }])).toBe(91000);
 });

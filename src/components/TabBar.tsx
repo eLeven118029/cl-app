@@ -1,8 +1,11 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Tabbar, TabbarLink } from 'konsta/react';
+import { useApp } from '@/lib/app-context';
+import { myLines } from '@/lib/debts';
 import { IconCalendarFill, IconTeamFill, IconUserFill } from './Icons';
 import { usePlatform } from './KonstaRoot';
 
@@ -12,16 +15,34 @@ const TABS = [
   { href: '/toi', label: 'Của tôi', Icon: IconUserFill },
 ];
 
-/** iOS: floating glass capsule (iOS 27). Android: standard Material tab bar. */
+/** Forms and the close screen hide the tab bar, like iOS does for pushed editing screens. */
+const FORMS = [/^\/buoi\/moi/, /^\/vote\/moi/, /\/chot$/, /^\/team\/(san|cau|tao|link)/, /^\/toi\/ngan-hang/];
+export const hidesTabBar = (path: string) => FORMS.some((r) => r.test(path));
+
+/** iOS: floating glass capsule (iOS 27). Android: standard Material tab bar. "Của tôi" shows how many sessions you still owe. */
 export default function TabBar() {
   const path = usePathname();
   const ios = usePlatform() === 'ios';
+  const { user } = useApp();
+  const [owe, setOwe] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    myLines(user.id).then((ls) => setOwe(ls.filter((l) => l.balance > 0 && !l.claimed && l.session.host_id !== user.id).length));
+  }, [user, path]);
+
+  if (hidesTabBar(path)) return null;
+
+  const badge = (href: string) => (href === '/toi' && owe > 0
+    ? <span aria-label={`${owe} buổi cần trả`} className="absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-semibold leading-[18px] text-center tabular">{owe}</span>
+    : null);
 
   if (!ios) {
     return (
       <Tabbar labels icons className="left-0 bottom-0 fixed">
         {TABS.map(({ href, label, Icon }) => (
-          <TabbarLink key={href} active={path.startsWith(href)} component={Link} linkProps={{ href }} icon={<Icon />} label={label} />
+          <TabbarLink key={href} active={path.startsWith(href)} component={Link} linkProps={{ href }}
+            icon={<span className="relative inline-block"><Icon />{badge(href)}</span>} label={label} />
         ))}
       </Tabbar>
     );
@@ -39,7 +60,7 @@ export default function TabBar() {
               aria-current={active ? 'page' : undefined}
               className={`flex-1 flex flex-col items-center justify-center gap-0.5 rounded-full transition-colors ${active ? 'bg-black/[0.06] text-primary' : 'text-black'}`}
             >
-              <Icon className="w-7 h-7" />
+              <span className="relative"><Icon className="w-7 h-7" />{badge(href)}</span>
               <span className="text-[11px] font-medium leading-none tracking-tight">{label}</span>
             </Link>
           );

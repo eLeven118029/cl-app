@@ -1,4 +1,4 @@
-/** Native share sheet (Zalo shows up there on phones); falls back to copying. Returns 'shared' | 'copied' | 'failed'. */
+/** Native share sheet (any chat app on phones); falls back to copying. Returns 'shared' | 'copied' | 'failed'. */
 export async function shareLink(title: string, text: string, url: string) {
   try {
     if (navigator.share) {
@@ -8,13 +8,20 @@ export async function shareLink(title: string, text: string, url: string) {
   } catch (e) {
     if ((e as Error).name === 'AbortError') return 'failed';
   }
+  return copyText(`${text}\n${url}`);
+}
+
+/** Copy to clipboard. Returns 'copied' | 'failed'. */
+export async function copyText(text: string) {
   try {
-    await navigator.clipboard.writeText(`${text}\n${url}`);
-    return 'copied';
+    await navigator.clipboard.writeText(text);
+    return 'copied' as const;
   } catch {
-    return 'failed';
+    return 'failed' as const;
   }
 }
+
+export const COPIED_MSG = 'Đã chép link, dán vào nhóm chat nhé.';
 
 export async function logAction(teamId: string, sessionId: string | null, action: string, detail?: object) {
   const { supabase } = await import('./supabase');

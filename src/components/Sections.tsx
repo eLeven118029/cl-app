@@ -1,30 +1,51 @@
-// iOS-style building blocks that Konsta doesn't ship.
+'use client';
 
-/** Bold section header like "Gần đây" in iOS 27 apps. */
+// iOS-style building blocks that Konsta doesn't ship. Two text tones only: primary (black) and
+// secondary (text-black/60, 4.5:1 or better on white and on the grey page).
+
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Dialog, DialogButton, ListItem, Sheet } from 'konsta/react';
+import { TIME_OPTIONS } from '@/lib/format';
+
+/** Bold section header like "Gần đây" in iOS 27 apps. The one header style in the app. */
 export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="flex items-end justify-between px-4 mt-7 mb-2">
-      <h2 className="text-[22px] font-bold tracking-tight">{children}</h2>
+      <h2 className="text-[20px] font-bold tracking-tight">{children}</h2>
       {action}
     </div>
   );
 }
 
+/** Count shown next to a section title. */
+export const Count = ({ n }: { n: number }) => <span className="text-[17px] text-black/60 tabular">{n}</span>;
+
 /** Destructive action as its own grouped row with centered red text (iOS "Delete Contact" style). */
 export function DangerRow({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
     <div className="mx-4 mt-8 rounded-xl bg-white overflow-hidden">
-      <button type="button" onClick={onClick} className="w-full py-3 text-[17px] text-red-600 active:bg-black/5">{children}</button>
+      <button type="button" onClick={onClick} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">{children}</button>
     </div>
   );
 }
 
-/** Small grey helper text under a group (iOS section footer). */
-export const Footnote = ({ children }: { children: React.ReactNode }) => (
-  <p className="px-8 -mt-2 mb-4 text-[13px] leading-snug text-black/45">{children}</p>
+/** Small helper text: under a group (default) or right under a SectionTitle (under="title"). */
+export const Footnote = ({ children, under }: { children: React.ReactNode; under?: 'title' }) => (
+  <p className={`px-8 text-[13px] leading-snug text-black/60 ${under === 'title' ? 'mb-3' : '-mt-2 mb-4'}`}>{children}</p>
 );
 
-/** iOS sheet top bar: grabber, Hủy on the left, title, confirm action on the right. */
+/** Error text right under a field group. */
+export const FieldError = ({ children }: { children?: React.ReactNode }) =>
+  children ? <p role="alert" className="px-8 -mt-2 mb-4 text-[15px] text-red-600">{children}</p> : null;
+
+/** A row that does something (opens a sheet, adds, copies): blue text, no chevron, like iOS. */
+export function ActionRow({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) {
+  return <ListItem link chevron={false} onClick={disabled ? undefined : onClick}
+    title={<span className={disabled ? 'text-black/30' : 'text-primary'}>{children}</span>} />;
+}
+
+/** iOS sheet top bar: grabber, Hủy on the left, title, confirm action on the right. 44px tap targets. */
 export function SheetHeader({ title, onCancel, cancelLabel = 'Hủy', action }: {
   title: string; onCancel: () => void; cancelLabel?: string; action?: React.ReactNode;
 }) {
@@ -32,7 +53,7 @@ export function SheetHeader({ title, onCancel, cancelLabel = 'Hủy', action }: 
     <div className="sticky top-0 z-10 bg-[#f2f2f7]/90 backdrop-blur-xl px-2 pt-2">
       <div className="mx-auto mb-1 h-[5px] w-9 rounded-full bg-black/15" />
       <div className="grid grid-cols-[1fr_auto_1fr] items-center h-11">
-        <button type="button" onClick={onCancel} className="justify-self-start px-2 text-[17px] text-primary">{cancelLabel}</button>
+        <button type="button" onClick={onCancel} className="justify-self-start h-11 min-w-11 px-2 text-[17px] text-primary active:opacity-40">{cancelLabel}</button>
         <h2 className="text-[17px] font-semibold truncate">{title}</h2>
         <div className="justify-self-end">{action}</div>
       </div>
@@ -40,18 +61,62 @@ export function SheetHeader({ title, onCancel, cancelLabel = 'Hủy', action }: 
   );
 }
 
-/** Text button for the right side of SheetHeader. */
+/** Confirm button for the right side of SheetHeader: the same green capsule as the navbar's Lưu/Tạo. */
 export const SheetAction = ({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) => (
-  <button type="button" onClick={onClick} disabled={disabled} className="px-2 text-[17px] font-semibold text-primary disabled:opacity-40">{children}</button>
+  <button type="button" onClick={onClick} disabled={disabled} className="group h-11 px-1 flex items-center disabled:opacity-40">
+    <span className="h-8 px-4 rounded-full bg-primary text-white text-[15px] font-semibold grid place-items-center group-active:opacity-70">{children}</span>
+  </button>
 );
 
-/** Round initial avatar (photo when there is one). Guests get a dashed ring. */
-export function Avatar({ name, src, guest, size = 'w-9 h-9' }: { name: string; src?: string | null; guest?: boolean; size?: string }) {
-  if (src) return <img src={src} alt="" className={`${size} rounded-full object-cover`} />;
+/** The one bottom sheet of the app: grey grouped background, header with grabber, rendered at app
+ *  level so a sheet opened from inside another sheet covers it fully. */
+export function AppSheet({ opened, onClose, title, cancelLabel, action, children }: {
+  opened: boolean; onClose: () => void; title: string; cancelLabel?: string; action?: React.ReactNode; children: React.ReactNode;
+}) {
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  useEffect(() => setRoot(document.getElementById('app-root')), []);
+  const sheet = (
+    <Sheet opened={opened} onBackdropClick={onClose} className="pb-safe w-full max-h-[90%] overflow-auto !bg-[#f2f2f7] rounded-t-[14px]">
+      <SheetHeader title={title} onCancel={onClose} cancelLabel={cancelLabel} action={action} />
+      {children}
+      <div className="h-4" />
+    </Sheet>
+  );
+  return root ? createPortal(sheet, root) : null;
+}
+
+/** iOS alert with a cancel and a confirm button. */
+export function Confirm({ opened, title, text, confirmLabel, danger, onConfirm, onClose, cancelLabel = 'Không' }: {
+  opened: boolean; title: string; text?: React.ReactNode; confirmLabel: string; danger?: boolean;
+  onConfirm: () => void; onClose: () => void; cancelLabel?: string;
+}) {
   return (
-    <span className={`${size} shrink-0 rounded-full grid place-items-center text-[15px] font-semibold ${guest ? 'border border-dashed border-black/25 text-black/45' : 'bg-primary/15 text-primary'}`}>
+    <Dialog opened={opened} onBackdropClick={onClose} title={title} content={text}
+      buttons={<>
+        <DialogButton onClick={onClose}>{cancelLabel}</DialogButton>
+        <DialogButton strong className={danger ? '!text-red-600' : ''} onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
+      </>} />
+  );
+}
+
+/** Round initial avatar (photo when there is one). Guests get a dashed ring. Same look everywhere. */
+export function Avatar({ name, src, guest, size = 'w-9 h-9', text = 'text-[15px]' }: { name: string; src?: string | null; guest?: boolean; size?: string; text?: string }) {
+  if (src) return <img src={src} alt="" className={`${size} shrink-0 rounded-full object-cover`} />;
+  return (
+    <span className={`${size} ${text} shrink-0 rounded-full grid place-items-center font-semibold ${guest ? 'border border-dashed border-black/30 text-black/60' : 'bg-primary/15 text-primary'}`}>
       {name.trim().charAt(0).toUpperCase()}
     </span>
+  );
+}
+
+/** 24-hour time picker (native wheel on phones). */
+export function TimeSelect({ value, onChange, label, className = '' }: { value: string; onChange: (v: string) => void; label: string; className?: string }) {
+  const opts = TIME_OPTIONS.includes(value) || !value ? TIME_OPTIONS : [...TIME_OPTIONS, value].sort();
+  return (
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}
+      className={`ios-field tabular text-center appearance-none ${className}`}>
+      {opts.map((t) => <option key={t} value={t}>{t}</option>)}
+    </select>
   );
 }
 
@@ -61,9 +126,9 @@ export function EmptyState({ icon, title, text, action }: {
 }) {
   return (
     <div className="flex flex-col items-center text-center px-8 py-12 gap-2">
-      <div className="text-black/25 mb-1 [&>svg]:w-12 [&>svg]:h-12">{icon}</div>
+      <div className="text-black/30 mb-1 [&>svg]:w-12 [&>svg]:h-12">{icon}</div>
       <p className="text-[20px] font-semibold">{title}</p>
-      <p className="text-[15px] text-black/50 leading-snug">{text}</p>
+      <p className="text-[15px] text-black/60 leading-snug">{text}</p>
       {action && <div className="mt-3">{action}</div>}
     </div>
   );

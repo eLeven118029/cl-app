@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { BlockTitle, List, ListItem, Sheet } from 'konsta/react';
+import { List, ListItem } from 'konsta/react';
 import { IconCheck } from './Icons';
+import { AppSheet } from './Sections';
 
 /** iOS-style choice row: label left, current value right, opens a list with a checkmark (replaces <select>). */
 export default function PickerRow<T extends string>({ label, value, options, onChange, placeholder = 'Chọn' }: {
@@ -17,17 +18,16 @@ export default function PickerRow<T extends string>({ label, value, options, onC
   return (
     <>
       <ListItem link title={label} onClick={() => setOpen(true)}
-        after={<span className={current ? 'text-black/50' : 'text-black/30'}>{current ?? placeholder}</span>} />
-      <Sheet opened={open} onBackdropClick={() => setOpen(false)} className="pb-safe w-full max-h-[75vh] overflow-auto">
-        <BlockTitle>{label}</BlockTitle>
+        after={<span className={`truncate max-w-[55vw] ${current ? 'text-black/60' : 'text-black/30'}`}>{current ?? placeholder}</span>} />
+      <AppSheet opened={open} onClose={() => setOpen(false)} title={label}>
         <List strong inset dividers>
           {options.map((o) => (
-            <ListItem key={o.value} link title={o.label}
+            <ListItem key={o.value} link chevron={false} title={o.label}
               after={o.value === value ? <IconCheck className="w-5 h-5 text-primary" /> : undefined}
               onClick={() => { onChange(o.value); setOpen(false); }} />
           ))}
         </List>
-      </Sheet>
+      </AppSheet>
     </>
   );
 }

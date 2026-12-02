@@ -2,39 +2,65 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import NavListItem from '@/components/NavListItem';
-import { Block, Button, List, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
+import { Actions, ActionsButton, ActionsGroup, Block, Button, List, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
 import { EmptyState, SectionTitle } from '@/components/Sections';
 import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';
-import { fmtDate, PARTS } from '@/lib/format';
-import type { Poll, PollOption, Session } from '@/lib/types';
+import { unclaimed, balance } from '@/lib/money';
+import { fmtDate, toHHMM } from '@/lib/format';
+import type { Poll, Session, Status } from '@/lib/types';
 import TeamSwitcher from '@/components/TeamSwitcher';
 import StatusChip from '@/components/StatusChip';
 import { IconCalendarFill, IconPlus } from '@/components/Icons';
 
-type Row = Session & { registrations: { count: number }[] };
-type PollRow = Poll & { poll_options: PollOption[] };
+type Pay = { registration_id: string; amount: number; kind: 'prepay' | 'pay' | 'refund'; status: 'claimed' | 'confirmed' | 'rejected' };
+type Row = Session & {
+  registrations: { id: string; user_id: string | null }[];
+  session_courts: { start_min: number; end_min: number }[];
+  session_cohosts: { user_id: string }[];
+  charges: { registration_id: string; total: number }[];
+  payments: Pay[];
+};
+type PollRow = Poll & { poll_options: { id: string; day: string; part: string | null; sort: number; poll_votes: { user_id: string | null; guest_device: string | null }[] }[] };
+
+/** For a closed session I run: how many reported a transfer, how many still owe (not counting the host). */
+function toCollect(s: Row) {
+  const people = s.registrations.filter((r) => r.user_id !== s.host_id);
+  const pays = (id: string) => s.payments.filter((p) => p.registration_id === id);
+  const total = (id: string) => s.charges.find((c) => c.registration_id === id)?.total ?? 0;
+  const waiting = people.filter((r) => pays(r.id).some((p) => p.status === 'claimed')).length;
+  const unpaid = people.filter((r) => unclaimed(total(r.id), pays(r.id)) > 0 && balance(total(r.id), pays(r.id)) > 0).length;
+  return { waiting, unpaid };
+}
 
 export default function SessionsPage() {
-  const { team } = useApp();
+  const { team, user } = useApp();
+  const router = useRouter();
   const [tab, setTab] = useState<'sessions' | 'polls'>('sessions');
+  const [newOpen, setNewOpen] = useState(false);
   const host = canHost(team?.role);
   const teamId = team!.id;
 
   const sessions = useLoad(async () => must<Row[]>(await supabase
-    .from('sessions').select('*, registrations(count)').eq('team_id', teamId)
-    .order('play_date', { ascending: false }).limit(60)), [teamId]);
+    .from('sessions').select('*, registrations(id, user_id), session_courts(start_min, end_min), session_cohosts(user_id), charges(registration_id, total), payments(registration_id, amount, kind, status)')
+    .eq('team_id', teamId).order('play_date', { ascending: false }).limit(60)), [teamId]);
   const polls = useLoad(async () => must<PollRow[]>(await supabase
-    .from('polls').select('*, poll_options(*)').eq('team_id', teamId)
+    .from('polls').select('*, poll_options(id, day, part, sort, poll_votes(user_id, guest_device))').eq('team_id', teamId)
     .order('created_at', { ascending: false }).limit(20)), [teamId]);
 
-  const upcoming = (sessions.data ?? []).filter((s) => s.status === 'open' || s.status === 'locked').reverse();
-  const past = (sessions.data ?? []).filter((s) => s.status === 'closed' || s.status === 'cancelled');
+  const all = sessions.data ?? [];
+  const upcoming = all.filter((s) => s.status === 'open' || s.status === 'locked').reverse();
+  const past = all.filter((s) => s.status === 'closed' || s.status === 'cancelled');
+  const collect = all
+    .filter((s) => s.status === 'closed' && (s.host_id === user!.id || s.session_cohosts.some((c) => c.user_id === user!.id)))
+    .map((s) => ({ s, ...toCollect(s) }))
+    .filter((x) => x.waiting || x.unpaid);
+  const fromOptions = new Set(all.filter((s) => s.status !== 'cancelled').map((s) => s.from_option).filter(Boolean));
 
-  const addHref = tab === 'sessions' ? '/buoi/moi' : '/vote/moi';
   return (
     <Page className="pb-28">
       <Navbar
@@ -42,7 +68,7 @@ export default function SessionsPage() {
         transparent
         title="Buổi"
         left={<TeamSwitcher />}
-        right={host ? <GlassButton href={addHref} label="Tạo mới" className="mr-2 !px-0 w-11"><IconPlus /></GlassButton> : undefined}
+        right={host ? <GlassButton onClick={() => setNewOpen(true)} label="Tạo mới" className="mr-2 !px-0 w-11"><IconPlus /></GlassButton> : undefined}
       />
       <Block>
         <Segmented strong>
@@ -53,6 +79,21 @@ export default function SessionsPage() {
 
       {tab === 'sessions' && (sessions.loading && !sessions.data ? <Block className="text-center"><Preloader /></Block> : (
         <>
+          {collect.length > 0 && (
+            <>
+              <SectionTitle>Cần thu</SectionTitle>
+              <List strong inset dividers className="!mt-0">
+                {collect.map(({ s, waiting, unpaid }) => (
+                  <NavListItem key={s.id} href={`/buoi/${s.id}/thu-tien`} strongTitle={false} title={s.title}
+                    subtitle={<span className="text-black/60">{fmtDate(s.play_date)}</span>}
+                    after={<span className="text-[15px] text-right leading-tight">
+                      {waiting > 0 && <span className="block text-amber-800">{waiting} chờ xác nhận</span>}
+                      {unpaid > 0 && <span className="block text-black">{unpaid} chưa trả</span>}
+                    </span>} />
+                ))}
+              </List>
+            </>
+          )}
           {upcoming.length === 0 && past.length === 0 ? (
             <EmptyState
               icon={<IconCalendarFill />}
@@ -64,7 +105,7 @@ export default function SessionsPage() {
             <>
               <SectionTitle>Sắp tới</SectionTitle>
               {upcoming.length === 0
-                ? <p className="px-4 text-[15px] text-black/50">Chưa có buổi sắp tới.</p>
+                ? <p className="px-4 text-[15px] text-black/60">Chưa có buổi sắp tới.</p>
                 : <List strong inset dividers className="!mt-0">{upcoming.map((s) => <SessionItem key={s.id} s={s} />)}</List>}
             </>
           )}
@@ -77,7 +118,7 @@ export default function SessionsPage() {
         </>
       ))}
 
-      {tab === 'polls' && (
+      {tab === 'polls' && (polls.loading && !polls.data ? <Block className="text-center"><Preloader /></Block> : (
         <>
           {polls.data?.length === 0 && (
             <EmptyState
@@ -87,29 +128,41 @@ export default function SessionsPage() {
               action={host ? <Button rounded component={Link} href="/vote/moi" className="px-6">Tạo vote</Button> : undefined}
             />
           )}
-          <List strong inset dividers>
-            {polls.data?.map((p) => (
-              <NavListItem
-                key={p.id}
-                href={`/v/${p.public_token}`}
-                title={p.title}
-                subtitle={[...p.poll_options].sort((a, b) => a.day.localeCompare(b.day) || a.sort - b.sort)
-                  .map((o) => `${fmtDate(o.day)}${o.part ? ' ' + PARTS[o.part].toLowerCase() : ''}`).join(' · ')}
-              />
-            ))}
-          </List>
+          {!!polls.data?.length && (
+            <List strong inset dividers>
+              {polls.data.map((p) => {
+                const voters = new Set(p.poll_options.flatMap((o) => o.poll_votes.map((v) => v.user_id ?? v.guest_device)));
+                const made = p.poll_options.some((o) => fromOptions.has(o.id));
+                return (
+                  <NavListItem key={p.id} href={`/v/${p.public_token}`} strongTitle={false} title={p.title}
+                    subtitle={<span className="text-black/60">{voters.size} đã vote{made ? ' · Đã tạo buổi' : ''}</span>} />
+                );
+              })}
+            </List>
+          )}
         </>
-      )}
+      ))}
+
+      <Actions opened={newOpen} onBackdropClick={() => setNewOpen(false)}>
+        <ActionsGroup>
+          <ActionsButton onClick={() => { setNewOpen(false); router.push('/buoi/moi'); }}>Tạo buổi</ActionsButton>
+          <ActionsButton onClick={() => { setNewOpen(false); router.push('/vote/moi'); }}>Tạo vote lịch</ActionsButton>
+        </ActionsGroup>
+        <ActionsGroup><ActionsButton bold onClick={() => setNewOpen(false)}>Hủy</ActionsButton></ActionsGroup>
+      </Actions>
     </Page>
   );
 }
 
-function SessionItem({ s }: { s: Row }) {
+function SessionItem({ s }: { s: Row & { status: Status } }) {
+  const start = s.start_min ?? (s.session_courts.length ? Math.min(...s.session_courts.map((c) => c.start_min)) : null);
+  const bits = [fmtDate(s.play_date), start != null ? toHHMM(start) : null, `${s.registrations.length} người`].filter(Boolean);
   return (
     <NavListItem
       href={`/buoi/${s.id}`}
+      strongTitle={false}
       title={s.title}
-      subtitle={`${fmtDate(s.play_date)} · ${s.registrations[0]?.count ?? 0} người`}
+      subtitle={<span className="text-black/60 tabular">{bits.join(' · ')}</span>}
       after={<StatusChip status={s.status} />}
     />
   );

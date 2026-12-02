@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, List, ListInput, Navbar, Page } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { DangerRow } from '@/components/Sections';
+import { Confirm, DangerRow, FieldError } from '@/components/Sections';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
-import { parseK } from '@/lib/format';
-import { fmt } from '@/lib/money';
+import { parseK, toK } from '@/lib/format';
+import { fmt, round100 } from '@/lib/money';
 import { logAction } from '@/lib/share';
 import { shuttleImg } from '@/lib/venue';
 
@@ -34,12 +34,13 @@ export default function ShuttleEdit() {
   const [file, setFile] = useState<File | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [askHide, setAskHide] = useState(false);
 
   useEffect(() => {
     if (isNew) return;
     supabase.from('shuttles').select('*').eq('id', id).single().then(({ data }) => {
       if (!data) return;
-      setName(data.name); setPrice(String(data.tube_price)); setImagePath(data.image_path);
+      setName(data.name); setPrice(toK(data.tube_price)); setImagePath(data.image_path);
     });
   }, [id, isNew]);
 
@@ -70,7 +71,7 @@ export default function ShuttleEdit() {
   };
 
   return (
-    <Page>
+    <Page className="pb-10">
       <Navbar title={isNew ? 'Thêm loại cầu' : 'Sửa loại cầu'} left={<BackButton onClick={() => router.back()} />}
         right={<GlassButton prominent className="mr-2" disabled={busy} onClick={save}>Lưu</GlassButton>} />
       <Block className="text-center">
@@ -81,13 +82,15 @@ export default function ShuttleEdit() {
           <input type="file" accept="image/*" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
       </Block>
-      <List strongIos insetIos>
+      <List strong inset>
         <ListInput label="Tên loại cầu" placeholder="VB, Pro X, TC77..." value={name} onChange={(e) => setName(e.target.value)} />
         <ListInput label="Giá một lốc (12 quả)" inputMode="numeric" placeholder="200 = 200.000đ" value={price} onChange={(e) => setPrice(e.target.value)}
-          info={parseK(price) ? `${fmt(parseK(price))}/lốc · ${fmt(Math.round(parseK(price) / 12))}/quả` : 'Mua lốc mới giá khác thì sửa ở đây.'} />
+          info={parseK(price) ? `${fmt(parseK(price))}/lốc · ~${fmt(round100(parseK(price) / 12))}/quả` : 'Mua lốc mới giá khác thì sửa ở đây.'} />
       </List>
-      {err && <p className="px-8 text-red-600 text-[15px]">{err}</p>}
-      {!isNew && <DangerRow onClick={hide}>Không dùng loại cầu này nữa</DangerRow>}
+      <FieldError>{err}</FieldError>
+      {!isNew && <DangerRow onClick={() => setAskHide(true)}>Không dùng loại cầu này nữa</DangerRow>}
+      <Confirm opened={askHide} onClose={() => setAskHide(false)} danger title={`Ẩn ${name || 'loại cầu này'}?`} confirmLabel="Ẩn"
+        text="Loại cầu này không hiện khi tính tiền nữa. Buổi cũ vẫn giữ giá đã tính." onConfirm={hide} />
     </Page>
   );
 }

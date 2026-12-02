@@ -52,10 +52,11 @@ export const memberName = (members: Member[], userId: string | null) => {
 export const regName = (r: Registration, members: Member[]) =>
   r.name_override || r.guest_name || memberName(members, r.user_id);
 
-/** Guests first (newest on top), then team members in signup order. */
-export const sortRegs = (regs: Registration[]) => [
-  ...regs.filter((r) => !r.user_id).sort((a, b) => b.created_at.localeCompare(a.created_at)),
-  ...regs.filter((r) => r.user_id).sort((a, b) => a.created_at.localeCompare(b.created_at)),
+/** Host first, then team members in signup order, guests last. */
+export const sortRegs = (regs: Registration[], hostId?: string) => [
+  ...regs.filter((r) => r.user_id && r.user_id === hostId),
+  ...regs.filter((r) => r.user_id && r.user_id !== hostId).sort((a, b) => a.created_at.localeCompare(b.created_at)),
+  ...regs.filter((r) => !r.user_id).sort((a, b) => a.created_at.localeCompare(b.created_at)),
 ];
 
 export const courtTotal = (courts: Court[], actual = false) =>
@@ -69,6 +70,9 @@ export function regBalance(d: SessionData, regId: string) {
   const total = d.charges.find((c) => c.registration_id === regId)?.total ?? 0;
   return balance(total, regPayments(d, regId));
 }
+
+/** Host or co-host of this session: the people who run it day to day. */
+export const runs = (d: SessionData, userId: string) => d.session.host_id === userId || d.cohosts.includes(userId);
 
 /** Is the signed-in user allowed to run this session (host, co-host or team admin)? */
 export const manages = (d: SessionData, userId: string, isAdmin: boolean) =>
