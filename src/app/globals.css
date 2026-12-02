@@ -30,7 +30,9 @@
   overflow: hidden;
 }
 .k-page {
-  overscroll-behavior-y: contain;
+  /* No rubber-band: on iPhone it dragged the navbar buttons down with the content.
+     Pull-down reload is our own PullToRefresh. */
+  overscroll-behavior-y: none;
 }
 
 /* Konsta wraps navbar buttons in its own iOS 26 glass; our GlassButton already is the glass,

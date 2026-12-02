@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import PullToRefresh from '@/components/PullToRefresh';
 import NavListItem from '@/components/NavListItem';
 import { useParams, useRouter } from 'next/navigation';
 import { Actions, ActionsButton, ActionsGroup, ActionsLabel, Block, Button, List, ListInput, ListItem, Navbar, Page, Preloader } from 'konsta/react';
@@ -112,6 +113,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
 
   return (
     <Page className="pb-28">
+      <PullToRefresh onRefresh={reload} />
       {/* Transparent until scrolled; then a blurred bar with the title, so the buttons never sit on content. */}
       <Navbar transparent title={s.title} left={<BackButton onClick={() => router.push('/buoi')} />}
         right={<GlassButton onClick={share} label="Chia sẻ" className="mr-2 !px-0 w-11"><IconShare /></GlassButton>} />

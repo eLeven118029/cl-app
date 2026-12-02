@@ -1,6 +1,7 @@
 'use client';
 
 import NavListItem from '@/components/NavListItem';
+import PullToRefresh from '@/components/PullToRefresh';
 import { Block, List, ListItem, Navbar, Page, Preloader } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
 import { Avatar, DangerRow, SectionTitle } from '@/components/Sections';
@@ -31,6 +32,7 @@ export default function Mine() {
 
   return (
     <Page className="pb-28">
+      <PullToRefresh onRefresh={lines.reload} />
       {/* Empty left slot keeps the large title at the same height as on the other tabs. */}
       <Navbar large transparent title="Của tôi" left={<span className="block w-11 h-11" />} />
       <List strong inset dividers>

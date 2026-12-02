@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, List, ListInput, ListItem, Page, Preloader } from 'konsta/react';
@@ -116,6 +117,7 @@ export default function GuestSession() {
 
   return (
     <Page className={showSignUp ? 'pb-[calc(env(safe-area-inset-bottom)+96px)]' : 'pb-[calc(env(safe-area-inset-bottom)+32px)]'}>
+      <PullToRefresh onRefresh={load} />
       {/* No account here: a plain large title instead of a navbar with buttons */}
       <div className="px-4 pt-[calc(env(safe-area-inset-top)+20px)] pb-2">
         <p className="text-[15px] text-black/60">{p.team_name}</p>

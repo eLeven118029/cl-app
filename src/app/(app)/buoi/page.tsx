@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import NavListItem from '@/components/NavListItem';
@@ -63,6 +64,7 @@ export default function SessionsPage() {
 
   return (
     <Page className="pb-28">
+      <PullToRefresh onRefresh={() => Promise.all([sessions.reload(), polls.reload()])} />
       <Navbar
         large
         transparent

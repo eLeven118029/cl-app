@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Block, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
@@ -46,6 +47,7 @@ export default function TeamPage() {
 
   return (
     <Page className="pb-28">
+      <PullToRefresh onRefresh={() => Promise.all([members.reload(), venues.reload(), shuttles.reload()])} />
       <Navbar large transparent title="Team" left={<TeamSwitcher />} right={canHost(team?.role) ? <GlassButton href="/team/link" className="mr-2">Mời</GlassButton> : undefined} />
 
       {setupLeft && (

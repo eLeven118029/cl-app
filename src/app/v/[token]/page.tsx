@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, List, ListInput, Navbar, Page, Preloader } from 'konsta/react';
@@ -99,6 +100,7 @@ export default function PollPage() {
 
   return (
     <Page className="pb-[calc(env(safe-area-inset-bottom)+32px)]">
+      <PullToRefresh onRefresh={load} />
       <Navbar left={asMember ? <BackButton onClick={() => router.push('/buoi')} /> : undefined}
         right={<GlassButton onClick={share} label="Chia sẻ" className="mr-2 !px-0 w-11"><IconShare /></GlassButton>} />
       <div className="px-4 pt-1 pb-2">

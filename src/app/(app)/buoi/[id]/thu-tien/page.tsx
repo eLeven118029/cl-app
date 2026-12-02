@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import PullToRefresh from '@/components/PullToRefresh';
 import { useParams, useRouter } from 'next/navigation';
 import { Actions, ActionsButton, ActionsGroup, ActionsLabel, Block, Button, List, ListItem, Navbar, Page, Preloader } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
@@ -77,6 +78,7 @@ export default function Collect() {
 
   return (
     <Page className="pb-28">
+      <PullToRefresh onRefresh={reload} />
       <Navbar transparent title="Thu tiền" left={<BackButton onClick={back} />} />
 
       <div className="mx-4 mt-2 rounded-2xl bg-white p-4">
