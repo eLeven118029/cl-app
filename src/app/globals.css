@@ -28,6 +28,9 @@
   margin: 0 auto;
   transform: translateZ(0);
   overflow: hidden;
+  /* clip, not just hidden: hidden still lets focus/scrollIntoView scroll the frame, which slid
+     the page up and showed closed sheets parked below the screen. */
+  overflow: clip;
 }
 .k-page {
   /* No rubber-band: on iPhone it dragged the navbar buttons down with the content.
