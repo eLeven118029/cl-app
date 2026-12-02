@@ -36,7 +36,7 @@ export default function QrSheet({ opened, onClose, amount, note, bank, status = 
         <p className="mt-2 text-[15px] text-black/50">Chuyển cho {bank.hostName}</p>
         <p className="text-[34px] leading-tight font-bold tabular">{fmt(amount)}</p>
         {user?.is_anonymous && (
-          <p className="mt-2 rounded-xl bg-amber-100 px-3 py-2 text-[13px] text-amber-800">Bản demo: tài khoản này là giả, đừng chuyển tiền thật.</p>
+          <p className="mt-2 rounded-xl bg-amber-100 px-3 py-2 text-[13px] text-amber-800">Bản demo: đây là tài khoản thật để thử quét mã. Chuyển là mất tiền thật.</p>
         )}
         {ok ? (
           <>
