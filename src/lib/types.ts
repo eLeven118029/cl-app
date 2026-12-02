@@ -27,5 +27,5 @@ export type PaymentRow = {
   id: string; session_id: string; registration_id: string; amount: number;
   kind: 'prepay' | 'pay' | 'refund'; method: 'transfer' | 'cash' | 'self'; status: 'claimed' | 'confirmed' | 'rejected'; created_at: string;
 };
-export type Poll = { id: string; team_id: string; title: string; public_token: string; created_at: string };
+export type Poll = { id: string; team_id: string; title: string; public_token: string; created_at: string; closed_at: string | null };
 export type PollOption = { id: string; poll_id: string; day: string; part: string | null; sort: number };

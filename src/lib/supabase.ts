@@ -17,6 +17,7 @@ export function errorText(e: unknown): string {
     locked: 'Danh sách đã chốt, không đăng ký hay hủy được nữa.',
     full_name_required: 'Nhập đầy đủ họ và tên, ví dụ Nguyễn Văn Tuấn.',
     not_found: 'Không tìm thấy buổi này.',
+    poll_closed: 'Vote đã đóng, không chọn thêm được.',
     not_registered: 'Bạn chưa đăng ký buổi này trên máy này.',
   };
   const key = Object.keys(map).find((k) => m.includes(k));

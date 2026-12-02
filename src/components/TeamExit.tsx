@@ -26,6 +26,17 @@ export default function TeamExit({ members }: { members: Member[] }) {
   const [heir, setHeir] = useState<Member | null>(null);
   const [askDissolve, setAskDissolve] = useState(false);
   const [typed, setTyped] = useState('');
+  const [rename, setRename] = useState<string | null>(null);
+  const [renameErr, setRenameErr] = useState('');
+
+  const saveName = async () => {
+    const name = rename!.trim();
+    if (!name) return setRenameErr('Nhập tên team.');
+    const { error } = await supabase.from('teams').update({ name }).eq('id', team!.id);
+    if (error) return setRenameErr('Không đổi được tên, thử lại nhé.');
+    setRename(null);
+    reload();
+  };
   const me = user!.id;
   const teamId = team!.id;
   const others = members.filter((m) => m.user_id !== me);
@@ -74,13 +85,30 @@ export default function TeamExit({ members }: { members: Member[] }) {
   const teamName = team!.name;
   return (
     <>
-      <div className="mx-4 mt-8 rounded-xl bg-white overflow-hidden divide-y divide-black/10">
+      {team!.role === 'admin' && (
+        <button type="button" onClick={() => { setRename(teamName); setRenameErr(''); }}
+          className="block mx-4 mt-8 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-primary active:bg-black/5">Đổi tên team</button>
+      )}
+      <div className={`mx-4 ${team!.role === 'admin' ? 'mt-4' : 'mt-8'} rounded-xl bg-white overflow-hidden divide-y divide-black/10`}>
         <button type="button" onClick={() => !busy && startLeave()} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">Rời team</button>
         {team!.role === 'admin' && (
           <button type="button" onClick={startDissolve} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">Giải tán team</button>
         )}
       </div>
       {team!.role === 'admin' && <p className="px-8 mt-2 text-[13px] leading-snug text-black/60">Giải tán xóa vĩnh viễn mọi dữ liệu của team, kể cả các khoản nợ chưa trả.</p>}
+
+      <TopLayer>
+      <Dialog opened={rename !== null} onBackdropClick={() => setRename(null)} title="Đổi tên team"
+        content={<span className="block">
+          <input aria-label="Tên team" value={rename ?? ''} maxLength={60} onChange={(e) => { setRename(e.target.value); setRenameErr(''); }}
+            className="ios-field w-full text-left text-black" />
+          {renameErr && <span className="block mt-2 text-[13px] text-red-600">{renameErr}</span>}
+        </span>}
+        buttons={<>
+          <DialogButton onClick={() => setRename(null)}>Hủy</DialogButton>
+          <DialogButton strong disabled={!rename?.trim() || rename.trim() === teamName} onClick={saveName}>Lưu</DialogButton>
+        </>} />
+      </TopLayer>
 
       <TopLayer>
       <Dialog opened={!!notice} onBackdropClick={() => setNotice(null)} title={notice?.title} content={notice?.text}

@@ -137,7 +137,7 @@ export default function SessionsPage() {
                 const made = p.poll_options.some((o) => fromOptions.has(o.id));
                 return (
                   <NavListItem key={p.id} href={`/v/${p.public_token}`} strongTitle={false} title={p.title}
-                    subtitle={<span className="text-black/60">{voters.size} đã vote{made ? ' · Đã tạo buổi' : ''}</span>} />
+                    subtitle={<span className="text-black/60">{voters.size} đã vote{p.closed_at ? ' · Đã đóng' : ''}{made ? ' · Đã tạo buổi' : ''}</span>} />
                 );
               })}
             </List>
