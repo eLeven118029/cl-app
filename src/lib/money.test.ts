@@ -11,6 +11,7 @@ describe('money', () => {
   it('rounds up to 500', () => {
     expect(ceil500(11458)).toBe(11500);
     expect(ceil500(11500)).toBe(11500);
+    expect(Object.is(ceil500(0), 0)).toBe(true);
   });
 
   it('prices a court across two slots', () => {

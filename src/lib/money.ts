@@ -1,6 +1,6 @@
 // Pure money logic. All amounts are integer VND. No I/O here so it is easy to test.
 
-export const ceil500 = (x: number) => Math.ceil(x / 500 - 1e-9) * 500;
+export const ceil500 = (x: number) => Math.ceil(x / 500 - 1e-9) * 500 + 0; // +0 turns -0 into 0
 
 export type PriceSlot = { start_min: number; end_min: number; price_per_hour: number };
 
@@ -45,7 +45,7 @@ export function balance(total: number, payments: Payment[]) {
   return total - paid;
 }
 
-export const fmt = (n: number) => `${Math.round(n).toLocaleString('vi-VN')}đ`;
+export const fmt = (n: number) => `${(Math.round(n) || 0).toLocaleString('vi-VN')}đ`;
 
 /** Still to pay after counting transfers the person already reported (waiting for the host). */
 export const unclaimed = (total: number, payments: Payment[]) =>
