@@ -48,7 +48,7 @@ export default function TeamPage() {
   return (
     <Page className="pb-28">
       <PullToRefresh onRefresh={() => Promise.all([members.reload(), venues.reload(), shuttles.reload()])} />
-      <Navbar large transparent title="Team" left={<TeamSwitcher />} right={canHost(team?.role) ? <GlassButton href="/team/link" className="mr-2">Mời</GlassButton> : undefined} />
+      <Navbar large transparent title="Team" titleClassName="!hidden" left={<TeamSwitcher />} right={canHost(team?.role) ? <GlassButton href="/team/link" className="mr-2">Mời</GlassButton> : undefined} />
 
       {setupLeft && (
         <>

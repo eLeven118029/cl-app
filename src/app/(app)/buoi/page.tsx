@@ -69,6 +69,7 @@ export default function SessionsPage() {
         large
         transparent
         title="Buổi"
+        titleClassName="!hidden"
         left={<TeamSwitcher />}
         right={host ? <GlassButton onClick={() => setNewOpen(true)} label="Tạo mới" className="mr-2 !px-0 w-11"><IconPlus /></GlassButton> : undefined}
       />
