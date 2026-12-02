@@ -28,6 +28,11 @@ on conflict (id) do nothing;
 update public.profiles set bank_bin = '970436', bank_acc = '0123456789', bank_holder = 'NGUYEN VAN MINH'
 where id = '00000000-0000-4000-8000-000000000001';
 
+-- "Tối thứ 5" style title that matches the actual weekday of a date.
+create or replace function public.demo_title(d date) returns text language sql immutable as $$
+  select 'Tối ' || case extract(isodow from d) when 7 then 'Chủ nhật' else 'thứ ' || (extract(isodow from d)::int + 1) end
+$$;
+
 create or replace function public.demo_seed() returns uuid
 language plpgsql security definer set search_path = public as $$
 declare
@@ -71,7 +76,7 @@ begin
 
   -- 1) Tomorrow, still open for signups.
   insert into sessions(team_id, title, play_date, venue_id, host_id, status)
-  values (tid, 'Tối thứ 5', current_date + 1, vid, me, 'open') returning id into s1;
+  values (tid, demo_title(current_date + 1), current_date + 1, vid, me, 'open') returning id into s1;
   insert into session_courts(session_id, label, start_min, end_min, est_price) values (s1, 'Sân 3', 1140, 1260, 240000);
   insert into registrations(session_id, user_id, created_at) values
     (s1, me, now() - interval '5 hours'), (s1, f[1], now() - interval '4 hours'), (s1, f[3], now() - interval '3 hours'),
@@ -81,7 +86,7 @@ begin
 
   -- 2) Tonight, list locked: ready for you to close (enter shuttles, court price).
   insert into sessions(team_id, title, play_date, venue_id, host_id, status)
-  values (tid, 'Tối thứ 3', current_date, vid, me, 'locked') returning id into s2;
+  values (tid, demo_title(current_date), current_date, vid, me, 'locked') returning id into s2;
   insert into session_cohosts(session_id, user_id) values (s2, f[1]);
   insert into session_courts(session_id, label, start_min, end_min, est_price) values
     (s2, 'Sân 1', 1140, 1260, 240000), (s2, 'Sân 2', 1140, 1260, 240000);
@@ -91,20 +96,20 @@ begin
 
   -- 3) Last week, hosted by Minh: closed, you still owe him.
   insert into sessions(team_id, title, play_date, venue_id, host_id, status, closed_at)
-  values (tid, 'Tối thứ 5', current_date - 5, vid, f[1], 'closed', now() - interval '5 days') returning id into s3;
+  values (tid, demo_title(current_date - 5), current_date - 5, vid, f[1], 'closed', now() - interval '5 days') returning id into s3;
   insert into session_courts(session_id, label, start_min, end_min, est_price, actual_price) values (s3, 'Sân 2', 1140, 1260, 240000, 240000);
   insert into session_shuttles(session_id, shuttle_id, name, tube_price, qty) values (s3, vb, 'VB', 200000, 8);
-  insert into registrations(session_id, user_id) select s3, x from unnest(array[me, f[1], f[2], f[4], f[6], f[7]]) x;
+  insert into registrations(session_id, user_id, created_at) select s3, x, now() - interval '7 days' from unnest(array[me, f[1], f[2], f[4], f[6], f[7]]) x;
 
   -- 4) Two weeks ago, hosted by you: closed, some paid, one claim waiting for you to confirm.
   insert into sessions(team_id, title, play_date, venue_id, host_id, status, closed_at)
-  values (tid, 'Tối thứ 3', current_date - 8, vid, me, 'closed', now() - interval '8 days') returning id into s4;
+  values (tid, demo_title(current_date - 8), current_date - 8, vid, me, 'closed', now() - interval '8 days') returning id into s4;
   insert into session_courts(session_id, label, start_min, end_min, est_price, actual_price) values
     (s4, 'Sân 1', 1140, 1260, 240000, 240000), (s4, 'Sân 4', 1140, 1260, 240000, 260000);
   insert into session_shuttles(session_id, shuttle_id, name, tube_price, qty) values
     (s4, vb, 'VB', 200000, 10), (s4, px, 'Pro X', 240000, 3);
-  insert into registrations(session_id, user_id) select s4, x from unnest(array[me, f[1], f[2], f[3], f[4], f[5], f[8]]) x;
-  insert into registrations(session_id, guest_name, guest_device, device_label) values (s4, 'Khánh Đặng', 'demo-guest-1', 'iPhone');
+  insert into registrations(session_id, user_id, created_at) select s4, x, now() - interval '10 days' from unnest(array[me, f[1], f[2], f[3], f[4], f[5], f[8]]) x;
+  insert into registrations(session_id, guest_name, guest_device, device_label, created_at) values (s4, 'Khánh Đặng', 'demo-guest-1', 'iPhone', now() - interval '9 days 20 hours');
 
   -- Charges for the closed sessions, same rule as the app: shuttles and courts split evenly, each rounded up to 500đ.
   insert into charges(registration_id, session_id, shuttle_amt, court_amt, total)
@@ -139,11 +144,11 @@ begin
   where g.session_id = s4 and g.user_id = f[3];
 
   insert into audit_log(team_id, session_id, actor_id, action, detail, created_at) values
-    (tid, s4, me, 'session_create', jsonb_build_object('title', 'Tối thứ 3'), now() - interval '10 days'),
+    (tid, s4, me, 'session_create', jsonb_build_object('title', demo_title(current_date - 8)), now() - interval '10 days'),
     (tid, s4, me, 'lock', null, now() - interval '8 days 3 hours'),
     (tid, s4, me, 'session_close', jsonb_build_object('people', 8, 'per_person', (select total from charges where session_id = s4 limit 1)), now() - interval '8 days'),
     (tid, s4, f[3], 'claim_paid', jsonb_build_object('amount', (select total from charges where session_id = s4 limit 1)), now() - interval '7 days'),
-    (tid, s2, me, 'session_create', jsonb_build_object('title', 'Tối thứ 3'), now() - interval '3 days'),
+    (tid, s2, me, 'session_create', jsonb_build_object('title', demo_title(current_date)), now() - interval '3 days'),
     (tid, s2, me, 'add_person', jsonb_build_object('name', 'Anh Dũng'), now() - interval '2 hours'),
     (tid, s2, me, 'lock', null, now() - interval '1 hour');
 

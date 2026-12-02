@@ -50,7 +50,7 @@ export function Avatar({ name, src, guest, size = 'w-9 h-9' }: { name: string; s
   if (src) return <img src={src} alt="" className={`${size} rounded-full object-cover`} />;
   return (
     <span className={`${size} shrink-0 rounded-full grid place-items-center text-[15px] font-semibold ${guest ? 'border border-dashed border-black/25 text-black/45' : 'bg-primary/15 text-primary'}`}>
-      {name.trim().split(/\s+/).pop()?.charAt(0).toUpperCase()}
+      {name.trim().charAt(0).toUpperCase()}
     </span>
   );
 }

@@ -65,7 +65,7 @@ export default function Mine() {
       <SectionTitle>Lịch sử</SectionTitle>
       {lines.data?.length === 0 && <p className="px-4 text-[15px] text-black/50">Chưa có buổi nào.</p>}
       <List strong inset dividers className="!mt-0">
-        {lines.data?.slice(0, 30).map((l) => (
+        {[...(lines.data ?? [])].sort((a, b) => b.session.play_date.localeCompare(a.session.play_date)).slice(0, 30).map((l) => (
           <NavListItem key={l.registration_id} href={`/buoi/${l.session.id}`}
             title={l.session.title} subtitle={`${l.session.teams.name} · ${fmtDate(l.session.play_date)}`}
             after={<span className="text-sm tabular opacity-80">{l.total ? fmt(l.total) : '—'}</span>} />

@@ -160,7 +160,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
             {d.courts.length ? 'Chốt buổi, tính tiền' : 'Nhập sân trước khi chốt buổi'}
           </Button>
         )}
-        {canManage && s.status === 'closed' && <Button large rounded onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền</Button>}
+        {canManage && s.status === 'closed' && <Button large rounded tonal={!isHost} onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền</Button>}
         {mine && live && est > 0 && !isHost && !myPays.length && (
           <Button large rounded tonal onClick={() => setQr({ amount: est, kind: 'prepay' })}>Trả trước tiền sân ~{fmt(est)}</Button>
         )}
