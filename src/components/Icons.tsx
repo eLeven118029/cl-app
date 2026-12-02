@@ -24,6 +24,8 @@ export const IconShare = svg(<><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 13v6
 export const IconLock = svg(<><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>);
 export const IconCheck = svg(<path d="m5 12 5 5 9-10" />);
 export const IconTrash = svg(<><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></>);
+export const IconCopy = svg(<><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>);
+export const IconDownload = svg(<><path d="M12 4v11M7 10l5 5 5-5" /><path d="M5 20h14" /></>);
 
 /** calendar.fill */
 export const IconCalendarFill = filled(<>
