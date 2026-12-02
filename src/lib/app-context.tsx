@@ -39,7 +39,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     const [{ data: p, error: pe }, { data: m, error: me }] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', u.id).single(),
-      supabase.from('team_members').select('role, teams(id, name)').eq('user_id', u.id),
+      supabase.from('team_members').select('role, teams(*)').eq('user_id', u.id),
     ]);
     // Don't hide a broken read as "you have no team".
     if (pe || me) {

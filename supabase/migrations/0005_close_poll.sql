@@ -1,5 +1,6 @@
 -- Host can close a poll: nobody (member or guest) can vote or unvote after that.
 alter table public.polls add column if not exists closed_at timestamptz;
+alter table public.teams add column if not exists avatar_path text;
 
 drop policy if exists pv_self on public.poll_votes;
 create policy pv_self on public.poll_votes for insert with check (user_id = auth.uid() and exists(

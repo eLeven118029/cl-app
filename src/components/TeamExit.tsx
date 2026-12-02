@@ -10,6 +10,8 @@ import { fmt } from '@/lib/money';
 import { fmtDay } from '@/lib/format';
 import type { Member } from '@/lib/types';
 import { AppSheet, Avatar, Confirm, TopLayer } from './Sections';
+import { TeamTile } from './TeamSwitcher';
+import { shrink } from '@/lib/image';
 
 type Notice = { title: string; text: React.ReactNode; action?: { label: string; run: () => void } };
 
@@ -28,6 +30,19 @@ export default function TeamExit({ members }: { members: Member[] }) {
   const [typed, setTyped] = useState('');
   const [rename, setRename] = useState<string | null>(null);
   const [renameErr, setRenameErr] = useState('');
+
+  const [photoErr, setPhotoErr] = useState('');
+  // ponytail: old photo stays in storage after a change; clean up if storage grows.
+  const savePhoto = async (file?: File) => {
+    if (!file) return;
+    setPhotoErr(''); setBusy(true);
+    const path = `${team!.id}/team-${Date.now()}.jpg`;
+    const up = await supabase.storage.from('shuttles').upload(path, await shrink(file, 256, true), { contentType: 'image/jpeg' });
+    const { error } = up.error ? up : await supabase.from('teams').update({ avatar_path: path }).eq('id', team!.id);
+    setBusy(false);
+    if (error) return setPhotoErr('Không đổi được ảnh, thử lại nhé.');
+    reload();
+  };
 
   const saveName = async () => {
     const name = rename!.trim();
@@ -86,9 +101,17 @@ export default function TeamExit({ members }: { members: Member[] }) {
   return (
     <>
       {team!.role === 'admin' && (
-        <button type="button" onClick={() => { setRename(teamName); setRenameErr(''); }}
-          className="block mx-4 mt-8 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-primary active:bg-black/5">Đổi tên team</button>
+        <div className="mx-4 mt-8 rounded-xl bg-white overflow-hidden divide-y divide-black/10">
+          <button type="button" onClick={() => { setRename(teamName); setRenameErr(''); }}
+            className="w-full h-11 text-[17px] text-primary active:bg-black/5">Đổi tên team</button>
+          <label className="w-full h-12 flex items-center justify-center gap-2 text-[17px] text-primary active:bg-black/5 cursor-pointer">
+            <TeamTile team={team} size="w-7 h-7" />{busy ? 'Đang tải ảnh…' : 'Đổi ảnh team'}
+            <input type="file" accept="image/*" className="sr-only" disabled={busy}
+              onChange={(e) => { savePhoto(e.target.files?.[0]); e.target.value = ''; }} />
+          </label>
+        </div>
       )}
+      {photoErr && <p role="alert" className="px-8 mt-2 text-[13px] text-red-600">{photoErr}</p>}
       <div className={`mx-4 ${team!.role === 'admin' ? 'mt-4' : 'mt-8'} rounded-xl bg-white overflow-hidden divide-y divide-black/10`}>
         <button type="button" onClick={() => !busy && startLeave()} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">Rời team</button>
         {team!.role === 'admin' && (

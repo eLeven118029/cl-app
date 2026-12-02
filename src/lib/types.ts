@@ -7,7 +7,7 @@ export type Profile = {
   id: string; display_name: string; avatar_url: string | null;
   bank_bin: string | null; bank_acc: string | null; bank_holder: string | null;
 };
-export type Team = { id: string; name: string };
+export type Team = { id: string; name: string; avatar_path?: string | null };
 export type Member = { team_id: string; user_id: string; role: Role; nickname: string | null; profiles: Profile };
 export type Venue = { id: string; team_id: string; name: string; address: string | null; maps_url: string | null; venue_prices: PriceRow[] };
 export type PriceRow = { id?: string; venue_id?: string; start_min: number; end_min: number; price_per_hour: number };
