@@ -12,15 +12,34 @@
   color-scheme: light;
 }
 
-/* Mobile first: on wide screens show the app as a phone-width column.
-   transform makes fixed children (tab bar, sheets, dialogs) stay inside the column. */
+/* The app is pinned to the visible screen; only each Konsta Page scrolls inside it.
+   (Konsta's App uses min-h-screen = 100vh, which on iPhone Safari is taller than the visible
+   area, so the whole document scrolled and the sticky navbar scrolled away with it.)
+   Mobile first: on wide screens it shows as a phone-width column. transform makes fixed
+   children (tab bar, sheets, dialogs) stay inside the column. */
 #app-root {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-inter), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  position: fixed;
+  inset: 0;
+  height: auto;
+  min-height: 0 !important;
   max-width: 480px;
   margin: 0 auto;
   transform: translateZ(0);
   overflow: hidden;
+}
+.k-page {
+  overscroll-behavior-y: contain;
+}
+
+/* Konsta wraps navbar buttons in its own iOS 26 glass; our GlassButton already is the glass,
+   so drop Konsta's layer to avoid two capsules stacked on top of each other. */
+.k-ios .k-navbar .k-glass {
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 @media (min-width: 481px) {
@@ -69,6 +88,9 @@
 html,
 body {
   height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #efeff4; /* same as the iOS page background, so no white strip shows */
   -webkit-tap-highlight-color: transparent;
 }
 
