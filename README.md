@@ -2,7 +2,7 @@
 
 Web app (PWA, mobile first) for badminton groups: create sessions, sign up, lock the list, close the session and split court + shuttle costs evenly, pay by VietQR.
 
-Product docs (Vietnamese): `CO_CHE_CL.md` (rules) and `UX_CL.md` (flows, screens, decisions) live in the owner's Google Drive.
+Product docs (Vietnamese): [docs/CO_CHE_CL.md](docs/CO_CHE_CL.md) (rules, source of truth) and [docs/UX_CL.md](docs/UX_CL.md) (flows, screens, decision log). Read both before changing behaviour.
 
 ## Stack
 
