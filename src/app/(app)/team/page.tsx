@@ -15,6 +15,7 @@ import { toHHMM } from '@/lib/format';
 import { logAction } from '@/lib/share';
 import type { Member, Role, Shuttle } from '@/lib/types';
 import TeamSwitcher from '@/components/TeamSwitcher';
+import TeamExit from '@/components/TeamExit';
 import { IconCheck, IconMap } from '@/components/Icons';
 
 const ROLE: Record<Role, string> = { admin: 'Quản trị', host: 'Tạo buổi', member: 'Thành viên' };
@@ -91,6 +92,7 @@ export default function TeamPage() {
           })}
         </List>
       ))}
+      {tab === 'members' && members.data && <TeamExit members={members.data} />}
 
       {tab === 'courts' && (
         <>
