@@ -12,7 +12,7 @@ export default function KonstaRoot({ children }: { children: React.ReactNode }) 
     if (isAndroid()) setTheme('material');
   }, []);
   return (
-    <App theme={theme} dark={false} safeAreas>
+    <App id="app-root" theme={theme} dark={false} safeAreas>
       <AppProvider>{children}</AppProvider>
     </App>
   );

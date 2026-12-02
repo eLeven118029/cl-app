@@ -12,9 +12,26 @@
   color-scheme: light;
 }
 
+/* Mobile first: on wide screens show the app as a phone-width column.
+   transform makes fixed children (tab bar, sheets, dialogs) stay inside the column. */
+#app-root {
+  max-width: 480px;
+  margin: 0 auto;
+  transform: translateZ(0);
+  overflow: hidden;
+}
+
+@media (min-width: 481px) {
+  body {
+    background: #e9eeec;
+  }
+  #app-root {
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 8px 40px rgb(0 0 0 / 0.08);
+  }
+}
+
 html,
 body {
-  background: #fff;
   height: 100%;
   -webkit-tap-highlight-color: transparent;
 }
