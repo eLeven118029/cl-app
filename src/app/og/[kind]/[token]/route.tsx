@@ -62,7 +62,7 @@ function Body({ p }: { p: Preview }) {
           return <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
             <div style={{ display: 'flex', width: 330, fontSize: 30, fontWeight: top ? 700 : 400, ...one }}>{o.label}</div>
             <div style={{ display: 'flex', flex: 1, height: 22, borderRadius: 11, background: 'rgba(0,0,0,0.06)' }}>
-              <div style={{ display: 'flex', width: `${max && o.count ? Math.max(3, (o.count / max) * 100) : 0}%`, height: 22, borderRadius: 11, background: top ? GREEN : 'rgba(13,122,86,0.45)' }} />
+              {o.count > 0 && <div style={{ display: 'flex', width: `${Math.max(3, (o.count / max) * 100)}%`, height: 22, borderRadius: 11, background: top ? GREEN : 'rgba(13,122,86,0.45)' }} />}
             </div>
             <div style={{ display: 'flex', width: 60, justifyContent: 'flex-end', fontSize: 32, fontWeight: 700 }}>{o.count}</div>
           </div>;
