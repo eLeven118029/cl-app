@@ -8,6 +8,7 @@ import type { Profile, Role, Team } from './types';
 type MyTeam = Team & { role: Role };
 type Ctx = {
   ready: boolean;
+  loadError: boolean;
   user: User | null;
   profile: Profile | null;
   teams: MyTeam[];
@@ -21,6 +22,7 @@ const TEAM_KEY = 'cl.team';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [teams, setTeams] = useState<MyTeam[]>([]);
@@ -28,16 +30,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const load = useCallback(async (u: User | null) => {
     setUser(u);
+    setLoadError(false);
     if (!u) {
       setProfile(null);
       setTeams([]);
       setReady(true);
       return;
     }
-    const [{ data: p }, { data: m }] = await Promise.all([
+    const [{ data: p, error: pe }, { data: m, error: me }] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', u.id).single(),
       supabase.from('team_members').select('role, teams(id, name)').eq('user_id', u.id),
     ]);
+    // Don't hide a broken read as "you have no team".
+    if (pe || me) {
+      console.error('load profile/teams failed', pe ?? me);
+      setLoadError(true);
+    }
     setProfile(p);
     const list = (m ?? []).map((r) => ({ ...(r.teams as unknown as Team), role: r.role as Role }));
     setTeams(list);
@@ -61,7 +69,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const value: Ctx = {
-    ready, user, profile, teams,
+    ready, loadError, user, profile, teams,
     team: teams.find((t) => t.id === teamId) ?? null,
     setTeamId,
     reload: async () => load((await supabase.auth.getUser()).data.user),
