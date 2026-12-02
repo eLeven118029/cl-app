@@ -98,6 +98,12 @@ function NewSession() {
     if (!fromOption) setDate(today());
   };
 
+  // Courts booked for the whole play time follow it when the time changes.
+  const changeTime = (s: string, e: string) => {
+    setCourts(courts.map((c) => (c.start === start && c.end === end ? { ...c, start: s, end: e } : c)));
+    setStart(s); setEnd(e); setErr('');
+  };
+
   const slots = venues.find((v) => v.id === venueId)?.venue_prices ?? [];
   const startMin = fromHHMM(start);
   const endMin = fromHHMM(end);
@@ -145,9 +151,9 @@ function NewSession() {
         <ListInput label="Ngày" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         <ListItem title="Giờ chơi" after={
           <span className="flex items-center gap-2">
-            <TimeSelect label="Giờ bắt đầu" value={start} onChange={setStart} className="w-20" />
+            <TimeSelect label="Giờ bắt đầu" value={start} onChange={(v) => changeTime(v, end)} className="w-20" />
             <span className="text-black/60">–</span>
-            <TimeSelect label="Giờ kết thúc" value={end} onChange={setEnd} className="w-20" />
+            <TimeSelect label="Giờ kết thúc" value={end} onChange={(v) => changeTime(start, v)} className="w-20" />
           </span>} />
         <PickerRow label="Địa điểm" value={venueId} placeholder="Chưa chọn" onChange={setVenueId}
           options={venues.map((v) => ({ value: v.id, label: v.name }))} />
