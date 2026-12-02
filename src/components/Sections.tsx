@@ -85,17 +85,28 @@ export function AppSheet({ opened, onClose, title, cancelLabel, action, children
   return root ? createPortal(sheet, root) : null;
 }
 
+/** Renders above every sheet: alerts opened from inside a sheet must cover it. Konsta gives dialogs,
+ *  sheets and action sheets the same z-40, so without this the later one in the DOM wins and
+ *  AppSheet (portalled to the end of #app-root) hid alerts opened from it. */
+export function TopLayer({ children }: { children: React.ReactNode }) {
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  useEffect(() => setRoot(document.getElementById('app-root')), []);
+  return root ? createPortal(<div className="relative z-50">{children}</div>, root) : null;
+}
+
 /** iOS alert with a cancel and a confirm button. */
 export function Confirm({ opened, title, text, confirmLabel, danger, onConfirm, onClose, cancelLabel = 'Không' }: {
   opened: boolean; title: string; text?: React.ReactNode; confirmLabel: string; danger?: boolean;
   onConfirm: () => void; onClose: () => void; cancelLabel?: string;
 }) {
   return (
+    <TopLayer>
     <Dialog opened={opened} onBackdropClick={onClose} title={title} content={text}
       buttons={<>
         <DialogButton onClick={onClose}>{cancelLabel}</DialogButton>
         <DialogButton strong className={danger ? '!bg-red-600 !text-white' : ''} onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
       </>} />
+    </TopLayer>
   );
 }
 

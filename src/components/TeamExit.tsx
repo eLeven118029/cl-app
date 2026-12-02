@@ -9,7 +9,7 @@ import { teamOpenMoney, type OpenMoney } from '@/lib/debts';
 import { fmt } from '@/lib/money';
 import { fmtDay } from '@/lib/format';
 import type { Member } from '@/lib/types';
-import { AppSheet, Avatar, Confirm } from './Sections';
+import { AppSheet, Avatar, Confirm, TopLayer } from './Sections';
 
 type Notice = { title: string; text: React.ReactNode; action?: { label: string; run: () => void } };
 
@@ -82,11 +82,13 @@ export default function TeamExit({ members }: { members: Member[] }) {
       </div>
       {team!.role === 'admin' && <p className="px-8 mt-2 text-[13px] leading-snug text-black/60">Giải tán xóa vĩnh viễn mọi dữ liệu của team, kể cả các khoản nợ chưa trả.</p>}
 
+      <TopLayer>
       <Dialog opened={!!notice} onBackdropClick={() => setNotice(null)} title={notice?.title} content={notice?.text}
         buttons={<>
           <DialogButton strong={!notice?.action} onClick={() => setNotice(null)}>{notice?.action ? 'Không' : 'Đã hiểu'}</DialogButton>
           {notice?.action && <DialogButton strong className="!bg-red-600 !text-white" onClick={() => { const a = notice.action!; setNotice(null); a.run(); }}>{notice.action.label}</DialogButton>}
         </>} />
+      </TopLayer>
 
       <Confirm opened={askLeave} onClose={() => setAskLeave(false)} danger title={`Rời ${teamName}?`} confirmLabel="Rời team"
         text="Bạn không xem được buổi của team nữa. Muốn vào lại cần link mời mới." onConfirm={leave} />
@@ -104,6 +106,7 @@ export default function TeamExit({ members }: { members: Member[] }) {
       <Confirm opened={!!heir} onClose={() => setHeir(null)} danger title={`Giao quyền cho ${heir ? heir.nickname || heir.profiles.display_name : ''}?`}
         confirmLabel="Giao và rời" text="Người này thành quản trị, rồi bạn rời team." onConfirm={leave} />
 
+      <TopLayer>
       <Dialog opened={askDissolve} onBackdropClick={() => setAskDissolve(false)} title={`Giải tán ${teamName}?`}
         content={<span className="block">
           Mọi buổi, tiền (kể cả nợ chưa trả), vote, sân và cầu của team bị xóa vĩnh viễn, không lấy lại được. Gõ tên team để xác nhận.
@@ -115,6 +118,7 @@ export default function TeamExit({ members }: { members: Member[] }) {
           <DialogButton strong className={typed.trim() === teamName ? '!bg-red-600 !text-white' : '!bg-red-600 !text-white opacity-30 pointer-events-none'}
             onClick={() => typed.trim() === teamName && !busy && dissolve()}>Giải tán</DialogButton>
         </>} />
+      </TopLayer>
     </>
   );
 }
