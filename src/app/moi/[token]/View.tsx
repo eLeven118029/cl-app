@@ -55,7 +55,7 @@ export default function InvitePage({ next: rawNext }: { next?: string }) {
   if (info === undefined || (user && info?.valid && !err)) {
     return <Page><Block className="text-center mt-24"><Preloader /></Block></Page>;
   }
-  if (link?.state === 'revoked' || (info && !info.valid)) return <LinkGone revoked />;
+  if (link?.state === 'revoked' || (info && !info.valid)) return <LinkGone revoked expired={link?.expired} />;
   if (!info) return <LinkGone />;
   const signIn = () =>
     supabase.auth.signInWithOAuth({

@@ -92,6 +92,9 @@ export default function TeamExit({ members }: { members: Member[] }) {
 
   const dissolve = async () => {
     setBusy(true);
+    // Photos (team photo, shuttle photos) live under <team_id>/ and the delete rights need the team: remove them first.
+    const { data: files } = await supabase.storage.from('shuttles').list(teamId, { limit: 1000 });
+    if (files?.length) await supabase.storage.from('shuttles').remove(files.map((f) => `${teamId}/${f.name}`));
     const { error } = await supabase.from('teams').delete().eq('id', teamId);
     if (error) { setBusy(false); setAskDissolve(false); return setNotice({ title: 'Không giải tán được', text: 'Thử lại sau nhé.' }); }
     await done();

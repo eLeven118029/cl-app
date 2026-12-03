@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Preloader } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
-import { shrink } from '@/lib/image';
+import { shrink, toDataUrl } from '@/lib/image';
 import { putDraft, type AiResult, type Nav } from '@/lib/ai';
 import { AppSheet } from './Sections';
 import { IconArrowUp, IconClose, IconPhoto } from './Icons';
@@ -13,7 +13,6 @@ import { IconArrowUp, IconClose, IconPhoto } from './Icons';
 export type ChatMsg = { role: 'user' | 'assistant'; text: string; nav?: Nav; image?: string };
 
 const EXAMPLES = ['Tháng này mình đánh mấy buổi?', 'Ai còn nợ tiền mình?', 'Tạo buổi tối thứ 5 tuần này', 'Tiền làm tròn thế nào?'];
-const toDataUrl = (b: Blob) => new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.readAsDataURL(b); });
 
 /** Chat with the assistant. It never saves: each answer can open a screen with the fields filled in. */
 export default function Assistant({ opened, onClose, msgs, setMsgs }: {

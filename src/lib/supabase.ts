@@ -1,10 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
+import { trackedFetch } from './busy';
 
 // The anon key is public by design; data is protected by row level security in supabase/migrations.
 export const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } },
+  { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true }, global: { fetch: trackedFetch } },
 );
 
 /** Readable Vietnamese message for errors raised by our SQL functions. */

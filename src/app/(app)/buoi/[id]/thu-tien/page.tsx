@@ -41,7 +41,11 @@ export default function Collect() {
   const waiting = people.filter((r) => claimedOf(r).length > 0);
   const unpaid = people.filter((r) => rest(r) !== 0);
   const done = people.filter((r) => !claimedOf(r).length && regBalance(d, r.id) === 0);
-  const per = d.charges[0]?.total ?? 0;
+  // Everyone pays the same unless some people covered the court or shuttles.
+  const totals = d.charges.map((c) => c.total);
+  const per = totals[0] ?? 0;
+  const same = !totals.length || Math.min(...totals) === Math.max(...totals);
+  const sum = totals.reduce((a, b) => a + b, 0);
   const name = (r: Registration) => regName(r, d.members);
   const photo = (r: Registration) => (r.user_id ? d.members.find((m) => m.user_id === r.user_id)?.profiles.avatar_url : null);
   const avatar = (r: Registration) => <Avatar name={name(r)} guest={!r.user_id} src={photo(r)} />;
@@ -70,7 +74,7 @@ export default function Collect() {
     reload();
   };
   const lines = unpaid.filter((r) => rest(r) > 0).map((r) => `- ${name(r)}: ${fmt(rest(r))}`).join('\n');
-  const remindText = `${d.session.title} · ${fmtDay(d.session.play_date)}\nMỗi người ${fmt(per)}. Còn chưa trả:\n${lines}\nBấm vào tên mình trong link để quét QR trả:`;
+  const remindText = `${d.session.title} · ${fmtDay(d.session.play_date)}\n${same ? `Mỗi người ${fmt(per)}. ` : ''}Còn chưa trả:\n${lines}\nBấm vào tên mình trong link để quét QR trả:`;
   const remind = () => setShareOpen(true);
   const menuRest = menuFor ? rest(menuFor) : 0;
 
@@ -81,7 +85,9 @@ export default function Collect() {
 
       <div className="mx-4 mt-2 rounded-2xl bg-white p-4">
         <p className="text-[15px] text-black/60">{d.session.title} · {fmtDay(d.session.play_date)}</p>
-        <p className="text-[34px] leading-tight font-bold tabular">{fmt(per)}<span className="text-[17px] font-normal text-black/60">/người</span></p>
+        {same ? <p className="text-[34px] leading-tight font-bold tabular">{fmt(per)}<span className="text-[17px] font-normal text-black/60">/người</span></p>
+          : <><p className="text-[34px] leading-tight font-bold tabular">{fmt(sum)}<span className="text-[17px] font-normal text-black/60"> tổng</span></p>
+            <p className="text-[15px] text-black/60">Có người bao nên mỗi người trả khác nhau, xem từng người ở dưới.</p></>}
         <div className="mt-3 h-2 rounded-full bg-black/6 overflow-hidden">
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(done.length / Math.max(people.length, 1)) * 100}%` }} />
         </div>

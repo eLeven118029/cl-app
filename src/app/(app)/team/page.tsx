@@ -17,6 +17,7 @@ import { logAction } from '@/lib/share';
 import type { Member, Role, Shuttle } from '@/lib/types';
 import TeamSwitcher from '@/components/TeamSwitcher';
 import TeamExit from '@/components/TeamExit';
+import Suggestions from '@/components/Suggestions';
 import { IconCheck, IconMap } from '@/components/Icons';
 
 const ROLE: Record<Role, string> = { admin: 'Quản trị', host: 'Tạo buổi', member: 'Thành viên' };
@@ -67,6 +68,8 @@ export default function TeamPage() {
           </List>
         </>
       )}
+
+      {isAdmin && <Suggestions teamId={teamId} onAdded={() => { venues.reload(); shuttles.reload(); }} />}
 
       <Block>
         <Segmented strong>

@@ -10,7 +10,9 @@ import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { fromHHMM, parseK, toHHMM, toK } from '@/lib/format';
 import { logAction } from '@/lib/share';
-import { IconTrash } from '@/components/Icons';
+import { IconPhoto, IconTrash } from '@/components/Icons';
+import { shrink, toDataUrl } from '@/lib/image';
+import type { AiResult } from '@/lib/ai';
 
 type Row = { start: string; end: string; price: string };
 const SAMPLE: Row[] = [{ start: '05:00', end: '16:00', price: '' }, { start: '16:00', end: '22:00', price: '' }];
@@ -28,6 +30,8 @@ export default function VenueEdit() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [askDelete, setAskDelete] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [readMsg, setReadMsg] = useState('');
   const [ai] = useState(() => takeDraft('venue'));
   const aiRows = ai?.prices.map((p) => ({ start: p.start, end: p.end, price: toK(p.price) }));
 
@@ -78,6 +82,31 @@ export default function VenueEdit() {
     router.replace('/team');
   };
 
+  // Photo of the venue's price board → the assistant reads time slots and prices into the table (one assistant turn).
+  const readPhoto = async (f?: File) => {
+    if (!f) return;
+    setReading(true); setReadMsg(''); setErr('');
+    let r: AiResult;
+    try {
+      const image = await toDataUrl(await shrink(f, 1280));
+      const token = (await supabase.auth.getSession()).data.session?.access_token;
+      const res = await fetch('/api/ai', {
+        method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({ teamId: team!.id, image, messages: [{ role: 'user', text: `Nhập bảng giá sân trong ảnh này${name.trim() ? ` cho sân ${name.trim()}` : ''}` }] }),
+      });
+      r = await res.json();
+    } catch {
+      r = { reply: 'Không kết nối được, thử lại nhé.' };
+    }
+    setReading(false);
+    const d = r.nav?.draft;
+    if (d?.kind !== 'venue' || !d.prices.length) return setReadMsg(r.reply || 'Không đọc được bảng giá trong ảnh này.');
+    setRows(d.prices.map((p) => ({ start: p.start, end: p.end, price: toK(p.price) })));
+    if (!name.trim() && d.name) setName(d.name);
+    if (!address.trim() && d.address) setAddress(d.address);
+    setReadMsg(`Đã điền ${d.prices.length} khung giờ từ ảnh. Kiểm tra lại rồi bấm Lưu.`);
+  };
+
   const set = (i: number, k: keyof Row, val: string) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: val } : r)));
 
   return (
@@ -91,6 +120,11 @@ export default function VenueEdit() {
         <ListInput label="Link Google Maps (không bắt buộc)" placeholder="Để trống thì app tự tìm theo địa chỉ" value={maps} onChange={(e) => setMaps(e.target.value)} />
       </List>
       <SectionTitle>Bảng giá theo khung giờ</SectionTitle>
+      <label className={`mx-4 mb-2 h-11 rounded-xl bg-white flex items-center justify-center gap-2 text-[17px] text-primary active:bg-black/5 ${reading ? 'opacity-60' : 'cursor-pointer'}`}>
+        <IconPhoto className="w-5 h-5" />{reading ? 'Đang đọc ảnh…' : 'Điền từ ảnh bảng giá'}
+        <input type="file" accept="image/*" className="sr-only" disabled={reading} onChange={(e) => { readPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+      </label>
+      {readMsg && <p role="status" className="px-8 pb-2 text-[15px] text-black/60">{readMsg}</p>}
       <Block strong inset className="space-y-2 !mt-0">
         {rows.map((r, i) => (
           <div key={i} className="space-y-2 pb-3 border-b border-black/5 last:border-0">
@@ -109,7 +143,7 @@ export default function VenueEdit() {
         ))}
         <button type="button" className="w-full h-11 text-left text-primary text-[17px] active:opacity-40" onClick={() => setRows([...rows, { start: rows.at(-1)?.end ?? '05:00', end: '23:00', price: '' }])}>Thêm khung giờ</button>
       </Block>
-      <Footnote>Gõ giá theo nghìn: 60 = 60.000đ/giờ. Giờ chơi rơi vào khung chưa có giá thì host không tạo buổi được.</Footnote>
+      <Footnote>Gõ giá theo nghìn: 60 = 60.000đ/giờ. Giờ chơi rơi vào khung chưa có giá thì host tự nhập giá sân, quản trị sẽ thấy gợi ý thêm giá vào đây.</Footnote>
       <FieldError>{err}</FieldError>
       {!isNew && <DangerRow onClick={() => setAskDelete(true)}>Xóa địa điểm</DangerRow>}
       <Confirm opened={askDelete} onClose={() => setAskDelete(false)} danger title={`Xóa ${name || 'địa điểm này'}?`} confirmLabel="Xóa"

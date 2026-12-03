@@ -4,11 +4,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { List, ListInput, ListItem, Preloader, Toggle } from 'konsta/react';
 import { supabase, errorText } from '@/lib/supabase';
 import { COPIED_MSG, copyText, fresh, shareLink } from '@/lib/share';
-import { listLinks, linkUrl, type LinkKind, type ShareLink } from '@/lib/links';
-import { fmtDate } from '@/lib/format';
+import { isLive, listLinks, linkUrl, type LinkKind, type ShareLink } from '@/lib/links';
+import { fmtDate, fmtDeadline } from '@/lib/format';
 import { vnToday } from '@/lib/play';
 import { AppSheet, Confirm, Footnote, SectionTitle } from './Sections';
 import { IconChevron } from './Icons';
+
+// How long a new link works. "Tự nhập" takes a number of hours or days.
+const EXPIRY = [{ label: 'Không hết hạn', min: null }, { label: '1 ngày', min: 1440 }, { label: '7 ngày', min: 10080 }, { label: '30 ngày', min: 43200 }] as const;
 
 type Props = {
   kind: LinkKind; target: string; mainToken?: string;
@@ -27,6 +30,9 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
   const [making, setMaking] = useState(false);
   const [label, setLabel] = useState('');
   const [invite, setInvite] = useState(false);
+  const [expiry, setExpiry] = useState<number | null | 'custom'>(null);
+  const [customN, setCustomN] = useState('');
+  const [customUnit, setCustomUnit] = useState<60 | 1440>(60);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
@@ -38,7 +44,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
   const load = useCallback(async () => {
     let l = await listLinks(kind, target);
     // A team always has an invite link to hand out, as before.
-    if (l && team && !l.some((x) => !x.revoked_at)) {
+    if (l && team && !l.some((x) => isLive(x))) {
       await supabase.rpc('link_create', { p_kind: 'moi', p_target: target, p_label: 'Link mời', p_invite: true });
       l = await listLinks(kind, target);
     }
@@ -55,15 +61,18 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
   };
   const create = async () => {
     if (!label.trim()) return setErr('Đặt tên để nhớ link này gửi cho ai.');
+    const minutes = expiry === 'custom' ? (Number(customN) || 0) * customUnit : expiry;
+    if (expiry === 'custom' && !minutes) return setErr('Nhập số giờ hoặc số ngày link còn dùng được.');
     setBusy(true);
-    const { data, error } = await supabase.rpc('link_create', { p_kind: kind, p_target: target, p_label: label.trim(), p_invite: team || invite });
+    // p_minutes only when set: before migration 0012 the function takes four arguments.
+    const { data, error } = await supabase.rpc('link_create', { p_kind: kind, p_target: target, p_label: label.trim(), p_invite: team || invite, ...(minutes ? { p_minutes: minutes } : {}) });
     setBusy(false);
     if (error) return setErr(errorText(error));
     const l = await listLinks(kind, target);
     setLinks(l);
     setNewId(l?.find((x) => x.token === data)?.id ?? '');
     setMsg(`Đã tạo link “${label.trim()}”. Bấm Chia sẻ để gửi vào nhóm.`);
-    setMaking(false); setLabel(''); setInvite(false); setErr('');
+    setMaking(false); setLabel(''); setInvite(false); setExpiry(null); setCustomN(''); setErr('');
   };
   const revoke = async (l: ShareLink) => {
     const { error } = await supabase.rpc('link_revoke', { p_id: l.id });
@@ -88,9 +97,9 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
     ) : <p className="px-8 py-6 text-center text-[15px] text-black/60">Chưa tải được link, thử lại sau nhé.</p>;
   }
 
-  const live = links.filter((l) => !l.revoked_at).sort((a, b) => Number(b.main) - Number(a.main) || b.created_at.localeCompare(a.created_at));
-  const old = links.filter((l) => l.revoked_at);
-  const meta = (l: ShareLink) => [`${l.clicks} lượt mở`, `tạo ${fmtDate(vnToday(new Date(l.created_at)))}`, l.profiles?.display_name].filter(Boolean).join(' · ');
+  const live = links.filter((l) => isLive(l)).sort((a, b) => Number(b.main) - Number(a.main) || b.created_at.localeCompare(a.created_at));
+  const old = links.filter((l) => !isLive(l));
+  const meta = (l: ShareLink) => [`${l.clicks} lượt mở`, l.expires_at ? `hết hạn ${fmtDeadline(l.expires_at)}` : `tạo ${fmtDate(vnToday(new Date(l.created_at)))}`, l.profiles?.display_name].filter(Boolean).join(' · ');
 
   return (
     <>
@@ -107,10 +116,28 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
         <>
           <SectionTitle>Link mới</SectionTitle>
           <List strong inset className="!mt-0">
-            <ListInput label="Tên link" placeholder="VD: Nhóm Zalo CL, Gửi anh Tuấn" value={label} error={err}
+            <ListInput label="Tên link" placeholder="VD: Nhóm Zalo CL, Gửi anh Tuấn" value={label} error={err.startsWith('Nhập số') ? '' : err}
               onChange={(e) => { setLabel(e.target.value); setErr(''); }} />
             {!team && canInvite && <ListItem title="Kèm mời vào team" after={<Toggle checked={invite} onChange={() => setInvite(!invite)} />} />}
           </List>
+          <p className="px-8 mt-4 mb-2 text-[13px] text-black/60">Dùng được trong</p>
+          <div className="px-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Thời hạn link">
+            {[...EXPIRY.map((e) => ({ label: e.label, v: e.min as number | null | 'custom' })), { label: 'Tự nhập', v: 'custom' as const }].map((e) => (
+              <button key={e.label} type="button" role="radio" aria-checked={expiry === e.v} onClick={() => { setExpiry(e.v); setErr(''); }}
+                className={`h-11 px-4 rounded-full text-[15px] font-medium ${expiry === e.v ? 'bg-primary text-white' : 'bg-white text-black active:bg-black/5'}`}>{e.label}</button>
+            ))}
+          </div>
+          {expiry === 'custom' && (
+            <div className="px-4 mt-2 flex items-center gap-2">
+              <input inputMode="numeric" aria-label="Số giờ hoặc số ngày" placeholder="3" value={customN} autoFocus
+                onChange={(e) => { setCustomN(e.target.value.replace(/\D/g, '').slice(0, 4)); setErr(''); }} className="ios-field w-20 text-right tabular bg-white" />
+              {([[60, 'giờ'], [1440, 'ngày']] as const).map(([u, t]) => (
+                <button key={u} type="button" aria-pressed={customUnit === u} onClick={() => setCustomUnit(u)}
+                  className={`h-11 px-4 rounded-full text-[15px] font-medium ${customUnit === u ? 'bg-primary/15 text-primary' : 'bg-white text-black/70'}`}>{t}</button>
+              ))}
+            </div>
+          )}
+          {err.startsWith('Nhập số') && <p role="alert" className="px-8 mt-2 text-[15px] text-red-600">{err}</p>}
           {(team || invite) && <Footnote>Ai có link này đều vào được team.</Footnote>}
           <div className="px-4 mt-3 flex gap-2">
             <button type="button" onClick={() => { setMaking(false); setErr(''); }} className="flex-1 h-11 rounded-full bg-white text-[17px] active:bg-black/5">Thôi</button>
@@ -128,12 +155,12 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
         <>
           <button type="button" onClick={() => setShowOld(!showOld)} aria-expanded={showOld}
             className="mt-5 mx-4 h-11 flex items-center gap-1 text-[15px] text-black/60 active:opacity-50">
-            Đã hủy ({old.length}) <IconChevron className={`w-4 h-4 transition-transform ${showOld ? 'rotate-90' : ''}`} />
+            Đã hủy hoặc hết hạn ({old.length}) <IconChevron className={`w-4 h-4 transition-transform ${showOld ? 'rotate-90' : ''}`} />
           </button>
           {showOld && (
             <List strong inset dividers className="!mt-0">
               {old.map((l) => <ListItem key={l.id} strongTitle={false} title={<span className="text-black/60 line-through">{l.label}</span>}
-                subtitle={<span className="text-black/60">{l.clicks} lượt mở · hủy {fmtDate(vnToday(new Date(l.revoked_at!)))}</span>} />)}
+                subtitle={<span className="text-black/60">{l.clicks} lượt mở · {l.revoked_at ? `hủy ${fmtDate(vnToday(new Date(l.revoked_at)))}` : `hết hạn ${fmtDeadline(l.expires_at!)}`}</span>} />)}
             </List>
           )}
         </>

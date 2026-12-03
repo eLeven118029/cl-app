@@ -1,5 +1,6 @@
 'use client';
 
+import { suggestPrices } from '@/lib/suggest';
 import { useEffect, useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
 import NavListItem from '@/components/NavListItem';
@@ -391,6 +392,7 @@ function CourtsSheet({ opened, onClose, d, onDone }: { opened: boolean; onClose:
     if (courts.length) await supabase.from('session_courts').insert(courts.map((c) => ({
       session_id: s.id, label: c.label, start_min: fromHHMM(c.start), end_min: fromHHMM(c.end), est_price: draftPrice(slots, c) ?? 0,
     })));
+    await suggestPrices(s.team_id, venueId || null, s.id, courts.map((c) => ({ start_min: fromHHMM(c.start), end_min: fromHHMM(c.end), price: draftPrice(slots, c) ?? 0 })), slots);
     await logAction(s.team_id, s.id, 'courts_update', { courts: courts.map((c) => `${c.label} ${c.start}-${c.end}`), total });
     onDone();
   };

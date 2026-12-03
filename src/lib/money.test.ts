@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { balance, ceil500, courtEstimate, courtPrice, split, unclaimed } from './money';
+import { describe, expect, it, test } from 'vitest';
+import { balance, ceil500, courtEstimate, courtPrice, priceGaps, split, splitBy, unclaimed } from './money';
 import { crc16, vietqr } from './vietqr';
 
 const slots = [
@@ -60,4 +60,21 @@ it('unclaimed: a pending prepay does not block paying the rest', () => {
   expect(balance(91000, pays)).toBe(91000);
   expect(unclaimed(91000, pays)).toBe(61000);
   expect(unclaimed(91000, [{ amount: 30000, kind: 'prepay', status: 'rejected' }])).toBe(91000);
+});
+
+test('covering: the payers split that part, the others pay none of it', () => {
+  const s = splitBy(['a', 'b', 'c', 'd'], [{ tube_price: 240000, qty: 12 }], 300000, { court: ['a', 'b'] });
+  expect(s.get('a')).toEqual({ shuttle: 60000, court: 150000, total: 210000 });
+  expect(s.get('c')).toEqual({ shuttle: 60000, court: 0, total: 60000 });
+  // payers removed from the list → everyone shares again
+  expect(splitBy(['c', 'd'], [], 100000, { court: ['a'] }).get('c')?.court).toBe(50000);
+  expect(splitBy(['a', 'b', 'c'], [{ tube_price: 120000, qty: 12 }], 0, { shuttle: ['c'] }).get('c')?.shuttle).toBe(120000);
+});
+
+test('price gaps: missing hours and the price they imply', () => {
+  const slots = [{ start_min: 300, end_min: 960, price_per_hour: 60000 }, { start_min: 960, end_min: 1260, price_per_hour: 100000 }];
+  expect(priceGaps(slots, 1140, 1260, 200000)).toEqual({ gaps: [], perHour: 0 });
+  // 20:00–22:00, priced 20–21 (100k), typed total 220k → 21–22 costs 120k/h
+  expect(priceGaps(slots, 1200, 1320, 220000)).toEqual({ gaps: [[1260, 1320]], perHour: 120000 });
+  expect(priceGaps([], 1140, 1260, 300000)).toEqual({ gaps: [[1140, 1260]], perHour: 150000 });
 });

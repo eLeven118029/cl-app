@@ -17,6 +17,7 @@ export type Session = {
   id: string; team_id: string; title: string; play_date: string; venue_id: string | null; host_id: string;
   status: Status; public_token: string; created_at: string; closed_at: string | null;
   start_min: number | null; end_min: number | null; lock_at: string | null; from_option: string | null;
+  court_payers?: string[] | null; shuttle_payers?: string[] | null; // migration 0012: who covers it, null = everyone
 };
 export type Registration = {
   id: string; session_id: string; user_id: string | null; guest_name: string | null; guest_device: string | null;

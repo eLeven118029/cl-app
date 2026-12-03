@@ -1,5 +1,6 @@
 'use client';
 
+import { suggestPrices } from '@/lib/suggest';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -177,6 +178,7 @@ export function NewSession({ editId }: { editId?: string }) {
     if (courts.length) await supabase.from('session_courts').insert(courts.map((c) => ({
       session_id: s.id, label: c.label, start_min: fromHHMM(c.start), end_min: fromHHMM(c.end), est_price: draftPrice(slots, c) ?? 0,
     })));
+    await suggestPrices(teamId, venueId || null, s.id, courts.map((c) => ({ start_min: fromHHMM(c.start), end_min: fromHHMM(c.end), price: draftPrice(slots, c) ?? 0 })), slots);
     if (cohosts.length) await supabase.from('session_cohosts').insert(cohosts.map((u) => ({ session_id: s.id, user_id: u })));
     // Voters are registered by default; they can cancel before the list is locked.
     const regs = voters.some((v) => v.user_id === user!.id) ? voters : [{ user_id: user!.id, guest_name: null, guest_device: null }, ...voters];

@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
-import { balance, courtEstimate, split, type ShuttleUse } from './money';
+import { balance, courtEstimate, splitBy, type ShuttleUse } from './money';
+import { suggestPrices, suggestShuttle } from './suggest';
 import { logAction } from './share';
 import type { Charge, Court, Member, PaymentRow, Profile, Registration, Session, Venue } from './types';
 
@@ -78,31 +79,45 @@ export const runs = (d: SessionData, userId: string) => d.session.host_id === us
 export const manages = (d: SessionData, userId: string, isAdmin: boolean) =>
   d.session.host_id === userId || d.cohosts.includes(userId) || isAdmin;
 
-/** Close: snapshot shuttle prices, store actual court prices and each person's share. */
+type UsedShuttle = { shuttle_id: string | null; name: string; tube_price: number; qty: number };
+
+/** Close: snapshot shuttle prices, store actual court prices (and booked time) and each person's share.
+ *  payers: people covering the court / shuttle cost (empty = everyone shares it). New shuttle types and
+ *  court prices for hours the venue has no price for become suggestions for admins. */
 export async function closeSession(
   d: SessionData,
-  shuttles: { shuttle_id: string | null; name: string; tube_price: number; qty: number }[],
+  shuttles: UsedShuttle[],
   courtActual: Record<string, number>,
+  opts: { courtEnd?: Record<string, number>; payers?: { court: string[]; shuttle: string[] }; newShuttles?: { name: string; tube_price: number }[] } = {},
 ) {
   const id = d.session.id;
   const used = shuttles.filter((s) => s.qty > 0);
-  const courtSum = d.courts.reduce((s, c) => s + (courtActual[c.id!] ?? c.est_price), 0);
-  const share = split(d.regs.length, used as ShuttleUse[], courtSum);
+  const priceOf = (c: Court) => courtActual[c.id!] ?? c.est_price;
+  const courtSum = d.courts.reduce((s, c) => s + priceOf(c), 0);
+  const payers = opts.payers ?? { court: [], shuttle: [] };
+  const shares = splitBy(d.regs.map((r) => r.id), used as ShuttleUse[], courtSum, payers);
+  const shareOf = (rid: string) => shares.get(rid) ?? { shuttle: 0, court: 0, total: 0 };
 
   await supabase.from('session_shuttles').delete().eq('session_id', id);
   if (used.length) await supabase.from('session_shuttles').insert(used.map((s) => ({ ...s, session_id: id })));
-  for (const c of d.courts) await supabase.from('session_courts').update({ actual_price: courtActual[c.id!] ?? c.est_price }).eq('id', c.id!);
+  for (const c of d.courts) {
+    const end = opts.courtEnd?.[c.id!];
+    await supabase.from('session_courts').update({ actual_price: priceOf(c), ...(end && end !== c.end_min ? { end_min: end } : {}) }).eq('id', c.id!);
+  }
+  // Separate call so closing still works before migration 0012 adds these columns.
+  await supabase.from('sessions').update({ court_payers: payers.court.length ? payers.court : null, shuttle_payers: payers.shuttle.length ? payers.shuttle : null }).eq('id', id);
 
   await supabase.from('charges').delete().eq('session_id', id);
-  await supabase.from('charges').insert(d.regs.map((r) => ({
-    registration_id: r.id, session_id: id, shuttle_amt: share.shuttle, court_amt: share.court, total: share.total,
-  })));
+  await supabase.from('charges').insert(d.regs.map((r) => {
+    const s = shareOf(r.id);
+    return { registration_id: r.id, session_id: id, shuttle_amt: s.shuttle, court_amt: s.court, total: s.total };
+  }));
 
   // The host's own share counts as paid.
   const hostReg = d.regs.find((r) => r.user_id === d.session.host_id);
   if (hostReg) {
     await supabase.from('payments').delete().eq('registration_id', hostReg.id).eq('method', 'self');
-    const others = balance(share.total, regPayments(d, hostReg.id).filter((p) => p.method !== 'self'));
+    const others = balance(shareOf(hostReg.id).total, regPayments(d, hostReg.id).filter((p) => p.method !== 'self'));
     if (others > 0) {
       await supabase.from('payments').insert({
         session_id: id, registration_id: hostReg.id, amount: others, kind: 'pay', method: 'self', status: 'confirmed',
@@ -111,8 +126,16 @@ export async function closeSession(
   }
 
   await supabase.from('sessions').update({ status: 'closed', closed_at: new Date().toISOString() }).eq('id', id);
+  const totals = [...shares.values()].map((s) => s.total);
   await logAction(d.session.team_id, id, 'session_close', {
-    people: d.regs.length, shuttles: used.map((s) => `${s.name} ${s.qty} quả`), court: courtSum, per_person: share.total,
+    people: d.regs.length, shuttles: used.map((s) => `${s.name} ${s.qty} quả`), court: courtSum,
+    per_person: totals.length && Math.min(...totals) === Math.max(...totals) ? totals[0] : null,
+    ...(payers.court.length ? { court_payers: payers.court.length } : {}),
+    ...(payers.shuttle.length ? { shuttle_payers: payers.shuttle.length } : {}),
   });
-  return share;
+
+  await suggestPrices(d.session.team_id, d.session.venue_id, id,
+    d.courts.map((c) => ({ start_min: c.start_min, end_min: opts.courtEnd?.[c.id!] ?? c.end_min, price: priceOf(c) })), d.venue?.venue_prices ?? []);
+  for (const s of opts.newShuttles ?? []) await suggestShuttle(d.session.team_id, id, s.name, s.tube_price);
+  return shares;
 }

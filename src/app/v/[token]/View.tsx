@@ -78,7 +78,7 @@ export default function PollPage() {
     }
   }, [p, ready, asMember, user, key, token]);
 
-  if (link?.state === 'revoked') return <LinkGone revoked />;
+  if (link?.state === 'revoked') return <LinkGone revoked expired={link.expired} />;
   if (p === undefined) return <Page><Block className="text-center mt-24"><Preloader /></Block></Page>;
   if (p === null) return <LinkGone />;
 

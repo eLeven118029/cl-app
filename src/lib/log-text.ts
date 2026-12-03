@@ -18,7 +18,7 @@ export function describe(action: string, d: Record<string, unknown> | null): str
     remove_person: `Xóa ${v('name')} khỏi danh sách`,
     rename: `Đổi tên ${v('from')} thành ${v('to')}`,
     courts_update: `Cập nhật sân, tổng ${money('total')}`,
-    session_close: `Tính tiền: ${v('people')} người, ${money('per_person')}/người`,
+    session_close: d?.per_person == null ? `Tính tiền: ${v('people')} người, sân ${money('court')}, có người bao` : `Tính tiền: ${v('people')} người, ${money('per_person')}/người`,
     claim_paid: `Báo đã chuyển ${money('amount')}`,
     confirm_paid: `Xác nhận ${v('name')} đã trả ${money('amount')}`,
     reject_claim: `Chưa nhận tiền của ${v('name')}`,

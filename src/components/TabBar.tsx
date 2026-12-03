@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Tabbar, TabbarLink } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
+import { supabase } from '@/lib/supabase';
 import { myLines } from '@/lib/debts';
 import { IconCalendarFill, IconSparkle, IconTeamFill, IconUserFill } from './Icons';
 import Assistant, { type ChatMsg } from './Assistant';
@@ -32,19 +33,25 @@ export default function TabBar() {
   const assistant = <Assistant opened={aiOpen} onClose={() => setAiOpen(false)} msgs={chat} setMsgs={setChat} />;
   const path = usePathname();
   const ios = usePlatform() === 'ios';
-  const { user } = useApp();
+  const { user, team } = useApp();
   const [owe, setOwe] = useState(0);
+  const [hints, setHints] = useState(0); // admins: open suggestions for "Sân và cầu"
 
   useEffect(() => {
     if (!user) return;
     myLines(user.id).then((ls) => setOwe(ls.filter((l) => l.balance > 0 && !l.claimed && l.session.host_id !== user.id).length));
   }, [user, path]);
+  useEffect(() => {
+    if (team?.role !== 'admin') return setHints(0);
+    supabase.from('team_suggestions').select('id', { count: 'exact', head: true }).eq('team_id', team.id).is('done_at', null)
+      .then(({ count }) => setHints(count ?? 0));
+  }, [team, path]);
 
   if (hidesTabBar(path)) return assistant;
 
-  const badge = (href: string) => (href === '/toi' && owe > 0
-    ? <span aria-label={`${owe} buổi cần trả`} className="absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-semibold leading-[18px] text-center tabular">{owe}</span>
-    : null);
+  const dot = (n: number, label: string) => <span aria-label={label} className="absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-semibold leading-[18px] text-center tabular">{n}</span>;
+  const badge = (href: string) => (href === '/toi' && owe > 0 ? dot(owe, `${owe} buổi cần trả`)
+    : href === '/team' && hints > 0 ? dot(hints, `${hints} gợi ý thêm vào sân và cầu`) : null);
 
   if (!ios) {
     return (

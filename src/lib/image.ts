@@ -1,3 +1,6 @@
+/** Blob → data: URL (for sending a photo to the assistant). */
+export const toDataUrl = (b: Blob) => new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.readAsDataURL(b); });
+
 /** Shrink a photo on the phone before upload: JPEG, longest side ≤ max. square=true crops the centre. */
 export async function shrink(file: File, max = 800, square = false): Promise<Blob> {
   const bmp = await createImageBitmap(file);

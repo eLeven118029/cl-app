@@ -8,10 +8,14 @@ import { supabase } from './supabase';
 export type LinkKind = 'b' | 'v' | 'moi';
 export type ShareLink = {
   id: string; kind: LinkKind; target: string; token: string; label: string; main: boolean; with_invite: boolean;
-  clicks: number; created_at: string; revoked_at: string | null; profiles: { display_name: string } | null;
+  clicks: number; created_at: string; revoked_at: string | null; expires_at?: string | null; profiles: { display_name: string } | null;
 };
 export type InviteTeam = { team_id: string; team_name: string; avatar_path: string | null; count: number; names: string[] };
-export type LinkState = { state: 'ok' | 'revoked' | 'none'; kind?: LinkKind; invite?: InviteTeam | null };
+export type LinkState = { state: 'ok' | 'revoked' | 'none'; kind?: LinkKind; invite?: InviteTeam | null; expired?: boolean };
+
+/** Not revoked and not past its end (migration 0012). */
+export const isLive = (l: Pick<ShareLink, 'revoked_at' | 'expires_at'>, now = Date.now()) =>
+  !l.revoked_at && !(l.expires_at && new Date(l.expires_at).getTime() <= now);
 
 export const linkUrl = (kind: LinkKind, token: string) => `${location.origin}/${kind}/${token}`;
 

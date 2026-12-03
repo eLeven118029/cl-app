@@ -53,3 +53,43 @@ export const unclaimed = (total: number, payments: Payment[]) =>
 
 /** Round to the nearest 100đ, for per-shuttle prices like 16.667đ. */
 export const round100 = (x: number) => Math.round(x / 100) * 100;
+
+export type Share = { shuttle: number; court: number; total: number };
+
+/** Each person's share when some people cover the court or the shuttle cost between them (evenly);
+ *  no payers (or none still on the list) = everyone shares it. Each part rounds up to 500đ. */
+export function splitBy(regIds: string[], shuttles: ShuttleUse[], courtTotal: number,
+  payers: { court?: string[] | null; shuttle?: string[] | null } = {}): Map<string, Share> {
+  const pick = (p?: string[] | null) => { const ids = (p ?? []).filter((id) => regIds.includes(id)); return ids.length ? ids : regIds; };
+  const cp = pick(payers.court);
+  const sp = pick(payers.shuttle);
+  const shuttleCost = shuttles.reduce((s, x) => s + (x.tube_price / 12) * x.qty, 0);
+  const courtEach = cp.length ? ceil500(courtTotal / cp.length) : 0;
+  const shuttleEach = sp.length ? ceil500(shuttleCost / sp.length) : 0;
+  return new Map(regIds.map((id) => {
+    const shuttle = sp.includes(id) ? shuttleEach : 0;
+    const court = cp.includes(id) ? courtEach : 0;
+    return [id, { shuttle, court, total: shuttle + court }];
+  }));
+}
+
+/** Parts of [start,end) the venue's table has no price for, and the price per hour those parts imply
+ *  when the whole court cost `price` (rounded to 1.000đ). Used to suggest the missing price to admins. */
+export function priceGaps(slots: PriceSlot[], start: number, end: number, price: number) {
+  const sorted = [...slots].sort((a, b) => a.start_min - b.start_min);
+  const gaps: [number, number][] = [];
+  let at = start;
+  let pricedCost = 0;
+  for (const s of sorted) {
+    const a = Math.max(at, s.start_min);
+    const b = Math.min(end, s.end_min);
+    if (b <= a) continue;
+    if (a > at) gaps.push([at, a]);
+    pricedCost += ((b - a) / 60) * s.price_per_hour;
+    at = b;
+  }
+  if (at < end) gaps.push([at, end]);
+  const gapMin = gaps.reduce((t, [a, b]) => t + b - a, 0);
+  const perHour = gapMin ? Math.round((price - pricedCost) / (gapMin / 60) / 1000) * 1000 : 0;
+  return { gaps, perHour: perHour > 0 ? perHour : 0 };
+}
