@@ -36,6 +36,8 @@ export default function TabBar() {
   const { user, team } = useApp();
   const [owe, setOwe] = useState(0);
   const [hints, setHints] = useState(0); // admins: open suggestions for "Sân và cầu"
+  const [tick, setTick] = useState(0); // Suggestions fires "cl:suggestions" after Thêm / Bỏ qua
+  useEffect(() => { const f = () => setTick((t) => t + 1); addEventListener('cl:suggestions', f); return () => removeEventListener('cl:suggestions', f); }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -45,13 +47,17 @@ export default function TabBar() {
     if (team?.role !== 'admin') return setHints(0);
     supabase.from('team_suggestions').select('id', { count: 'exact', head: true }).eq('team_id', team.id).is('done_at', null)
       .then(({ count }) => setHints(count ?? 0));
-  }, [team, path]);
+  }, [team, path, tick]);
 
   if (hidesTabBar(path)) return assistant;
 
-  const dot = (n: number, label: string) => <span aria-label={label} className="absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-semibold leading-[18px] text-center tabular">{n}</span>;
-  const badge = (href: string) => (href === '/toi' && owe > 0 ? dot(owe, `${owe} buổi cần trả`)
-    : href === '/team' && hints > 0 ? dot(hints, `${hints} gợi ý thêm vào sân và cầu`) : null);
+  const dot = (n: number, label: string, color: string) => (
+    <span className={`absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full ${color} text-white text-[11px] font-semibold leading-[18px] text-center tabular`}>
+      <span aria-hidden>{n}</span><span className="sr-only">{label}</span>
+    </span>
+  );
+  const badge = (href: string) => (href === '/toi' && owe > 0 ? dot(owe, `, ${owe} buổi cần trả`, 'bg-red-600')
+    : href === '/team' && hints > 0 ? dot(hints, `, ${hints} gợi ý thêm vào sân và cầu`, 'bg-primary') : null);
 
   if (!ios) {
     return (

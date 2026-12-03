@@ -5,7 +5,8 @@ import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
 import { ActionRow, AiNote, AppSheet, Confirm, FieldError, Footnote, SectionTitle, SheetAction, TimeSelect } from '@/components/Sections';
-import { IconCheck } from '@/components/Icons';
+import { IconCheck, IconClose } from '@/components/Icons';
+import { nameTakenMsg, parseNames } from '@/lib/names';
 import { takeDraft } from '@/lib/ai';
 import { useApp } from '@/lib/app-context';
 import { logAction } from '@/lib/share';
@@ -24,21 +25,17 @@ const chip = 'h-11 px-2 rounded-xl bg-black/[0.06] text-[15px] font-medium white
 /** 90 → "1 giờ 30 phút" */
 const dur = (m: number) => [Math.floor(m / 60) && `${Math.floor(m / 60)} giờ`, m % 60 && `${m % 60} phút`].filter(Boolean).join(' ');
 
-/** − 12 + : iOS stepper with a typeable number in the middle, plus "+1 lốc" because people count tubes at the court. */
+/** − 12 + : iOS stepper with a typeable number in the middle. */
 function Stepper({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   const n = Number(value) || 0;
-  const btn = 'w-11 h-9 grid place-items-center text-[22px] leading-none text-black/70 active:bg-black/10 disabled:opacity-30';
+  const btn = 'w-11 h-11 grid place-items-center text-[22px] leading-none text-black/70 active:bg-black/10 disabled:opacity-30';
   return (
-    <span className="inline-flex items-center gap-2">
-      <button type="button" aria-label={`Thêm một lốc ${label}`} onClick={() => onChange(String(n + 12))}
-        className="h-9 px-2.5 rounded-lg bg-primary/12 text-[15px] font-semibold text-primary active:opacity-60">+1 lốc</button>
-      <span className="inline-flex items-center rounded-lg bg-[rgb(118_118_128/0.12)] overflow-hidden">
-        <button type="button" aria-label={`Bớt ${label}`} className={btn} disabled={n === 0} onClick={() => onChange(String(Math.max(0, n - 1)))}>−</button>
-        <input inputMode="numeric" aria-label={`Số quả ${label}`} placeholder="0" value={value}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
-          className="w-12 h-9 bg-transparent text-center text-[17px] font-semibold tabular outline-none border-x border-black/10" />
-        <button type="button" aria-label={`Thêm ${label}`} className={btn} onClick={() => onChange(String(n + 1))}>+</button>
-      </span>
+    <span className="inline-flex items-center rounded-xl bg-[rgb(118_118_128/0.12)] overflow-hidden">
+      <button type="button" aria-label={`Bớt ${label}`} className={btn} disabled={n === 0} onClick={() => onChange(String(Math.max(0, n - 1)))}>−</button>
+      <input inputMode="numeric" aria-label={`Số quả ${label}`} placeholder="0" value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
+        className="w-12 h-11 bg-transparent text-center text-[17px] font-semibold tabular outline-none border-x border-black/10" />
+      <button type="button" aria-label={`Thêm ${label}`} className={btn} onClick={() => onChange(String(n + 1))}>+</button>
     </span>
   );
 }
@@ -74,6 +71,10 @@ export default function CloseSession() {
   const [newErr, setNewErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [askZero, setAskZero] = useState(false);
+  const [saveErr, setSaveErr] = useState('');
+  const [addOpen, setAddOpen] = useState(false);
+  const [addText, setAddText] = useState('');
+  const [addErr, setAddErr] = useState('');
 
   useEffect(() => {
     if (!d || inited.current) return; // set up once: a reload after adding someone keeps what was typed
@@ -113,6 +114,27 @@ export default function CloseSession() {
     await logAction(d.session.team_id, d.session.id, 'add_person', { name });
     setToAdd((xs) => xs.filter((x) => x !== name));
     reload();
+  };
+
+  // Walk-ins added right here (going to the session page would lose what was typed on this screen).
+  const addPeople = async () => {
+    if (!d) return;
+    const { names: guests, dupes } = parseNames(addText, d.regs.map((r) => regName(r, d.members)));
+    if (dupes.length) return setAddErr(nameTakenMsg(dupes[0]));
+    if (!guests.length) return setAddErr('Nhập tên người đến thêm.');
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error } = await supabase.from('registrations').insert(guests.map((name) => ({ guest_name: name, session_id: d.session.id, added_by: user!.id, is_walkin: true })));
+    if (error) return setAddErr('Chưa thêm được, thử lại nhé.');
+    for (const name of guests) await logAction(d.session.team_id, d.session.id, 'add_person', { name });
+    setAddText(''); setAddOpen(false); reload();
+  };
+  const addMember = async (userId: string, name: string) => {
+    if (!d) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error } = await supabase.from('registrations').insert({ user_id: userId, session_id: d.session.id, added_by: user!.id, is_walkin: true });
+    if (error) return setAddErr('Chưa thêm được, thử lại nhé.');
+    await logAction(d.session.team_id, d.session.id, 'add_person', { name });
+    setAddOpen(false); reload();
   };
 
   const courtSum = useMemo(() => d?.courts.reduce((t, c) => t + parseK(courtK[c.id!] ?? ''), 0) ?? 0, [d, courtK]);
@@ -156,6 +178,8 @@ export default function CloseSession() {
 
   const save = async () => {
     setBusy(true);
+    setSaveErr('');
+    try {
     // New shuttle types: an admin may add them to the team now; otherwise admins get a suggestion.
     const final = [...lines];
     for (const [i, l] of final.entries()) {
@@ -168,6 +192,10 @@ export default function CloseSession() {
       Object.fromEntries(Object.entries(courtK).map(([k, v]) => [k, parseK(v)])),
       { courtEnd, payers: { court: livePayers(courtPayers), shuttle: livePayers(shuttlePayers) }, newShuttles: final.filter((l) => l.isNew && Number(l.qty) > 0) });
     router.replace(`/buoi/${id}/thu-tien`);
+    } catch {
+      setSaveErr('Chưa lưu được, kiểm tra mạng rồi bấm lại.');
+      setBusy(false);
+    }
   };
   const setLine = (i: number, patch: Partial<Line>) => setLines(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const openPayers = (k: 'court' | 'shuttle') => { setPicked(livePayers(k === 'court' ? courtPayers : shuttlePayers)); setPayFor(k); };
@@ -189,8 +217,14 @@ export default function CloseSession() {
       <List strong inset dividers className="!mt-0">
         {lines.map((l, i) => (
           <ListItem key={l.name} strongTitle={false}
-            media={l.image ? <img src={l.image} alt="" className="w-10 h-10 rounded-lg object-cover" /> : undefined}
-            title={l.name} subtitle={<span className="tabular text-black/60">{fmt(l.tube_price)}/lốc{l.isNew ? ' · loại mới' : ''}</span>}
+            media={l.isNew
+              ? <button type="button" aria-label={`Bỏ loại ${l.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))}
+                  className="w-10 h-11 -ml-1 grid place-items-center text-black/40 active:opacity-60"><IconClose className="w-5 h-5" /></button>
+              : l.image ? <img src={l.image} alt="" className="w-10 h-10 rounded-lg object-cover" /> : undefined}
+            title={<span className="block truncate">{l.name}</span>}
+            subtitle={<span className="flex items-center gap-3 tabular text-black/60">{fmt(l.tube_price)}/lốc{l.isNew ? ' · mới' : ''}
+              <button type="button" aria-label={`Thêm một lốc ${l.name}`} onClick={() => setLine(i, { qty: String((Number(l.qty) || 0) + 12) })}
+                className="h-11 -my-3 px-1 text-[15px] font-semibold text-primary active:opacity-60">+1 lốc</button></span>}
             after={<Stepper label={l.name} value={l.qty} onChange={(qty) => setLine(i, { qty })} />} />
         ))}
         <ActionRow onClick={() => { setNewOpen(true); setNewErr(''); }}>Thêm loại cầu khác</ActionRow>
@@ -245,7 +279,7 @@ export default function CloseSession() {
       <SectionTitle>Ai trả</SectionTitle>
       <List strong inset dividers className="!mt-0">
         <ListItem title={`${d.regs.length} người chia tiền`} />
-        <ActionRow onClick={() => router.push(`/buoi/${id}?add=1`)}>Thêm người đến thêm</ActionRow>
+        <ActionRow onClick={() => { setAddOpen(true); setAddErr(''); }}>Thêm người</ActionRow>
         <ListItem link chevron title="Tiền sân" onClick={() => openPayers('court')}
           after={<span className={`truncate max-w-[55vw] ${livePayers(courtPayers).length ? 'text-primary font-medium' : 'text-black/60'}`}>{payersLabel(courtPayers)}</span>} />
         <ListItem link chevron title="Tiền cầu" onClick={() => openPayers('shuttle')}
@@ -286,6 +320,7 @@ export default function CloseSession() {
             ))}
           </div>
         )}
+        {saveErr && <p role="alert" className="text-[15px] text-red-700">{saveErr}</p>}
         <Button large rounded disabled={busy || !d.regs.length} onClick={() => (totalQty === 0 && lines.length ? setAskZero(true) : save())}>{busy ? 'Đang tính…' : 'Tính tiền'}</Button>
       </div>
 
@@ -305,19 +340,40 @@ export default function CloseSession() {
       <AppSheet opened={!!payFor} onClose={() => setPayFor(null)} title={payFor === 'court' ? 'Ai bao tiền sân?' : 'Ai bao tiền cầu?'} action={<SheetAction onClick={donePayers}>Xong</SheetAction>}>
         <p className="px-8 pt-2 text-[15px] text-black/60">Chọn người bao. {payFor === 'court' ? 'Tiền sân' : 'Tiền cầu'} chia đều cho những người được chọn, người khác không phải trả phần này.</p>
         <List strong inset dividers>
-          <ListItem link chevron={false} title="Mọi người chia đều" onClick={() => setPicked([])}
-            media={<span role="radio" aria-checked={!picked.length} className={`w-[22px] h-[22px] rounded-full grid place-items-center ${!picked.length ? 'bg-primary text-white' : 'border-2 border-black/20'}`}>{!picked.length && <IconCheck className="w-3.5 h-3.5" />}</span>} />
+          <ListItem link chevron={false} onClick={() => setPicked([])}
+            title={<>Mọi người chia đều<span className="sr-only">{!picked.length ? ', đang chọn' : ''}</span></>}
+            media={<span aria-hidden className={`w-[22px] h-[22px] rounded-full grid place-items-center ${!picked.length ? 'bg-primary text-white' : 'border-2 border-black/20'}`}>{!picked.length && <IconCheck className="w-3.5 h-3.5" />}</span>} />
         </List>
         <List strong inset dividers className="!mt-0">
           {regsSorted.map((r) => {
             const on = picked.includes(r.id);
             return (
-              <ListItem key={r.id} link chevron={false} strongTitle={false} title={regName(r, d.members)}
+              <ListItem key={r.id} link chevron={false} strongTitle={false} title={<>{regName(r, d.members)}<span className="sr-only">{on ? ', đã chọn' : ''}</span></>}
                 onClick={() => setPicked(on ? picked.filter((x) => x !== r.id) : [...picked, r.id])}
-                media={<span role="checkbox" aria-checked={on} className={`w-[22px] h-[22px] rounded-full grid place-items-center ${on ? 'bg-primary text-white' : 'border-2 border-black/20'}`}>{on && <IconCheck className="w-3.5 h-3.5" />}</span>} />
+                media={<span aria-hidden className={`w-[22px] h-[22px] rounded-full grid place-items-center ${on ? 'bg-primary text-white' : 'border-2 border-black/20'}`}>{on && <IconCheck className="w-3.5 h-3.5" />}</span>} />
             );
           })}
         </List>
+      </AppSheet>
+
+      <AppSheet opened={addOpen} onClose={() => setAddOpen(false)} title="Thêm người" action={<SheetAction onClick={addPeople}>Thêm</SheetAction>}>
+        <List strong inset>
+          <ListInput type="textarea" label="Khách" placeholder="VD: Tuấn, Hùng, Lan" value={addText}
+            onChange={(e) => { setAddText(e.target.value); setAddErr(''); }} inputClassName="!h-20 resize-none" />
+        </List>
+        <FieldError>{addErr}</FieldError>
+        <Footnote>Nhiều người thì cách nhau bằng dấu phẩy. Số đã nhập ở màn này vẫn giữ nguyên.</Footnote>
+        {d.members.some((m) => !d.regs.some((r) => r.user_id === m.user_id)) && (
+          <>
+            <SectionTitle>Thành viên team</SectionTitle>
+            <List strong inset dividers className="!mt-0">
+              {d.members.filter((m) => !d.regs.some((r) => r.user_id === m.user_id)).map((m) => {
+                const nm = m.nickname || m.profiles.display_name;
+                return <ActionRow key={m.user_id} onClick={() => addMember(m.user_id, nm)}>Thêm {nm}</ActionRow>;
+              })}
+            </List>
+          </>
+        )}
       </AppSheet>
     </Page>
   );

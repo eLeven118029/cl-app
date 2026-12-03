@@ -128,11 +128,11 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
             ))}
           </div>
           {expiry === 'custom' && (
-            <div className="px-4 mt-2 flex items-center gap-2">
+            <div className="px-4 mt-2 flex items-center gap-2" role="radiogroup" aria-label="Đơn vị">
               <input inputMode="numeric" aria-label="Số giờ hoặc số ngày" placeholder="3" value={customN} autoFocus
                 onChange={(e) => { setCustomN(e.target.value.replace(/\D/g, '').slice(0, 4)); setErr(''); }} className="ios-field w-20 text-right tabular bg-white" />
               {([[60, 'giờ'], [1440, 'ngày']] as const).map(([u, t]) => (
-                <button key={u} type="button" aria-pressed={customUnit === u} onClick={() => setCustomUnit(u)}
+                <button key={u} type="button" role="radio" aria-checked={customUnit === u} onClick={() => setCustomUnit(u)}
                   className={`h-11 px-4 rounded-full text-[15px] font-medium ${customUnit === u ? 'bg-primary/15 text-primary' : 'bg-white text-black/70'}`}>{t}</button>
               ))}
             </div>

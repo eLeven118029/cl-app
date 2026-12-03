@@ -32,6 +32,8 @@ export default function VenueEdit() {
   const [askDelete, setAskDelete] = useState(false);
   const [reading, setReading] = useState(false);
   const [readMsg, setReadMsg] = useState('');
+  const [readFail, setReadFail] = useState(false);
+  const [prevRows, setPrevRows] = useState<Row[] | null>(null);
   const [ai] = useState(() => takeDraft('venue'));
   const aiRows = ai?.prices.map((p) => ({ start: p.start, end: p.end, price: toK(p.price) }));
 
@@ -100,7 +102,9 @@ export default function VenueEdit() {
     }
     setReading(false);
     const d = r.nav?.draft;
-    if (d?.kind !== 'venue' || !d.prices.length) return setReadMsg(r.reply || 'Không đọc được bảng giá trong ảnh này.');
+    if (d?.kind !== 'venue' || !d.prices.length) { setReadFail(true); return setReadMsg(r.reply || 'Không đọc được bảng giá trong ảnh này.'); }
+    setReadFail(false);
+    setPrevRows(rows.some((x) => x.price.trim()) ? rows : null); // the table it replaced, for "Hoàn tác"
     setRows(d.prices.map((p) => ({ start: p.start, end: p.end, price: toK(p.price) })));
     if (!name.trim() && d.name) setName(d.name);
     if (!address.trim() && d.address) setAddress(d.address);
@@ -120,11 +124,17 @@ export default function VenueEdit() {
         <ListInput label="Link Google Maps (không bắt buộc)" placeholder="Để trống thì app tự tìm theo địa chỉ" value={maps} onChange={(e) => setMaps(e.target.value)} />
       </List>
       <SectionTitle>Bảng giá theo khung giờ</SectionTitle>
-      <label className={`mx-4 mb-2 h-11 rounded-xl bg-white flex items-center justify-center gap-2 text-[17px] text-primary active:bg-black/5 ${reading ? 'opacity-60' : 'cursor-pointer'}`}>
+      <label className={`mx-4 mb-2 h-11 rounded-xl bg-white flex items-center justify-center gap-2 text-[17px] text-primary active:bg-black/5 focus-within:ring-2 focus-within:ring-primary ${reading ? 'opacity-60' : 'cursor-pointer'}`}>
         <IconPhoto className="w-5 h-5" />{reading ? 'Đang đọc ảnh…' : 'Điền từ ảnh bảng giá'}
         <input type="file" accept="image/*" className="sr-only" disabled={reading} onChange={(e) => { readPhoto(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
-      {readMsg && <p role="status" className="px-8 pb-2 text-[15px] text-black/60">{readMsg}</p>}
+      {readMsg && (
+        <div role={readFail ? 'alert' : 'status'} className={`px-8 pb-2 flex items-center gap-2 text-[15px] ${readFail ? 'text-amber-800' : 'text-black/60'}`}>
+          <p className="flex-1">{readMsg}</p>
+          {prevRows && !readFail && <button type="button" onClick={() => { setRows(prevRows); setPrevRows(null); setReadMsg('Đã trả lại bảng giá cũ.'); }}
+            className="h-11 shrink-0 text-primary font-medium active:opacity-60">Hoàn tác</button>}
+        </div>
+      )}
       <Block strong inset className="space-y-2 !mt-0">
         {rows.map((r, i) => (
           <div key={i} className="space-y-2 pb-3 border-b border-black/5 last:border-0">

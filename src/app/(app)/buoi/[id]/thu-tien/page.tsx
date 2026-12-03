@@ -45,7 +45,8 @@ export default function Collect() {
   const totals = d.charges.map((c) => c.total);
   const per = totals[0] ?? 0;
   const same = !totals.length || Math.min(...totals) === Math.max(...totals);
-  const sum = totals.reduce((a, b) => a + b, 0);
+  const others = people.map(total); // the host's own share is not collected
+  const sum = others.reduce((a, b) => a + b, 0);
   const name = (r: Registration) => regName(r, d.members);
   const photo = (r: Registration) => (r.user_id ? d.members.find((m) => m.user_id === r.user_id)?.profiles.avatar_url : null);
   const avatar = (r: Registration) => <Avatar name={name(r)} guest={!r.user_id} src={photo(r)} />;
@@ -86,13 +87,13 @@ export default function Collect() {
       <div className="mx-4 mt-2 rounded-2xl bg-white p-4">
         <p className="text-[15px] text-black/60">{d.session.title} · {fmtDay(d.session.play_date)}</p>
         {same ? <p className="text-[34px] leading-tight font-bold tabular">{fmt(per)}<span className="text-[17px] font-normal text-black/60">/người</span></p>
-          : <><p className="text-[34px] leading-tight font-bold tabular">{fmt(sum)}<span className="text-[17px] font-normal text-black/60"> tổng</span></p>
-            <p className="text-[15px] text-black/60">Có người bao nên mỗi người trả khác nhau, xem từng người ở dưới.</p></>}
+          : <><p className="text-[34px] leading-tight font-bold tabular"><span className="text-[17px] font-normal text-black/60">Cần thu </span>{fmt(sum)}</p>
+            <p className="text-[15px] text-black/60 tabular">Có người bao: từ {fmt(Math.min(...totals))} đến {fmt(Math.max(...totals))}/người</p></>}
         <div className="mt-3 h-2 rounded-full bg-black/6 overflow-hidden">
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(done.length / Math.max(people.length, 1)) * 100}%` }} />
         </div>
         <p className="mt-1.5 text-[15px] font-medium tabular">{done.length}/{people.length} người đã trả</p>
-        {unpaid.some((r) => rest(r) > 0) && <Button large rounded tonal className="mt-3" onClick={remind}>Gửi nhắc trả tiền</Button>}
+        {unpaid.some((r) => rest(r) > 0) && <Button large rounded tonal className="mt-3" onClick={remind}>Nhắc trả tiền</Button>}
       </div>
 
       {waiting.length > 0 && (

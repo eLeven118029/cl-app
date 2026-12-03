@@ -7,9 +7,9 @@ export default function LinkGone({ revoked, expired }: { revoked?: boolean; expi
     <div className="h-full min-h-dvh flex flex-col items-center justify-center gap-2 bg-[#f2f2f7] px-8 text-center">
       <div className="mb-2 w-16 h-16 rounded-full bg-black/[0.06] grid place-items-center text-black/60"><IconLinkOff className="w-8 h-8" /></div>
       <h1 className="text-[22px] font-bold">{expired ? 'Link này đã hết hạn' : revoked ? 'Link này đã bị hủy' : 'Không tìm thấy trang'}</h1>
-      <p className="text-[15px] text-black/60">{expired ? 'Link chỉ dùng được đến hạn người gửi đặt. Nhắn họ xin link mới nhé.' : revoked ? 'Người gửi đã hủy link này. Nhắn họ xin link mới nhé.' : 'Link có thể bị gõ sai hoặc đã bị xóa.'}</p>
+      <p className="text-[15px] text-black/60">{expired ? 'Link này chỉ dùng được trong thời hạn người gửi đặt. Nhắn họ xin link mới nhé.' : revoked ? 'Người gửi đã hủy link này. Nhắn họ xin link mới nhé.' : 'Link có thể bị gõ sai hoặc đã bị xóa.'}</p>
       {/* A guest from a chat app has no account: "open CL" would only lead to a sign-in wall. */}
-      {!revoked && <Link href="/" className="mt-4 h-11 px-6 rounded-full bg-primary text-white text-[17px] font-semibold grid place-items-center active:opacity-70">Về trang chủ CL</Link>}
+      {!revoked && !expired && <Link href="/" className="mt-4 h-11 px-6 rounded-full bg-primary text-white text-[17px] font-semibold grid place-items-center active:opacity-70">Về trang chủ CL</Link>}
     </div>
   );
 }

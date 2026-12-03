@@ -31,9 +31,9 @@ export default function KonstaRoot({ children }: { children: React.ReactNode }) 
 function BusySpinner() {
   const busy = useBusy();
   return (
-    <div role="status" aria-live="polite" className={`fixed z-[100] left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top)+8px)] pointer-events-none transition-opacity ${busy ? 'opacity-100' : 'opacity-0'}`}>
+    <div aria-hidden className={`fixed z-[100] left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top)+8px)] pointer-events-none transition-opacity ${busy ? 'opacity-100' : 'opacity-0'}`}>
       <span className="glass flex items-center gap-2 h-9 pl-3 pr-4 rounded-full text-[15px] font-medium">
-        <span className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <span className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin motion-reduce:animate-none" />
         {busy ? 'Đang lưu' : ''}
       </span>
     </div>
