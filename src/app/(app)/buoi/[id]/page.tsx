@@ -26,6 +26,7 @@ import StatusChip from '@/components/StatusChip';
 import QrSheet from '@/components/QrSheet';
 import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components/CourtsEditor';
 import { IconCheck, IconMap, IconPlus, IconShare } from '@/components/Icons';
+import { vnToday } from '@/lib/play';
 
 export default function SessionDetail() {
   const { id } = useParams<{ id: string }>();
@@ -173,6 +174,10 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
       {/* The one main action for this state */}
       <Block className="space-y-3">
         {msg && <p className="text-[15px] text-center text-black/60">{msg}</p>}
+        {/* Sân đấu (needs migration 0009: registrations.present) on the play day, after the list is locked. */}
+        {(s.status === 'locked' || s.status === 'closed') && s.play_date === vnToday() && 'present' in (d.regs[0] ?? {}) && (
+          <Button large rounded tonal={canManage && s.status === 'locked' ? false : true} onClick={() => router.push(`/san/${s.public_token}`)}>Vào sân đấu</Button>
+        )}
         {s.status === 'open' && !mine && (
           <>
             <Button large rounded onClick={register}>Đăng ký</Button>

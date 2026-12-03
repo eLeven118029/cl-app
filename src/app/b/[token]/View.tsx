@@ -16,6 +16,7 @@ import QrSheet from '@/components/QrSheet';
 import StatusChip from '@/components/StatusChip';
 import { IconMap } from '@/components/Icons';
 import type { Status } from '@/lib/types';
+import { vnToday } from '@/lib/play';
 
 type Pub = {
   session: { id: string; team_id: string; title: string; play_date: string; status: Status; start_min: number | null; end_min: number | null; lock_at: string | null };
@@ -178,6 +179,9 @@ export default function GuestSession() {
         ))}
       </List>
 
+      {(s.status === 'locked' || s.status === 'closed') && s.play_date === vnToday() && (
+        <Block className="!mt-4"><Button large rounded tonal component={Link} href={`/san/${token}`}>Xem sân đấu</Button></Block>
+      )}
       {!mine && s.status === 'locked' && (
         <p className="mt-6 px-8 text-center text-[15px] text-black/60">Danh sách đã chốt. Muốn chơi thì nhắn host {p.host.name} thêm bạn vào.</p>
       )}
