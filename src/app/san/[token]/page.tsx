@@ -753,8 +753,10 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
                   <button key={c.label} type="button" aria-pressed={on} onClick={() => setCourts(toggle(courts, c.label))}
                     className={`h-12 px-3 rounded-xl flex items-center gap-2 text-[15px] ${on ? 'bg-primary text-white' : 'bg-white'}`}>
                     <span className={`w-5 h-5 shrink-0 rounded-full grid place-items-center ${on ? 'bg-white text-primary' : 'border-2 border-black/20'}`}>{on && <IconCheck className="w-3.5 h-3.5" />}</span>
-                    <b className="font-semibold">{c.label}</b>
-                    <span className={`tabular ${on ? 'text-white/80' : 'text-black/60'}`}>{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>
+                    <span className="min-w-0 leading-tight text-left">
+                      <b className="block truncate font-semibold">{c.label}</b>
+                      <span className={`block text-[13px] tabular ${on ? 'text-white/80' : 'text-black/60'}`}>{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>
+                    </span>
                   </button>
                 );
               })}
