@@ -157,12 +157,14 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
                   </div>
                   {m ? (
                     <>
-                      <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                      <CourtLines>
                         <TeamSide t={team(active, m.team_a)} names={people(team(active, m.team_a))} me={b.me} />
-                        <p className="text-[28px] font-bold tabular">{m.score_a}–{m.score_b}</p>
-                        <TeamSide t={team(active, m.team_b)} names={people(team(active, m.team_b))} me={b.me} right />
-                      </div>
-                      <div className="mt-4 flex gap-2">
+                        <TeamSide t={team(active, m.team_b)} names={people(team(active, m.team_b))} me={b.me} />
+                        <p className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-[#0b3d2e] px-2.5 py-1 text-[22px] font-bold tabular leading-none ring-1 ring-white/40">
+                          {m.score_a}–{m.score_b}
+                        </p>
+                      </CourtLines>
+                      <div className="mt-3 flex gap-2">
                         <button type="button" onClick={() => setWatch(m.id)} className="flex-1 h-11 rounded-full bg-white/15 text-[15px] font-semibold active:opacity-60">Theo dõi</button>
                         {canAct(m, active) && (
                           <button type="button" onClick={() => setScoreFor(m)} className="flex-1 h-11 rounded-full bg-white text-[#0b3d2e] text-[15px] font-semibold active:opacity-60">Xong set</button>
@@ -171,7 +173,9 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
                       {!open && <p className="mt-2 text-[13px] text-white/70">Sân này đóng sau set này.</p>}
                     </>
                   ) : (
-                    <p className="mt-2 text-[15px] text-white/70">{open ? 'Chờ đội rảnh để vào sân' : 'Đã đóng'}</p>
+                    <CourtLines>
+                      <p className="col-span-2 self-center text-center text-[15px] text-white/80 bg-[#11553f]/80 mx-auto px-3 py-1 rounded-lg">{open ? 'Chờ đội rảnh để vào sân' : 'Đã đóng'}</p>
+                    </CourtLines>
                   )}
                 </div>
               );
@@ -307,11 +311,28 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
 
 const rank = (m: PlayMatch) => (m.status === 'playing' ? 0 : m.status === 'todo' ? 1 : 2);
 
-function TeamSide({ t, names, me, right }: { t: PlayTeam; names: string; me: string | null; right?: boolean }) {
+/** A badminton court seen from above (13.4 × 6.1 m, real line positions); children sit on the two halves. */
+function CourtLines({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`min-w-0 ${right ? 'text-right' : ''}`}>
-      <p className="text-[15px] font-semibold">Đội {t.no}{me && t.members.includes(me) ? ' (bạn)' : ''}</p>
-      <p className="text-[15px] text-white/80 leading-snug break-words">{names}</p>
+    <div className="relative mt-3 aspect-[134/61] min-h-[150px] rounded-md bg-[#1f7a52] overflow-hidden">
+      <svg viewBox="0 0 134 61" preserveAspectRatio="none" aria-hidden className="absolute inset-0 w-full h-full">
+        <g fill="none" stroke="white" strokeOpacity={0.75} strokeWidth={1.5} vectorEffect="non-scaling-stroke">
+          <rect x={0.5} y={0.5} width={133} height={60} vectorEffect="non-scaling-stroke" />
+          <path vectorEffect="non-scaling-stroke" d="M0 4.6H134M0 56.4H134M47.2 0V61M86.8 0V61M7.6 0V61M126.4 0V61M0 30.5H47.2M86.8 30.5H134" />
+        </g>
+        <path d="M67 0V61" stroke="white" strokeWidth={3} strokeDasharray="2 1.5" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="relative grid grid-cols-2 h-full">{children}</div>
+    </div>
+  );
+}
+
+function TeamSide({ t, names, me }: { t: PlayTeam; names: string; me: string | null }) {
+  const isMe = !!me && t.members.includes(me);
+  return (
+    <div className="min-w-0 flex flex-col items-center justify-center text-center pl-3 pr-8 [&:nth-child(2)]:pl-8 [&:nth-child(2)]:pr-3">
+      <p className={`text-[15px] font-bold ${isMe ? 'rounded-full bg-white text-[#0b3d2e] px-2' : ''}`}>Đội {t.no}{isMe ? ' · bạn' : ''}</p>
+      <p className="mt-1 text-[15px] leading-snug break-words [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">{names}</p>
     </div>
   );
 }
