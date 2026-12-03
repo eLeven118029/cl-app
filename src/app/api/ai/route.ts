@@ -121,22 +121,26 @@ export async function POST(req: Request) {
     ],
   }));
 
-  let res: Response;
-  try {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt(ctx) }] },
-        contents,
-        generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json' },
-      }),
-      signal: AbortSignal.timeout(25_000),
-    });
-  } catch {
-    return fail('Không kết nối được trợ lý, thử lại nhé.');
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemPrompt(ctx) }] },
+    contents,
+    generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json' },
+  });
+  let res!: Response;
+  // Free-tier Gemini often answers 503/429 for a moment: retry once before giving up.
+  for (let i = 0; i < 2; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 1500));
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: payload, signal: AbortSignal.timeout(12_000),
+      });
+    } catch {
+      if (i) return fail('Không kết nối được trợ lý, thử lại nhé.');
+      continue;
+    }
+    if (res.status !== 429 && res.status !== 503) break;
   }
-  if (res.status === 429) return fail('Trợ lý đang bận, thử lại sau ít giây nhé.');
+  if (res.status === 429 || res.status === 503) return fail('Trợ lý đang bận, thử lại sau ít giây nhé.');
   if (!res.ok) { console.error('gemini', res.status, (await res.text()).slice(0, 300)); return fail('Trợ lý đang gặp lỗi, thử lại sau nhé.'); }
 
   const out = await res.json();
