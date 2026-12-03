@@ -133,7 +133,7 @@ export async function POST(req: Request) {
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: systemPrompt(ctx, mine) }] },
     contents,
-    generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json' },
+    generationConfig: { maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json' },
   });
   let res!: Response;
   // Free-tier Gemini often answers 503/429 for a moment: retry once before giving up.
@@ -154,6 +154,10 @@ export async function POST(req: Request) {
 
   const out = await res.json();
   let answer: AiAnswer;
-  try { answer = JSON.parse(out?.candidates?.[0]?.content?.parts?.[0]?.text ?? ''); } catch { return fail('Mình chưa hiểu, bạn nói rõ hơn nhé.'); }
+  const raw: string = out?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+  try { answer = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch {
+    console.error('gemini-parse', out?.candidates?.[0]?.finishReason, out?.usageMetadata?.totalTokenCount, raw.slice(0, 200));
+    return Response.json({ reply: 'Mình chưa hiểu, bạn nói rõ hơn nhé.', left });
+  }
   return Response.json({ ...toResult(answer, ctx, found), left });
 }
