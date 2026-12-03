@@ -7,7 +7,7 @@ import type { InviteTeam } from '@/lib/links';
 import { Avatar } from './Sections';
 
 /** Shown on a session / poll link that also invites to the team, to people not in it yet. */
-export default function InviteCard({ invite, token, back }: { invite?: InviteTeam | null; token: string; back: string }) {
+export default function InviteCard({ invite, token, back, what = 'đăng ký' }: { invite?: InviteTeam | null; token: string; back: string; what?: string }) {
   const { teams } = useApp();
   const router = useRouter();
   if (!invite || teams.some((t) => t.id === invite.team_id)) return null;
@@ -21,6 +21,7 @@ export default function InviteCard({ invite, token, back }: { invite?: InviteTea
           <p className="text-[13px] text-black/60 truncate">{invite.count} thành viên{invite.names.length ? ` · ${invite.names.slice(0, 3).join(', ')}` : ''}</p>
         </div>
       </div>
+      <p className="mt-2 text-[13px] text-black/60">Vào team để thấy các buổi sau. Không vào team vẫn {what} ở đây được.</p>
       <button type="button" onClick={() => router.push(`/moi/${token}?next=${encodeURIComponent(back)}`)}
         className="mt-3 w-full h-11 rounded-full bg-primary/10 text-primary text-[17px] font-semibold active:opacity-60">Vào team</button>
     </div>

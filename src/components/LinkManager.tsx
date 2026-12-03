@@ -43,6 +43,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
       l = await listLinks(kind, target);
     }
     setLinks(l);
+    return l;
   }, [kind, target, team]);
   useEffect(() => { load(); }, [load]);
 
@@ -61,13 +62,18 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
     const l = await listLinks(kind, target);
     setLinks(l);
     setNewId(l?.find((x) => x.token === data)?.id ?? '');
+    setMsg(`Đã tạo link “${label.trim()}”. Bấm Chia sẻ để gửi vào nhóm.`);
     setMaking(false); setLabel(''); setInvite(false); setErr('');
   };
   const revoke = async (l: ShareLink) => {
     const { error } = await supabase.rpc('link_revoke', { p_id: l.id });
     if (error) return setMsg(errorText(error));
-    await load();
-    if (l.main) onChanged?.();
+    const now = await load();
+    if (l.main) {
+      setNewId(now?.find((x) => x.main && !x.revoked_at)?.id ?? '');
+      setMsg('Đã tạo link chính mới. Bấm Chia sẻ để gửi lại cho mọi người.');
+      onChanged?.();
+    }
   };
 
   if (links === undefined) return <div className="py-8 text-center"><Preloader /></div>;
@@ -84,7 +90,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
 
   const live = links.filter((l) => !l.revoked_at).sort((a, b) => Number(b.main) - Number(a.main) || b.created_at.localeCompare(a.created_at));
   const old = links.filter((l) => l.revoked_at);
-  const meta = (l: ShareLink) => [`${l.clicks} lượt bấm`, `tạo ${fmtDate(vnToday(new Date(l.created_at)))}`, l.profiles?.display_name].filter(Boolean).join(' · ');
+  const meta = (l: ShareLink) => [`${l.clicks} lượt mở`, `tạo ${fmtDate(vnToday(new Date(l.created_at)))}`, l.profiles?.display_name].filter(Boolean).join(' · ');
 
   return (
     <>
@@ -93,7 +99,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
       <div className="px-4 space-y-2">
         {live.map((l) => (
           <Row key={l.id} label={l.label} meta={meta(l)} invite={!team && l.with_invite} fresh={l.id === newId}
-            onShare={() => share(l)} onCopy={() => copy(l)} onRevoke={() => setAsk(l)} revokeLabel={l.main ? 'Đổi link' : 'Hủy'} />
+            onShare={() => share(l)} onCopy={() => copy(l)} onRevoke={() => setAsk(l)} />
         ))}
       </div>
 
@@ -107,7 +113,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
           </List>
           {(team || invite) && <Footnote>Ai có link này đều vào được team.</Footnote>}
           <div className="px-4 mt-3 flex gap-2">
-            <button type="button" onClick={() => { setMaking(false); setErr(''); }} className="flex-1 h-11 rounded-full bg-white text-[17px] active:bg-black/5">Hủy</button>
+            <button type="button" onClick={() => { setMaking(false); setErr(''); }} className="flex-1 h-11 rounded-full bg-white text-[17px] active:bg-black/5">Thôi</button>
             <button type="button" disabled={busy} onClick={create} className="flex-1 h-11 rounded-full bg-primary text-white text-[17px] font-semibold active:opacity-70 disabled:opacity-50">Tạo link</button>
           </div>
         </>
@@ -127,24 +133,24 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
           {showOld && (
             <List strong inset dividers className="!mt-0">
               {old.map((l) => <ListItem key={l.id} strongTitle={false} title={<span className="text-black/60 line-through">{l.label}</span>}
-                subtitle={<span className="text-black/60">{l.clicks} lượt bấm · hủy {fmtDate(vnToday(new Date(l.revoked_at!)))}</span>} />)}
+                subtitle={<span className="text-black/60">{l.clicks} lượt mở · hủy {fmtDate(vnToday(new Date(l.revoked_at!)))}</span>} />)}
             </List>
           )}
         </>
       )}
 
       <Confirm opened={!!ask} onClose={() => setAsk(null)} danger
-        title={ask?.main ? 'Đổi link chính?' : `Hủy link “${ask?.label ?? ''}”?`}
+        title={`Hủy link “${ask?.label ?? ''}”?`}
         text={ask?.main
-          ? 'Link chính cũ không mở được nữa. App tạo link chính mới để bạn gửi lại.'
+          ? 'Link cũ không mở được nữa. App tạo ngay link chính mới để bạn gửi lại. Danh sách đăng ký giữ nguyên.'
           : `Ai mở link này sẽ thấy link đã bị hủy${ask?.with_invite || team ? ' và không vào team qua link này được nữa' : ''}.`}
-        confirmLabel={ask?.main ? 'Đổi link' : 'Hủy link'} onConfirm={() => ask && revoke(ask)} />
+        confirmLabel={ask?.main ? 'Hủy và tạo mới' : 'Hủy link'} onConfirm={() => ask && revoke(ask)} />
     </>
   );
 }
 
-function Row({ label, meta, invite, fresh: isNew, onShare, onCopy, onRevoke, revokeLabel }: {
-  label: string; meta: string; invite?: boolean; fresh?: boolean; onShare: () => void; onCopy: () => void; onRevoke?: () => void; revokeLabel?: string;
+function Row({ label, meta, invite, fresh: isNew, onShare, onCopy, onRevoke }: {
+  label: string; meta: string; invite?: boolean; fresh?: boolean; onShare: () => void; onCopy: () => void; onRevoke?: () => void;
 }) {
   return (
     <div className={`rounded-2xl bg-white p-3 ${isNew ? 'ring-2 ring-primary/40' : ''}`}>
@@ -156,7 +162,7 @@ function Row({ label, meta, invite, fresh: isNew, onShare, onCopy, onRevoke, rev
       <div className="mt-2 flex gap-2">
         <button type="button" onClick={onShare} className="flex-1 h-11 rounded-full bg-primary text-white text-[15px] font-semibold active:opacity-70">Chia sẻ</button>
         <button type="button" onClick={onCopy} className="flex-1 h-11 rounded-full bg-primary/10 text-primary text-[15px] font-semibold active:opacity-60">Chép link</button>
-        {onRevoke && <button type="button" onClick={onRevoke} className="h-11 px-4 rounded-full text-red-600 text-[15px] font-semibold active:bg-red-50">{revokeLabel}</button>}
+        {onRevoke && <button type="button" onClick={onRevoke} className="h-11 px-4 rounded-full text-red-600 text-[15px] font-semibold active:bg-red-50">Hủy</button>}
       </div>
     </div>
   );

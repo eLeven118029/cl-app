@@ -49,7 +49,8 @@ export default function GuestSession() {
   const [pick, setPick] = useState<Pub['regs'][number] | null>(null);
   const [qr, setQr] = useState(false);
   const [busy, setBusy] = useState(false);
-  const key = `cl.reg.${token}`;
+  // Saved per session, not per link: the same guest may open another link of this session, or a new main link.
+  const key = p ? `cl.reg.${p.session.id}` : '';
   const link = useLinkOpen(token);
 
   const load = useCallback(async () => {
@@ -58,9 +59,9 @@ export default function GuestSession() {
     setP(pub);
     // This phone's registration: recognised by device on the server, else the one picked or saved here.
     let saved: string | null = null;
-    try { saved = localStorage.getItem(key); } catch {}
+    try { if (pub) saved = localStorage.getItem(`cl.reg.${pub.session.id}`) ?? localStorage.getItem(`cl.reg.${token}`); } catch {}
     setMyRegId(pub?.me ?? saved);
-  }, [token, key]);
+  }, [token]);
   useEffect(() => { load(); }, [load]);
 
   // Team members are sent to the full in-app page.

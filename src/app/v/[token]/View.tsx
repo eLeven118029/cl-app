@@ -55,7 +55,7 @@ export default function PollPage() {
   const team = p ? teams.find((t) => t.id === p.poll.team_id) : undefined;
   const asMember = !!user && !!team;
   const host = canHost(team?.role);
-  const key = `cl.vote.${token}`;
+  const key = p ? `cl.vote.${p.poll.id}` : '';
 
   const load = useCallback(async () => {
     const { data } = await supabase.rpc('public_poll', { p_token: token });
@@ -71,12 +71,12 @@ export default function PollPage() {
         .then(({ data }) => setMine((data ?? []).map((v) => v.option_id)));
     } else {
       try {
-        const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+        const saved = JSON.parse(localStorage.getItem(key) ?? localStorage.getItem(`cl.vote.${token}`) ?? '{}');
         setMine(saved.options ?? []);
         if (saved.name) setName(saved.name);
       } catch {}
     }
-  }, [p, ready, asMember, user, key]);
+  }, [p, ready, asMember, user, key, token]);
 
   if (link?.state === 'revoked') return <LinkGone revoked />;
   if (p === undefined) return <Page><Block className="text-center mt-24"><Preloader /></Block></Page>;
@@ -128,7 +128,7 @@ export default function PollPage() {
         <h1 className="text-[28px] leading-tight font-bold tracking-tight">{p.poll.title}</h1>
       </div>
 
-      <InviteCard invite={link?.invite} token={token} back={`/v/${token}`} />
+      <InviteCard invite={link?.invite} token={token} back={`/v/${token}`} what="vote" />
       {closed && (
         <p className="mx-4 mt-2 rounded-xl bg-black/5 px-4 py-3 text-[15px] text-black/60">Vote đã đóng. Kết quả bên dưới là chốt cuối.</p>
       )}

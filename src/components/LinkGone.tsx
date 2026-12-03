@@ -8,7 +8,8 @@ export default function LinkGone({ revoked }: { revoked?: boolean }) {
       <div className="mb-2 w-16 h-16 rounded-full bg-black/[0.06] grid place-items-center text-black/60"><IconLinkOff className="w-8 h-8" /></div>
       <h1 className="text-[22px] font-bold">{revoked ? 'Link này đã bị hủy' : 'Không tìm thấy trang'}</h1>
       <p className="text-[15px] text-black/60">{revoked ? 'Người gửi đã hủy link này. Nhắn họ xin link mới nhé.' : 'Link có thể bị gõ sai hoặc đã bị xóa.'}</p>
-      <Link href="/" className="mt-4 h-11 px-6 rounded-full bg-primary text-white text-[17px] font-semibold grid place-items-center active:opacity-70">Mở CL</Link>
+      {/* A guest from a chat app has no account: "open CL" would only lead to a sign-in wall. */}
+      {!revoked && <Link href="/" className="mt-4 h-11 px-6 rounded-full bg-primary text-white text-[17px] font-semibold grid place-items-center active:opacity-70">Về trang chủ CL</Link>}
     </div>
   );
 }
