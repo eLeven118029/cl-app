@@ -25,7 +25,7 @@ begin
   insert into ai_usage (user_id, day, turns, anon) values (me, today, 1, is_anon)
   on conflict (user_id, day) do update set turns = ai_usage.turns + 1
   returning turns into mine;
-  if mine > case when is_anon then 5 else 20 end then raise exception 'ai_limit_user'; end if;
+  if mine > (case when is_anon then 5 else 20 end) then raise exception 'ai_limit_user'; end if;
   return (case when is_anon then 5 else 20 end) - mine; -- turns left today
 end $$;
 
