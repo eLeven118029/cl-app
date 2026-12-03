@@ -92,6 +92,9 @@ export default function Mine() {
           after={<span className={bankName ? 'text-black/60' : 'text-amber-800'}>{bankName ? `${bankName} ···${profile?.bank_acc?.slice(-4)}` : 'Chưa nhập'}</span>} />
       </List>
       <DangerRow onClick={() => supabase.auth.signOut()}>{user?.is_anonymous ? 'Thoát bản demo' : 'Đăng xuất'}</DangerRow>
+      <p className="mt-6 text-center text-[13px] text-black/60 tabular">
+        Phiên bản {process.env.NEXT_PUBLIC_BUILD_SHA} · Cập nhật {new Date(process.env.NEXT_PUBLIC_BUILD_TIME!).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
+      </p>
     </Page>
   );
 }
