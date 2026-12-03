@@ -746,13 +746,14 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
 
           <SectionTitle>Sân</SectionTitle>
           {spans.length ? (
-            <div className="px-4 flex flex-wrap gap-2">
+            <div className="px-4 grid grid-cols-2 gap-2">
               {spans.map((c) => {
                 const on = courts.has(c.label);
                 return (
                   <button key={c.label} type="button" aria-pressed={on} onClick={() => setCourts(toggle(courts, c.label))}
-                    className={`h-12 px-4 rounded-xl flex items-center gap-2 text-[15px] ${on ? 'bg-primary text-white' : 'bg-white'}`}>
-                    {on && <IconCheck className="w-4 h-4" />}<b className="font-semibold">{c.label}</b>
+                    className={`h-12 px-3 rounded-xl flex items-center gap-2 text-[15px] ${on ? 'bg-primary text-white' : 'bg-white'}`}>
+                    <span className={`w-5 h-5 shrink-0 rounded-full grid place-items-center ${on ? 'bg-white text-primary' : 'border-2 border-black/20'}`}>{on && <IconCheck className="w-3.5 h-3.5" />}</span>
+                    <b className="font-semibold">{c.label}</b>
                     <span className={`tabular ${on ? 'text-white/80' : 'text-black/60'}`}>{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>
                   </button>
                 );
@@ -780,8 +781,10 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
                 <button key={r.id} type="button" aria-pressed={on} onClick={() => setHere(toggle(here, r.id))}
                   className={`h-12 px-3 rounded-xl flex items-center gap-2 text-left text-[15px] ${on ? 'bg-primary text-white' : 'bg-white'}`}>
                   <span className={`w-5 h-5 shrink-0 rounded-full grid place-items-center ${on ? 'bg-white text-primary' : 'border-2 border-black/20'}`}>{on && <IconCheck className="w-3.5 h-3.5" />}</span>
-                  <span className="truncate font-medium">{r.name}</span>
-                  {r.is_guest && <span className={`ml-auto text-[13px] ${on ? 'text-white/80' : 'text-black/60'}`}>khách</span>}
+                  <span className="min-w-0 leading-tight">
+                    <span className="block truncate font-medium">{r.name}</span>
+                    {r.is_guest && <span className={`block text-[13px] ${on ? 'text-white/80' : 'text-black/60'}`}>Khách</span>}
+                  </span>
                 </button>
               );
             })}
