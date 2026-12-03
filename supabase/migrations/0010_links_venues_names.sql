@@ -111,7 +111,7 @@ end $$;
 -- and gives it a new own link.
 create or replace function public.link_revoke(p_id uuid) returns void
 language plpgsql security definer set search_path = public as $$
-declare l share_links; tok text := encode(gen_random_bytes(9), 'hex');
+declare l share_links; tok text := substr(md5(gen_random_uuid()::text), 1, 18);
 begin
   select * into l from share_links where id = p_id;
   if l.id is null or not public.link_can(l.kind, l.target) then raise exception 'forbidden'; end if;

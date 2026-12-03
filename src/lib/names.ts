@@ -18,4 +18,7 @@ export function parseNames(text: string, existing: string[]) {
   return { names, dupes };
 }
 
-export const nameTakenMsg = (n: string) => `Đã có người tên ${normName(n)}. Thêm họ hoặc đặc điểm để phân biệt, VD: ${normName(n)} Béo.`;
+export const nameTakenMsg = (n: string) => {
+  const x = normName(n);
+  return `Đã có người tên ${x}. Thêm họ hoặc đặc điểm để phân biệt${x.includes(' ') ? '' : `, VD: ${x} Béo`}.`;
+};

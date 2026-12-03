@@ -23,7 +23,8 @@ export default function VenuePicker({ teamId, venues, value, onChange, onAdded, 
   const save = async () => {
     const n = name.trim().replace(/\s+/g, ' ');
     if (!n) return setErr('Nhập tên sân.');
-    if (venues.some((v) => v.name.trim().toLowerCase() === n.toLowerCase())) return setErr(`Team đã có sân ${n}. Chọn trong danh sách nhé.`);
+    const same = venues.find((v) => v.name.trim().toLowerCase() === n.toLowerCase());
+    if (same) return setErr(`Team đã có ${same.name}. Chọn trong danh sách nhé.`);
     setBusy(true);
     const { data, error } = await supabase.from('venues').insert({ team_id: teamId, name: n, address: address.trim() || null }).select().single();
     setBusy(false);

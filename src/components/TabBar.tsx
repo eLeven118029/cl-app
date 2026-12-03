@@ -20,7 +20,7 @@ const TABS = [
 ];
 
 /** Forms and the close screen hide the tab bar, like iOS does for pushed editing screens. */
-const FORMS = [/^\/buoi\/moi/, /^\/vote\/moi/, /\/chot$/, /^\/team\/(san|cau|tao|link)/, /^\/toi\/ngan-hang/];
+const FORMS = [/^\/buoi\/moi/, /^\/vote\/moi/, /\/chot$/, /\/sua$/, /^\/team\/(san|cau|tao|link)/, /^\/toi\/ngan-hang/];
 export const hidesTabBar = (path: string) => FORMS.some((r) => r.test(path));
 
 /** iOS: floating glass capsule with the assistant as a separate round button on the right (iOS 26+ "3 + 1").
