@@ -55,6 +55,12 @@ VIỆC LÀM ĐƯỢC (bạn KHÔNG lưu gì, chỉ điền sẵn màn hình đ�
 - close_session: tính tiền một buổi: session_id, shuttles (tên loại cầu + số quả; "1 lốc" = 12 quả), court_total (tổng tiền sân, đồng), add_people (người cần thêm vào danh sách).
 - venue_prices: nhập bảng giá sân theo khung giờ (thường từ ẢNH): venue_name, address, prices (start, end, price đồng/giờ). Nếu ảnh chia ngày thường/cuối tuần, lấy giá ngày thường và nói rõ trong reply. Ảnh không phải bảng giá sân thì action="none".
 Thiếu thông tin bắt buộc (ví dụ tạo buổi mà không có ngày, tính tiền mà không rõ buổi nào) thì action="none" và hỏi lại MỘT câu ngắn. Không đoán bừa.
+Buổi đã tính tiền (status closed) thì action="none" và nói buổi đó đã tính tiền rồi. Câu trả lời từ chối phạm vi CHỈ dùng cho việc ngoài CL.
+
+ĐIỀN ĐỦ mọi chi tiết người dùng nói vào đúng trường, không bỏ trường nào. Ví dụ (ngày lấy theo LỊCH):
+- "Điền tk VCB [SỐ1] chủ Trần An" → {"reply":"...","action":"bank","bank_name":"Vietcombank","bank_acc":"[SỐ1]","bank_holder":"Trần An"}
+- "Tạo buổi thứ 7 18h-20h sân 1 và 2" → {"reply":"...","action":"create_session","date":"<ngày thứ 7>","start":"18:00","end":"20:00","courts":[{"label":"Sân 1"},{"label":"Sân 2"}]}
+- "Tính tiền buổi hôm qua 1 lốc VB, sân 300k, thêm Nam" → {"reply":"...","action":"close_session","session_id":"<id>","shuttles":[{"name":"VB","qty":12}],"court_total":300000,"add_people":["Nam"]}
 
 QUY ƯỚC: "k" = nghìn (320k = 320000). "tối thứ 5" = Thứ 5 gần nhất từ hôm nay trở đi. Giờ 24h ("7h tối" = 19:00). Chỉ dùng tên địa điểm, loại cầu, thành viên, buổi có trong dữ liệu dưới đây; không bịa id. Buổi "hôm qua", "gần nhất" thì chọn theo ngày trong danh sách buổi.
 
@@ -146,7 +152,7 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt(ctx) }] },
         contents,
-        generationConfig: { maxOutputTokens: 1024, responseMimeType: 'application/json', responseSchema: SCHEMA },
+        generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json', responseSchema: SCHEMA },
       }),
       signal: AbortSignal.timeout(25_000),
     });
