@@ -93,7 +93,7 @@ async function loadContext(sb: Sb, userId: string, teamId: string | null): Promi
 
 const fail = (reply: string, status = 200) => Response.json({ reply }, { status });
 // Flash-Lite sometimes returns junk (other scripts, English notes) on long prompts.
-const looksVietnamese = (t: string) => /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(t) && !/[֐-ۿЀ-ӿ]/.test(t) && !/^an? [a-z]/i.test(t.trim());
+const looksVietnamese = (t: string) => /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(t) && !/[֐-ۿЀ-ӿ]/.test(t) && !/^an attempt/i.test(t.trim());
 
 export async function POST(req: Request) {
   const key = process.env.GEMINI_API_KEY;
