@@ -87,8 +87,9 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
           <button type="button" aria-label="Thêm tuỳ chọn" aria-expanded={more} onClick={() => setMore(!more)}
             className="justify-self-end w-11 h-11 rounded-full text-[22px] leading-none active:bg-white/15">⋯</button>
         ) : <span />}
+        {more && <button type="button" aria-label="Đóng tuỳ chọn" onClick={() => setMore(false)} className="fixed inset-0 z-10 cursor-default" />}
         {more && (
-          <div className="absolute right-2 top-12 z-10 w-48 rounded-xl bg-white text-black shadow-xl overflow-hidden">
+          <div className="absolute right-2 top-12 z-20 w-48 rounded-xl bg-white text-black shadow-xl overflow-hidden">
             <button type="button" onClick={() => { setMore(false); setAsk('reset'); }} className="w-full h-12 px-4 text-left text-[17px] text-red-600 active:bg-black/5">Về 0–0</button>
           </div>
         )}

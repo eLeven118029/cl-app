@@ -117,6 +117,20 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
   const [scoreFor, setScoreFor] = useState<PlayMatch | null>(null);
   const [watch, setWatch] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
+  // Court-side taps: one save at a time, always the latest score, so saves never land out of order.
+  const pending = useRef<{ id: string; a: number; b: number } | null>(null);
+  const sending = useRef(false);
+  const saveScore = async (id: string, a: number, z: number) => {
+    pending.current = { id, a, b: z };
+    if (sending.current) return;
+    sending.current = true;
+    while (pending.current) {
+      const p = pending.current;
+      pending.current = null;
+      await supabase.rpc('play_score', { p_match: p.id, p_a: p.a, p_b: p.b });
+    }
+    sending.current = false;
+  };
 
   const active = b.rounds.find((r) => !r.ended_at) ?? null;
   const last = b.rounds.at(-1) ?? null;
@@ -242,8 +256,8 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
                     <ListItem key={m.id} strongTitle={false}
                       media={<span className="w-7 h-7 rounded-full bg-black/5 grid place-items-center text-[15px] font-semibold tabular">{i + 1}</span>}
                       title={<span className={mine(m, active) ? 'font-semibold' : ''}>Đội {a.no} – Đội {z.no}{mine(m, active) ? ' · bạn' : ''}</span>}
-                      subtitle={<span className="text-black/60 truncate">{people(a)} / {people(z)}</span>}
-                      after={<span className="text-[15px] text-black/60">{waitFor(m, active)}</span>} />
+                      subtitle={<span className="block truncate text-black/60">{people(a)} / {people(z)}</span>}
+                      text={<span className="text-[13px] text-black/60">{waitFor(m, active)[0].toUpperCase() + waitFor(m, active).slice(1)}</span>} />
                   );
                 })}
               </List>
@@ -318,7 +332,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
         <Scoreboard court={watched.court ?? ''} teamA={`Đội ${team(active, watched.team_a).no}`} teamB={`Đội ${team(active, watched.team_b).no}`}
           names={[people(team(active, watched.team_a)), people(team(active, watched.team_b))]}
           score={[watched.score_a, watched.score_b]} canScore={canAct(watched, active)}
-          onScore={(a, z) => { supabase.rpc('play_score', { p_match: watched.id, p_a: a, p_b: z }).then(() => {}); }}
+          onScore={(a, z) => { saveScore(watched.id, a, z); }}
           onFinish={async (a, z) => {
             const { error } = await supabase.rpc('play_finish', { p_match: watched.id, p_a: a, p_b: z });
             if (!error) { setWatch(null); await reload(); }
@@ -396,9 +410,9 @@ function Ranking({ b, r, people }: { b: Board; r: PlayRound; people: (t: PlayTea
           const me = !!b.me && s.team.members.includes(b.me);
           return (
             <ListItem key={s.team.id} strongTitle={false} className={me ? 'bg-primary/[0.08]' : ''}
-              media={<span className={`w-7 h-7 rounded-full grid place-items-center text-[15px] font-bold ${s.played && medal[i] ? medal[i] : 'bg-black/5'}`}>{i + 1}</span>}
+              media={<span className={`w-7 h-7 rounded-full grid place-items-center text-[15px] font-bold ${s.played && medal[i] ? medal[i] : 'bg-black/5'}`}>{s.played ? i + 1 : '–'}</span>}
               title={<span className={me ? 'font-semibold' : ''}>Đội {s.team.no}{me ? ' · Bạn' : ''}</span>}
-              subtitle={<span className="text-black/60 truncate">{people(s.team)}</span>}
+              subtitle={<span className="block truncate text-black/60">{people(s.team)}</span>}
               after={<span className="text-[15px] text-black tabular text-right leading-tight">{s.won} thắng · {s.lost} thua<br /><span className="text-black/60">hiệu số {s.diff > 0 ? '+' : ''}{s.diff}</span></span>} />
           );
         }) : persons.map((p) => (
@@ -445,7 +459,7 @@ function Schedule({ r, name, people, me, onTap }: {
                 title={<span className={isMine ? 'font-semibold' : ''}>
                   <span className={win === 0 ? 'font-bold' : ''}>Đội {a.no}</span> – <span className={win === 1 ? 'font-bold' : ''}>Đội {z.no}</span>
                   {a.removed || z.removed ? ' (đội đã bỏ)' : ''}</span>}
-                subtitle={<span className="text-black/60 truncate">{who(a, m.players_a)} / {who(z, m.players_b)}</span>}
+                subtitle={<span className="block truncate text-black/60">{who(a, m.players_a)} / {who(z, m.players_b)}</span>}
                 after={<span className="text-[15px]">{status}</span>} />
             );
           })}
@@ -475,7 +489,7 @@ function CourtLines({ children }: { children: React.ReactNode }) {
 function TeamSide({ t, names, me, right }: { t: PlayTeam; names: string[]; me: string | null; right: boolean }) {
   const isMe = !!me && t.members.includes(me);
   return (
-    <div className={`relative min-w-0 flex flex-col justify-around items-center py-2 ${right ? 'pl-12 pr-2' : 'pl-2 pr-12'}`}>
+    <div className={`relative min-w-0 flex flex-col justify-around items-center pt-7 pb-2 ${right ? 'pl-12 pr-2' : 'pl-2 pr-12'}`}>
       <span className={`absolute top-1.5 ${right ? 'right-1.5' : 'left-1.5'} rounded-full px-2 text-[13px] font-semibold ${isMe ? 'bg-white text-[#0b3d2e]' : 'bg-black/30'}`}>
         Đội {t.no}{isMe ? ' · bạn' : ''}
       </span>
@@ -498,9 +512,10 @@ function ScoreSheet({ m, r, name, onClose, onSave }: {
   const [busy, setBusy] = useState(false);
   const x = Number(sa), y = Number(sb);
   const filled = sa !== '' && sb !== '' && Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0;
+  const big = filled && (x > 30 || y > 30);
   const tie = filled && x === y;
   const save = async () => {
-    if (!filled || tie) return;
+    if (!filled || tie || big) return;
     setBusy(true);
     const e = await onSave(x, y);
     setBusy(false);
@@ -518,14 +533,15 @@ function ScoreSheet({ m, r, name, onClose, onSave }: {
   const w = filled && !tie ? (x > y ? a : z) : null;
   return (
     <AppSheet opened onClose={onClose} title={m.status === 'done' ? 'Sửa tỉ số' : `Xong set · ${m.court}`}
-      action={<SheetAction onClick={save} disabled={busy || !filled || tie}>Lưu</SheetAction>}>
+      action={<SheetAction onClick={save} disabled={busy || !filled || tie || big}>Lưu</SheetAction>}>
       <div className="mx-4 mt-3 rounded-2xl bg-white p-4 grid grid-cols-[1fr_auto_1fr] items-end gap-3">
         {box(a, m.players_a, sa, setSa)}
         <span className="h-16 grid place-items-center text-[28px] text-black/60">–</span>
         {box(z, m.players_b, sb, setSb)}
       </div>
-      <div className="px-8 mt-3 text-[15px]" role={tie || err ? 'alert' : undefined}>
-        {tie ? <p className="text-red-600">Tỉ số đang hòa. Cầu lông không có hòa, kiểm tra lại nhé.</p>
+      <div className="px-8 mt-3 text-[15px]" role={tie || big || err ? 'alert' : undefined}>
+        {big ? <p className="text-red-600">Một set tối đa 30 điểm, kiểm tra lại nhé.</p>
+          : tie ? <p className="text-red-600">Tỉ số đang hòa. Cầu lông không có hòa, kiểm tra lại nhé.</p>
           : err ? <p className="text-red-600">{err}</p>
           : w ? <p>Đội {w.no} thắng{setWinner(x, y) === null ? <span className="text-black/60"> · chưa đội nào đủ 21 điểm</span> : ''}{m.status !== 'done' ? <span className="text-black/60">. Lưu xong, sân này gọi trận tiếp theo.</span> : ''}</p>
           : <p className="text-black/60">Nhập điểm của cả 2 đội.</p>}
@@ -613,7 +629,7 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
     const { error } = await supabase.rpc('play_set_teams', { p_round: r.id, p_teams: t ? teams : [...teams, { id: null, members: [added.id] }] });
     setBusy(false);
     if (error) return setErr(errText(error) ?? '');
-    setAdded({ ...added, placed: t ? `Đội ${t.no}` : 'đội mới' });
+    setAdded({ ...added, placed: `Đội ${t ? t.no : Math.max(0, ...r.teams.map((x) => x.no)) + 1}` });
     await onDone();
   };
   const row = (key: string, who: string, onAdd: () => void, guestRow?: boolean) => (

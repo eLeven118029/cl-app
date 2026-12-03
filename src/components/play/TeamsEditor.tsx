@@ -53,7 +53,7 @@ export default function TeamsEditor({ people, teams, size, onChange, footer }: {
           const label = `Đội ${t.no ?? i + 1}`;
           return (
             <Zone key={i} id={`t:${i}`} onTap={() => tapTarget(i)} active={!!sel && !full && !t.members.includes(sel)} label={label} full={full}
-              className={full ? 'bg-emerald-50 ring-1 ring-emerald-700/20' : 'bg-white border-2 border-dashed border-emerald-700/30'}>
+              className={`border-2 ${full ? 'bg-emerald-50 border-emerald-700/15' : 'bg-white border-dashed border-emerald-700/30'}`}>
               <div className="w-14 shrink-0">
                 <p className="text-[15px] font-semibold leading-tight">{label}</p>
                 <p className="text-[13px] text-black/60 tabular">{t.members.length}/{size}</p>
@@ -107,7 +107,7 @@ function Chip({ id, name, selected, onTap, pill }: { id: string; name: string; s
   return (
     <button ref={(n) => { drag.setNodeRef(n); drop.setNodeRef(n); }} type="button" style={style} {...drag.listeners} {...drag.attributes}
       aria-pressed={selected} onClick={(e) => { e.stopPropagation(); onTap(); }}
-      className={`h-12 min-w-0 max-w-full px-3 ${pill ? 'rounded-full px-4' : 'rounded-xl'} text-[15px] font-medium truncate touch-manipulation select-none transition-shadow
+      className={`h-12 min-w-0 max-w-full ${pill ? 'rounded-full px-4' : 'rounded-xl px-3'} text-[15px] font-medium truncate touch-manipulation select-none transition-shadow
         ${selected ? 'bg-primary text-white shadow-lg' : drop.isOver ? 'bg-primary/20 text-black' : 'bg-[#f2f2f7] text-black'}
         ${drag.isDragging ? 'shadow-xl opacity-90' : ''}`}>
       {name}
