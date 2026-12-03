@@ -176,7 +176,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         {msg && <p className="text-[15px] text-center text-black/60">{msg}</p>}
         {/* Sân đấu (needs migration 0009: registrations.present) on the play day, after the list is locked. */}
         {(s.status === 'locked' || s.status === 'closed') && s.play_date === vnToday() && 'present' in (d.regs[0] ?? {}) && (
-          <Button large rounded tonal={canManage && s.status === 'locked' ? false : true} onClick={() => router.push(`/san/${s.public_token}`)}>Vào sân đấu</Button>
+          <Button large rounded tonal={s.status !== 'locked'} onClick={() => router.push(`/san/${s.public_token}`)}>Vào sân đấu</Button>
         )}
         {s.status === 'open' && !mine && (
           <>
@@ -195,7 +195,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
             </>)}
         {canManage && s.status === 'locked' && (
           d.courts.length
-            ? <Button large rounded onClick={() => router.push(`/buoi/${s.id}/chot`)}>Tính tiền</Button>
+            ? <Button large rounded tonal={s.play_date === vnToday()} onClick={() => router.push(`/buoi/${s.id}/chot`)}>Tính tiền</Button>
             : <Button large rounded onClick={() => setCourtsOpen(true)}>Nhập sân đã đặt để tính tiền</Button>
         )}
         {runner && s.status === 'closed' && <Button large rounded tonal={!isHost} onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền</Button>}

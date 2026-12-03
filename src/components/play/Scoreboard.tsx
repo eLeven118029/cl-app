@@ -49,14 +49,17 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
   };
 
   const side = (i: 0 | 1) => (
-    <div className="flex-1 min-w-0 flex flex-col items-center justify-center gap-2 px-3">
+    <div className="@container flex-1 min-w-0 flex flex-col items-center justify-center gap-2 px-3">
       <p className="text-[clamp(18px,4vmin,28px)] font-bold text-white/90">{i ? teamB : teamA}</p>
       <p className="text-[clamp(14px,3vmin,20px)] text-white/70 text-center truncate max-w-full">{names[i]}</p>
-      <div className="flex items-center gap-4">
-        {canScore && <Big label={`Bớt 1 điểm ${i ? teamB : teamA}`} onClick={() => set(i ? s[0] : Math.max(s[0] - 1, 0), i ? Math.max(s[1] - 1, 0) : s[1])}>−</Big>}
-        <span className="tabular font-bold text-white leading-none text-[clamp(72px,26vmin,200px)] min-w-[1.2em] text-center" aria-live="polite">{s[i]}</span>
-        {canScore && <Big label={`Thêm 1 điểm ${i ? teamB : teamA}`} onClick={() => set(i ? s[0] : s[0] + 1, i ? s[1] + 1 : s[1])}>+</Big>}
-      </div>
+      {/* Number on top, buttons under it: never overlap however narrow the side is. + is the big one. */}
+      <span className="tabular font-bold text-white leading-none text-[clamp(64px,min(26vmin,40cqw),200px)]" aria-live="polite">{s[i]}</span>
+      {canScore && (
+        <div className="flex items-center gap-3">
+          <Big small label={`Bớt 1 điểm ${i ? teamB : teamA}`} onClick={() => set(i ? s[0] : Math.max(s[0] - 1, 0), i ? Math.max(s[1] - 1, 0) : s[1])}>−</Big>
+          <Big label={`Thêm 1 điểm ${i ? teamB : teamA}`} onClick={() => set(i ? s[0] : s[0] + 1, i ? s[1] + 1 : s[1])}>+</Big>
+        </div>
+      )}
     </div>
   );
 
@@ -88,10 +91,12 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
   );
 }
 
-function Big({ children, onClick, label }: { children: React.ReactNode; onClick: () => void; label: string }) {
+function Big({ children, onClick, label, small }: { children: React.ReactNode; onClick: () => void; label: string; small?: boolean }) {
   return (
     <button type="button" aria-label={label} onClick={onClick}
-      className="w-[clamp(52px,14vmin,88px)] h-[clamp(52px,14vmin,88px)] rounded-full bg-white/15 text-[clamp(28px,8vmin,48px)] font-semibold leading-none active:bg-white/30">
+      className={`rounded-full font-semibold leading-none active:bg-white/30 ${small
+        ? 'w-12 h-12 bg-white/10 text-[28px]'
+        : 'w-[clamp(64px,16vmin,96px)] h-[clamp(64px,16vmin,96px)] bg-white/20 text-[clamp(32px,9vmin,52px)]'}`}>
       {children}
     </button>
   );
