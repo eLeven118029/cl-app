@@ -13,7 +13,7 @@ import { useLinkOpen } from '@/lib/links';
 type Info = { team_id: string; team_name: string; inviter: string; valid: boolean };
 
 /** Team invite: shows team, signs in with Google, joins without approval. */
-export default function InvitePage() {
+export default function InvitePage({ next: rawNext }: { next?: string }) {
   const { token } = useParams<{ token: string }>();
   const { ready, user, teams, reload, setTeamId } = useApp();
   const router = useRouter();
@@ -21,10 +21,7 @@ export default function InvitePage() {
   const [err, setErr] = useState('');
   const [inApp, setInApp] = useState(false);
   // Came from "Vào team" on a session / poll link: go back there after joining (that click was already counted).
-  const [next] = useState(() => {
-    const n = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('next');
-    return n && n.startsWith('/') && !n.startsWith('//') ? n : null;
-  });
+  const next = rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : null;
   const link = useLinkOpen(token, !next);
 
   useEffect(() => {
