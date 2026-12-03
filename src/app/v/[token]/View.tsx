@@ -10,9 +10,14 @@ import { FieldError, Footnote, SectionTitle, TopLayer } from '@/components/Secti
 import { IconCheck, IconShare } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
-import { fmtDate, isFullName, PARTS } from '@/lib/format';
+import { fmtDate, PARTS } from '@/lib/format';
+import { nameTakenMsg } from '@/lib/names';
 import { guestDeviceId } from '@/lib/device';
 import { COPIED_MSG, shareLink } from '@/lib/share';
+import { useLinkOpen } from '@/lib/links';
+import LinkGone from '@/components/LinkGone';
+import InviteCard from '@/components/InviteCard';
+import { ShareSheet } from '@/components/LinkManager';
 
 type Opt = { id: string; day: string; part: string | null; session_token: string | null; votes: { name: string; is_guest: boolean }[] };
 type PubPoll = { poll: { id: string; team_id: string; title: string; closed_at: string | null }; team_name: string; options: Opt[] };
@@ -44,6 +49,8 @@ export default function PollPage() {
   const [msg, setMsg] = useState('');
   const [fresh, setFresh] = useState(false);
   const [askClose, setAskClose] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const link = useLinkOpen(token);
 
   const team = p ? teams.find((t) => t.id === p.poll.team_id) : undefined;
   const asMember = !!user && !!team;
@@ -71,8 +78,9 @@ export default function PollPage() {
     }
   }, [p, ready, asMember, user, key]);
 
+  if (link?.state === 'revoked') return <LinkGone revoked />;
   if (p === undefined) return <Page><Block className="text-center mt-24"><Preloader /></Block></Page>;
-  if (p === null) return <Page><Block strong inset className="mt-24 text-center">Không tìm thấy vote này.</Block></Page>;
+  if (p === null) return <LinkGone />;
 
   const closed = !!p.poll.closed_at;
   const setClosed = async (on: boolean) => {
@@ -92,8 +100,9 @@ export default function PollPage() {
         : await supabase.from('poll_votes').delete().eq('option_id', o.id).eq('user_id', user!.id);
       if (error) return setErr(errorText(error));
     } else {
-      if (on && !isFullName(name)) return setNameErr('Nhập đủ họ và tên trước khi chọn ngày, để host biết ai đi.');
+      if (on && !name.trim()) return setNameErr('Nhập tên trước khi chọn ngày, để host biết ai đi.');
       const { error } = await supabase.rpc('guest_vote', { p_token: token, p_option: o.id, p_name: name, p_device: guestDeviceId(), p_on: on });
+      if (error?.message.includes('name_taken')) return setNameErr(nameTakenMsg(name));
       if (error) return setErr(errorText(error));
     }
     const next = on ? [...mine, o.id] : mine.filter((x) => x !== o.id);
@@ -103,6 +112,7 @@ export default function PollPage() {
   };
 
   const share = async () => {
+    if (host) return setShareOpen(true);
     const r = await shareLink(p.poll.title, `${p.poll.title} Chọn ngày bạn đi được ở đây:`, `${location.origin}/v/${token}`);
     if (r === 'copied') setMsg(COPIED_MSG);
   };
@@ -118,6 +128,7 @@ export default function PollPage() {
         <h1 className="text-[28px] leading-tight font-bold tracking-tight">{p.poll.title}</h1>
       </div>
 
+      <InviteCard invite={link?.invite} token={token} back={`/v/${token}`} />
       {closed && (
         <p className="mx-4 mt-2 rounded-xl bg-black/5 px-4 py-3 text-[15px] text-black/60">Vote đã đóng. Kết quả bên dưới là chốt cuối.</p>
       )}
@@ -133,7 +144,7 @@ export default function PollPage() {
       {!asMember && !closed && (
         <>
           <List strong inset>
-            <ListInput label="Họ và tên của bạn" placeholder="Nguyễn Văn Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
+            <ListInput label="Tên của bạn" placeholder="VD: Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
           </List>
           <FieldError>{nameErr}</FieldError>
           {!user && (
@@ -190,6 +201,10 @@ export default function PollPage() {
       {host && (
         <button type="button" onClick={() => (closed ? setClosed(false) : setAskClose(true))}
           className="block mx-4 mt-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-primary active:bg-black/5">{closed ? 'Mở lại vote' : 'Đóng vote'}</button>
+      )}
+      {host && (
+        <ShareSheet opened={shareOpen} onClose={() => setShareOpen(false)} kind="v" target={p.poll.id}
+          title={p.poll.title} text={`${p.poll.title} Chọn ngày bạn đi được ở đây:`} canInvite onChanged={() => router.refresh()} />
       )}
     </Page>
   );

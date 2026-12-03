@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Actions, ActionsButton, ActionsGroup, ActionsLabel, List, ListInput, ListItem, Preloader } from 'konsta/react';
-import { AppSheet, Avatar, Confirm, SectionTitle, SheetAction } from '@/components/Sections';
+import { AppSheet, Avatar, Confirm, Footnote, SectionTitle, SheetAction } from '@/components/Sections';
+import { nameTakenMsg, parseNames } from '@/lib/names';
+import LinkGone from '@/components/LinkGone';
 import TeamsEditor, { type DraftTeam } from '@/components/play/TeamsEditor';
 import Scoreboard from '@/components/play/Scoreboard';
 import { IconCheck, IconChevron, IconClose } from '@/components/Icons';
@@ -53,9 +55,21 @@ export default function CourtPage() {
     document.addEventListener('visibilitychange', vis);
     return () => { supabase.removeChannel(ch); clearInterval(poll); document.removeEventListener('visibilitychange', vis); };
   }, [load, token]);
+  // After migration 0010 changes are announced on the session id: the same for every link of the session.
+  const sid = b?.session.id;
+  useEffect(() => {
+    if (!sid) return;
+    const ch = supabase.channel(`play:${sid}`).on('broadcast', { event: 'change' }, () => load()).subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [sid, load]);
+  const [gone, setGone] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (b !== null) return;
+    supabase.rpc('link_open', { p_token: token, p_count: false }).then(({ data }) => setGone((data as { state?: string } | null)?.state === 'revoked'));
+  }, [b, token]);
 
   if (b === undefined) return <Shell><div className="mt-24 text-center"><Preloader /></div></Shell>;
-  if (b === null) return <Shell><p className="mt-24 px-8 text-center text-[17px]">Không mở được sân đấu của buổi này.</p></Shell>;
+  if (b === null) return <LinkGone revoked={!!gone} />;
   const exit = () => router.push(b.can_manage || b.me ? `/buoi/${b.session.id}` : `/b/${token}`);
   return <Court b={b} reload={load} exit={exit} userId={user?.id ?? null} />;
 }
@@ -591,7 +605,7 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
   const [guest, setGuest] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [added, setAdded] = useState<{ id: string; name: string; placed?: string } | null>(null);
+  const [added, setAdded] = useState<{ ids: string[]; name: string; placed?: string } | null>(null);
   useEffect(() => {
     if (!opened) { setAdded(null); return; }
     (async () => {
@@ -609,27 +623,31 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
   const live = r ? r.teams.filter((t) => !t.removed) : [];
   const open = live.filter((t) => t.members.length < size);
 
-  const step = async (fn: () => PromiseLike<{ data?: { id: string } | null; error: unknown }>, who: string, id?: string) => {
-    if (busy) return;
+  const step = async (fn: () => PromiseLike<{ data?: { id: string }[] | null; error: unknown }>, who: string[], id?: string) => {
+    if (busy) return false;
     setBusy(true);
     const { data, error } = await fn();
     setBusy(false);
-    if (error) return setErr('Không thêm được, thử lại nhé.');
+    if (error) { setErr('Không thêm được, thử lại nhé.'); return false; }
     setErr('');
-    setAdded({ id: id ?? data?.id ?? '', name: who });
-    if (teamId) logAction(teamId, b.session.id, 'add_person', { name: who });
+    setAdded({ ids: id ? [id] : (data ?? []).map((x) => x.id), name: who.join(', ') });
+    if (teamId) for (const n of who) logAction(teamId, b.session.id, 'add_person', { name: n });
     await onDone();
+    return true;
   };
-  const insert = (row: { user_id?: string; guest_name?: string }) =>
-    supabase.from('registrations').insert({ ...row, session_id: b.session.id, added_by: userId, is_walkin: true, present: true }).select('id').single();
+  const insert = (rows: { user_id?: string; guest_name?: string }[]) =>
+    supabase.from('registrations').insert(rows.map((x) => ({ ...x, session_id: b.session.id, added_by: userId, is_walkin: true, present: true }))).select('id');
+  const { names, dupes } = parseNames(guest, b.regs.map((x) => x.name));
+  const newNo = r ? Math.max(0, ...r.teams.map((x) => x.no)) + 1 : 1;
+  // One person: into a team with room, or a new team. Exactly a team's worth: they become a new team.
   const putIn = async (t: PlayTeam | null) => {
-    if (!r || !added?.id || busy) return;
+    if (!r || !added?.ids.length || busy) return;
     setBusy(true);
-    const teams = live.map((x) => ({ id: x.id, members: x.id === t?.id ? [...x.members, added.id] : x.members }));
-    const { error } = await supabase.rpc('play_set_teams', { p_round: r.id, p_teams: t ? teams : [...teams, { id: null, members: [added.id] }] });
+    const teams = live.map((x) => ({ id: x.id, members: x.id === t?.id ? [...x.members, ...added.ids] : x.members }));
+    const { error } = await supabase.rpc('play_set_teams', { p_round: r.id, p_teams: t ? teams : [...teams, { id: null, members: added.ids }] });
     setBusy(false);
     if (error) return setErr(errText(error) ?? '');
-    setAdded({ ...added, placed: `Đội ${t ? t.no : Math.max(0, ...r.teams.map((x) => x.no)) + 1}` });
+    setAdded({ ...added, placed: `Đội ${t ? t.no : newNo}` });
     await onDone();
   };
   const row = (key: string, who: string, onAdd: () => void, guestRow?: boolean) => (
@@ -643,7 +661,13 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
       {added && (
         <div role="status" className="mx-4 mt-3 rounded-2xl bg-primary/10 p-3">
           <p className="text-[15px]">Đã thêm <b>{added.name}</b>{added.placed ? <> vào <b>{added.placed}</b>.</> : '.'}</p>
-          {r && !added.placed && added.id && (
+          {r && !added.placed && added.ids.length > 1 && added.ids.length === size && (
+            <button type="button" disabled={busy} onClick={() => putIn(null)} className="mt-2 h-11 px-4 rounded-full bg-primary text-white text-[15px] font-semibold active:opacity-70 disabled:opacity-50">
+              Ghép thành Đội {newNo}
+            </button>
+          )}
+          {r && !added.placed && added.ids.length > 1 && added.ids.length !== size && <p className="mt-1 text-[13px] text-black/60">Xếp đội cho họ ở Sửa đội.</p>}
+          {r && !added.placed && added.ids.length === 1 && (
             <div className="mt-2 flex flex-wrap gap-2">
               {open.map((t) => (
                 <button key={t.id} type="button" disabled={busy} onClick={() => putIn(t)} className="h-11 px-4 rounded-full bg-primary text-white text-[15px] font-semibold active:opacity-70 disabled:opacity-50">
@@ -659,7 +683,7 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
         <>
           <SectionTitle>Đã đăng ký, chưa có mặt</SectionTitle>
           <List strong inset dividers className="!mt-0">
-            {absent.map((x) => row(x.id, x.name, () => step(() => supabase.from('registrations').update({ present: true }).eq('id', x.id), x.name, x.id), x.is_guest))}
+            {absent.map((x) => row(x.id, x.name, () => step(() => supabase.from('registrations').update({ present: true }).eq('id', x.id).select('id'), [x.name], x.id), x.is_guest))}
           </List>
         </>
       )}
@@ -667,17 +691,26 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
         <>
           <SectionTitle>Thành viên team chưa đăng ký</SectionTitle>
           <List strong inset dividers className="!mt-0">
-            {members.map((m) => row(m.user_id, m.name, () => step(() => insert({ user_id: m.user_id }), m.name)))}
+            {members.map((m) => row(m.user_id, m.name, () => step(() => insert([{ user_id: m.user_id }]), [m.name])))}
           </List>
         </>
       )}
       <SectionTitle>Khách mới</SectionTitle>
       <List strong inset className="!mt-0">
-        <ListInput label="Tên khách" placeholder="VD: anh Tuấn" value={guest} onChange={(e) => { setGuest(e.target.value); setErr(''); }} />
+        <ListInput type="textarea" label="Tên khách" placeholder="VD: Tuấn, Hùng, Lan" value={guest} inputClassName="!h-16 resize-none"
+          onChange={(e) => { setGuest(e.target.value); setErr(''); }} />
       </List>
+      <Footnote>Nhiều khách thì cách nhau bằng dấu phẩy hoặc xuống dòng.</Footnote>
+      {(names.length > 0 || dupes.length > 0) && (
+        <div className="px-4 mb-2 flex flex-wrap gap-2">
+          {names.map((n) => <span key={n} className="h-8 px-3 rounded-full bg-white text-[15px] grid place-items-center">{n}</span>)}
+          {dupes.map((n, i) => <span key={`d${i}`} className="h-8 px-3 rounded-full bg-amber-100 text-amber-900 text-[15px] grid place-items-center line-through">{n}</span>)}
+        </div>
+      )}
+      {dupes.length > 0 && <p className="px-8 mb-2 text-[13px] text-amber-800">{dupes.length === 1 ? nameTakenMsg(dupes[0]) : `Tên ${dupes.join(', ')} đã có trong danh sách. Thêm họ hoặc đặc điểm để phân biệt.`}</p>}
       <div className="px-4">
-        <button type="button" disabled={!guest.trim() || busy} onClick={() => step(() => insert({ guest_name: guest.trim() }), guest.trim()).then(() => setGuest(''))}
-          className="w-full h-11 rounded-xl bg-white text-[17px] text-primary disabled:text-black/30 active:bg-black/5">Thêm khách</button>
+        <button type="button" disabled={!names.length || busy} onClick={() => step(() => insert(names.map((n) => ({ guest_name: n }))), names).then((ok) => ok && setGuest(''))}
+          className="w-full h-11 rounded-xl bg-white text-[17px] text-primary disabled:text-black/30 active:bg-black/5">{names.length > 1 ? `Thêm ${names.length} khách` : 'Thêm khách'}</button>
       </div>
       {err && <p role="alert" className="px-8 mt-3 text-[15px] text-red-600">{err}</p>}
     </AppSheet>

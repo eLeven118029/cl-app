@@ -7,6 +7,8 @@ import { supabase, errorText } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 import { isInAppBrowser } from '@/lib/device';
 import InAppBrowserNotice from '@/components/InAppBrowserNotice';
+import LinkGone from '@/components/LinkGone';
+import { useLinkOpen } from '@/lib/links';
 
 type Info = { team_id: string; team_name: string; inviter: string; valid: boolean };
 
@@ -18,6 +20,12 @@ export default function InvitePage() {
   const [info, setInfo] = useState<Info | null | undefined>(undefined);
   const [err, setErr] = useState('');
   const [inApp, setInApp] = useState(false);
+  // Came from "Vào team" on a session / poll link: go back there after joining (that click was already counted).
+  const [next] = useState(() => {
+    const n = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('next');
+    return n && n.startsWith('/') && !n.startsWith('//') ? n : null;
+  });
+  const link = useLinkOpen(token, !next);
 
   useEffect(() => {
     setInApp(isInAppBrowser());
@@ -29,8 +37,8 @@ export default function InvitePage() {
     const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const { data } = await supabase.from('sessions').select('id').eq('team_id', teamId).eq('status', 'open')
       .gte('play_date', today).order('play_date').limit(1).maybeSingle();
-    router.replace(data ? `/buoi/${data.id}` : '/buoi');
-  }, [router]);
+    router.replace(next ?? (data ? `/buoi/${data.id}` : '/buoi'));
+  }, [router, next]);
 
   useEffect(() => {
     if (!ready || !user || !info?.valid) return;
@@ -50,20 +58,12 @@ export default function InvitePage() {
   if (info === undefined || (user && info?.valid && !err)) {
     return <Page><Block className="text-center mt-24"><Preloader /></Block></Page>;
   }
-  if (!info || !info.valid) {
-    return (
-      <Page>
-        <Block strong inset className="mt-24 text-center space-y-2">
-          <p className="font-semibold">Link này hết hạn rồi</p>
-          <p className="text-[15px] text-black/60">Nhắn người mời gửi link mới nhé.</p>
-        </Block>
-      </Page>
-    );
-  }
+  if (link?.state === 'revoked' || (info && !info.valid)) return <LinkGone revoked />;
+  if (!info) return <LinkGone />;
   const signIn = () =>
     supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(`/moi/${token}`)}` },
+      options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(`/moi/${token}${next ? `?next=${encodeURIComponent(next)}` : ''}`)}` },
     });
 
   return (

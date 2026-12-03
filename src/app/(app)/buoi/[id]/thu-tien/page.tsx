@@ -8,12 +8,13 @@ import { BackButton } from '@/components/Glass';
 import { Avatar, Confirm, Count, SectionTitle } from '@/components/Sections';
 import QrSheet from '@/components/QrSheet';
 import { IconCheck } from '@/components/Icons';
-import { useApp } from '@/lib/app-context';
+import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { fmt, unclaimed } from '@/lib/money';
 import { fmtDay, parseK } from '@/lib/format';
-import { COPIED_MSG, logAction, shareLink } from '@/lib/share';
+import { logAction } from '@/lib/share';
+import { ShareSheet } from '@/components/LinkManager';
 import { loadSession, manages, memberName, regBalance, regName, regPayments, sortRegs } from '@/lib/session';
 import type { PaymentRow, Registration } from '@/lib/types';
 
@@ -28,7 +29,7 @@ export default function Collect() {
   const [partFor, setPartFor] = useState<Registration | null>(null);
   const [part, setPart] = useState('');
   const [rejectAsk, setRejectAsk] = useState<{ p: PaymentRow; r: Registration } | null>(null);
-  const [msg, setMsg] = useState('');
+  const [shareOpen, setShareOpen] = useState(false);
   const back = () => router.push(`/buoi/${id}`);
   if (!d) return <Page><Navbar title="Thu tiền" left={<BackButton onClick={back} />} /><Block className="text-center">{loading ? <Preloader /> : 'Không tìm thấy buổi này.'}</Block></Page>;
 
@@ -68,12 +69,9 @@ export default function Collect() {
     await log(refund ? 'refunded' : action, r, Math.abs(amount));
     reload();
   };
-  const remind = async () => {
-    const lines = unpaid.filter((r) => rest(r) > 0).map((r) => `- ${name(r)}: ${fmt(rest(r))}`).join('\n');
-    const res = await shareLink(d.session.title, `${d.session.title} · ${fmtDay(d.session.play_date)}\nMỗi người ${fmt(per)}. Còn chưa trả:\n${lines}\nBấm vào tên mình trong link để quét QR trả:`,
-      `${location.origin}/b/${d.session.public_token}`);
-    if (res === 'copied') setMsg(COPIED_MSG);
-  };
+  const lines = unpaid.filter((r) => rest(r) > 0).map((r) => `- ${name(r)}: ${fmt(rest(r))}`).join('\n');
+  const remindText = `${d.session.title} · ${fmtDay(d.session.play_date)}\nMỗi người ${fmt(per)}. Còn chưa trả:\n${lines}\nBấm vào tên mình trong link để quét QR trả:`;
+  const remind = () => setShareOpen(true);
   const menuRest = menuFor ? rest(menuFor) : 0;
 
   return (
@@ -89,7 +87,6 @@ export default function Collect() {
         </div>
         <p className="mt-1.5 text-[15px] font-medium tabular">{done.length}/{people.length} người đã trả</p>
         {unpaid.some((r) => rest(r) > 0) && <Button large rounded tonal className="mt-3" onClick={remind}>Gửi nhắc trả tiền</Button>}
-        {msg && <p className="mt-2 text-[15px] text-center text-black/60">{msg}</p>}
       </div>
 
       {waiting.length > 0 && (
@@ -172,6 +169,8 @@ export default function Collect() {
         title={`Chưa nhận được tiền từ ${rejectAsk ? name(rejectAsk.r) : ''}?`}
         text={rejectAsk ? `Khoản ${fmt(rejectAsk.p.amount)} sẽ hiện "host chưa thấy tiền" để người đó kiểm tra và báo lại.` : ''}
         onConfirm={() => { if (rejectAsk) reject(rejectAsk.p, rejectAsk.r); }} />
+      <ShareSheet opened={shareOpen} onClose={() => setShareOpen(false)} kind="b" target={d.session.id} mainToken={d.session.public_token}
+        title={d.session.title} text={remindText} canInvite={canHost(team?.role)} onChanged={reload} />
     </Page>
   );
 }

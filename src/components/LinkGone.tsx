@@ -1,0 +1,14 @@
+import Link from 'next/link';
+import { IconLinkOff } from './Icons';
+
+/** Full screen for a link that was revoked, or a page that does not exist. */
+export default function LinkGone({ revoked }: { revoked?: boolean }) {
+  return (
+    <div className="h-full min-h-dvh flex flex-col items-center justify-center gap-2 bg-[#f2f2f7] px-8 text-center">
+      <div className="mb-2 w-16 h-16 rounded-full bg-black/[0.06] grid place-items-center text-black/60"><IconLinkOff className="w-8 h-8" /></div>
+      <h1 className="text-[22px] font-bold">{revoked ? 'Link này đã bị hủy' : 'Không tìm thấy trang'}</h1>
+      <p className="text-[15px] text-black/60">{revoked ? 'Người gửi đã hủy link này. Nhắn họ xin link mới nhé.' : 'Link có thể bị gõ sai hoặc đã bị xóa.'}</p>
+      <Link href="/" className="mt-4 h-11 px-6 rounded-full bg-primary text-white text-[17px] font-semibold grid place-items-center active:opacity-70">Mở CL</Link>
+    </div>
+  );
+}

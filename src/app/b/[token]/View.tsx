@@ -9,7 +9,8 @@ import { AppSheet, Avatar, Confirm, Count, DangerRow, FieldError, Footnote, Sect
 import { supabase, errorText } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 import { balance, courtEstimate, fmt, unclaimed, type Payment } from '@/lib/money';
-import { cancelRule, fmtTime, fmtWhen, isFullName, sessionTime, toHHMM } from '@/lib/format';
+import { cancelRule, fmtTime, fmtWhen, sessionTime, toHHMM } from '@/lib/format';
+import { nameTakenMsg, sameName } from '@/lib/names';
 import { deviceLabel, guestDeviceId } from '@/lib/device';
 import { mapsLink } from '@/lib/venue';
 import QrSheet from '@/components/QrSheet';
@@ -17,6 +18,9 @@ import StatusChip from '@/components/StatusChip';
 import { IconMap } from '@/components/Icons';
 import type { Status } from '@/lib/types';
 import { vnToday } from '@/lib/play';
+import { useLinkOpen } from '@/lib/links';
+import LinkGone from '@/components/LinkGone';
+import InviteCard from '@/components/InviteCard';
 
 type Pub = {
   session: { id: string; team_id: string; title: string; play_date: string; status: Status; start_min: number | null; end_min: number | null; lock_at: string | null };
@@ -46,6 +50,7 @@ export default function GuestSession() {
   const [qr, setQr] = useState(false);
   const [busy, setBusy] = useState(false);
   const key = `cl.reg.${token}`;
+  const link = useLinkOpen(token);
 
   const load = useCallback(async () => {
     const { data } = await supabase.rpc('public_session', { p_token: token, p_device: guestDeviceId() });
@@ -63,8 +68,9 @@ export default function GuestSession() {
     if (ready && user && p && teams.some((t) => t.id === p.session.team_id)) router.replace(`/buoi/${p.session.id}`);
   }, [ready, user, p, teams, router]);
 
+  if (link?.state === 'revoked') return <LinkGone revoked />;
   if (p === undefined) return <Page><Block className="text-center mt-24"><Preloader /></Block></Page>;
-  if (p === null) return <Page><Block strong inset className="mt-24 text-center">Không tìm thấy buổi này. Có thể buổi đã bị xóa.</Block></Page>;
+  if (p === null) return <LinkGone />;
 
   const s = p.session;
   // Members in sign-up order, then guests oldest first: the same order as in the app.
@@ -86,11 +92,12 @@ export default function GuestSession() {
   const qrAmount = closed ? myRest : est;
 
   const register = async () => {
-    if (!isFullName(name)) return setNameErr('Nhập đủ họ và tên, ví dụ Nguyễn Văn Tuấn.');
+    if (!name.trim()) return setNameErr('Nhập tên của bạn.');
+    if (p.regs.some((r) => sameName(r.name, name))) return setNameErr(nameTakenMsg(name));
     setBusy(true);
     const { data, error } = await supabase.rpc('guest_register', { p_token: token, p_name: name, p_device: guestDeviceId(), p_label: deviceLabel() });
     setBusy(false);
-    if (error) return setNameErr(errorText(error));
+    if (error) return setNameErr(error.message.includes('name_taken') ? nameTakenMsg(name) : errorText(error));
     try { localStorage.setItem(key, data as string); } catch {}
     setSignUp(false);
     await load();
@@ -129,6 +136,7 @@ export default function GuestSession() {
         </div>
       </div>
 
+      <InviteCard invite={link?.invite} token={token} back={`/b/${token}`} />
       <List strong inset dividers>
         <ListItem title="Địa điểm" link={!!p.venue} chevron={false} onClick={p.venue ? () => window.open(mapsLink(p.venue!), '_blank') : undefined}
           after={p.venue
@@ -179,7 +187,7 @@ export default function GuestSession() {
         ))}
       </List>
 
-      {(s.status === 'locked' || s.status === 'closed') && s.play_date === vnToday() && (
+      {s.status !== 'cancelled' && s.play_date === vnToday() && (
         <Block className="!mt-4"><Button large rounded tonal component={Link} href={`/san/${token}`}>Xem sân đấu</Button></Block>
       )}
       {!mine && s.status === 'locked' && (
@@ -203,7 +211,7 @@ export default function GuestSession() {
       <AppSheet opened={signUp} onClose={() => setSignUp(false)} title="Đăng ký chơi">
         <p className="px-8 pt-2 text-[15px] text-black/60">Xem danh sách trước nhé. Có tên mình rồi thì không cần đăng ký lại.</p>
         <List strong inset>
-          <ListInput label="Họ và tên" placeholder="Nguyễn Văn Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
+          <ListInput label="Tên của bạn" placeholder="VD: Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
         </List>
         <FieldError>{nameErr}</FieldError>
         <Block className="!mt-0 space-y-2">

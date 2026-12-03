@@ -15,6 +15,8 @@ export function errorText(e: unknown): string {
     invite_invalid: 'Link mời đã hết hạn hoặc đã được đổi. Nhắn host gửi link mới nhé.',
     forbidden: 'Bạn không có quyền làm việc này.',
     locked: 'Danh sách đã chốt, không đăng ký hay hủy được nữa.',
+    name_required: 'Nhập tên của bạn.',
+    name_taken: 'Tên này đã có trong danh sách. Thêm họ hoặc đặc điểm để phân biệt, VD: Tuấn Béo.',
     full_name_required: 'Nhập đầy đủ họ và tên, ví dụ Nguyễn Văn Tuấn.',
     not_found: 'Không tìm thấy buổi này.',
     poll_closed: 'Vote đã đóng, không chọn thêm được.',

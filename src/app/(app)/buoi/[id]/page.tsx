@@ -9,8 +9,9 @@ import { BackButton, GlassButton } from '@/components/Glass';
 import {
   ActionRow, AppSheet, Avatar, Confirm, Count, DangerRow, FieldError, Footnote, SectionTitle, SheetAction,
 } from '@/components/Sections';
-import PickerRow from '@/components/PickerRow';
-import { useApp } from '@/lib/app-context';
+import VenuePicker from '@/components/VenuePicker';
+import { canHost, useApp } from '@/lib/app-context';
+import { ShareSheet } from '@/components/LinkManager';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { fmt, unclaimed } from '@/lib/money';
@@ -21,12 +22,13 @@ import { myLines, type MyLine } from '@/lib/debts';
 import {
   courtTotal, estimatePerPerson, loadSession, manages, memberName, regBalance, regName, regPayments, runs, sortRegs, type SessionData,
 } from '@/lib/session';
-import type { Registration } from '@/lib/types';
+import type { Registration, Venue } from '@/lib/types';
 import StatusChip from '@/components/StatusChip';
 import QrSheet from '@/components/QrSheet';
 import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components/CourtsEditor';
 import { IconCheck, IconMap, IconPlus, IconShare } from '@/components/Icons';
 import { vnToday } from '@/lib/play';
+import { nameTakenMsg, parseNames } from '@/lib/names';
 
 export default function SessionDetail() {
   const { id } = useParams<{ id: string }>();
@@ -68,10 +70,17 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
   const [rowMenu, setRowMenu] = useState<Registration | null>(null);
   const [debts, setDebts] = useState<MyLine[]>([]);
   const [msg, setMsg] = useState('');
+  const [shareOpen, setShareOpen] = useState(false);
+  const { team } = useApp();
   const act = async (fn: () => Promise<unknown>) => { await fn(); await reload(); };
 
   // "Thêm người" from the close screen lands here with ?add=1.
-  useEffect(() => { if (new URLSearchParams(location.search).get('add')) setAddOpen(true); }, []);
+  // Back from "Sửa thông tin buổi" (?sua=1): people are not told by the app, so remind to share again.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    if (q.get('add')) setAddOpen(true);
+    if (q.get('sua')) { setMsg('Đã lưu. Người đã đăng ký không tự nhận thông báo, chia sẻ lại link nhé.'); history.replaceState(null, '', location.pathname); }
+  }, []);
 
   const register = () => act(async () => {
     await supabase.from('registrations').insert({ session_id: s.id, user_id: userId, added_by: userId });
@@ -96,10 +105,13 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
     await logAction(s.team_id, s.id, 'claim_paid', { amount, kind });
     setQr(null);
   });
+  const where = d.venue ? ` · ${d.venue.name}` : '';
+  const money = est ? `\nTạm tính tiền sân ~${fmt(est)}/người.` : '';
+  const shareText = `${s.title} · ${fmtWhen(s.play_date, time)}${where}${money}\nBấm vào để đăng ký:`;
+  // Hosts pick or make a link (named, counted, revocable); everyone else shares the session's own link.
   const share = async () => {
-    const where = d.venue ? ` · ${d.venue.name}` : '';
-    const money = est ? `\nTạm tính tiền sân ~${fmt(est)}/người.` : '';
-    const r = await shareLink(s.title, `${s.title} · ${fmtWhen(s.play_date, time)}${where}${money}\nBấm vào để đăng ký:`, `${location.origin}/b/${s.public_token}`);
+    if (canManage) return setShareOpen(true);
+    const r = await shareLink(s.title, shareText, `${location.origin}/b/${s.public_token}`);
     if (r === 'copied') setMsg(COPIED_MSG);
   };
 
@@ -138,6 +150,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
           <ListItem key={c.id} strongTitle={false} title={c.label} subtitle={<span className="text-black/60 tabular">{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>}
             after={<span className="tabular">{fmt(c.actual_price ?? c.est_price)}</span>} />
         ))}
+        {canManage && <ActionRow onClick={() => router.push(`/buoi/${s.id}/sua`)}>Sửa thông tin buổi</ActionRow>}
         {canEditPeople && <ActionRow onClick={() => setCourtsOpen(true)}>{d.courts.length ? 'Sửa sân' : 'Nhập sân đã đặt'}</ActionRow>}
       </List>
       {d.courts.length > 0 && live && (
@@ -174,8 +187,8 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
       {/* The one main action for this state */}
       <Block className="space-y-3">
         {msg && <p className="text-[15px] text-center text-black/60">{msg}</p>}
-        {/* Sân đấu (needs migration 0009: registrations.present) on the play day, after the list is locked. */}
-        {(s.status === 'locked' || s.status === 'closed') && s.play_date === vnToday() && 'present' in (d.regs[0] ?? {}) && (
+        {/* Sân đấu: all of the play day, whether or not the list is locked. */}
+        {s.status !== 'cancelled' && s.play_date === vnToday() && (
           <Button large rounded tonal={s.status !== 'locked'} onClick={() => router.push(`/san/${s.public_token}`)}>Vào sân đấu</Button>
         )}
         {s.status === 'open' && !mine && (
@@ -270,6 +283,8 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         onConfirm={() => setStatus('locked', 'reopen_session')} />
 
       <AddPersonSheet opened={addOpen} onClose={() => setAddOpen(false)} d={d} onDone={() => { setAddOpen(false); reload(); }} />
+      <ShareSheet opened={shareOpen} onClose={() => setShareOpen(false)} kind="b" target={s.id} mainToken={s.public_token}
+        title={s.title} text={shareText} canInvite={canHost(team?.role)} onChanged={reload} />
       <CourtsSheet opened={courtsOpen} onClose={() => setCourtsOpen(false)} d={d} onDone={() => { setCourtsOpen(false); reload(); }} />
       <RenameSheet reg={rename} d={d} onClose={() => setRename(null)} onDone={() => { setRename(null); reload(); }} />
       <MergeSheet reg={merge} d={d} onClose={() => setMerge(null)} onDone={() => { setMerge(null); reload(); }} />
@@ -300,30 +315,43 @@ function PayBadge({ d, r }: { d: SessionData; r: Registration }) {
 
 function AddPersonSheet({ opened, onClose, d, onDone }: { opened: boolean; onClose: () => void; d: SessionData; onDone: () => void }) {
   const { user } = useApp();
-  const [name, setName] = useState('');
+  const [text, setText] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const notIn = d.members.filter((m) => !d.regs.some((r) => r.user_id === m.user_id));
   const walkin = d.session.status !== 'open';
-  // One add at a time: a quick double tap must not add the same person twice.
-  const add = async (row: { user_id?: string; guest_name?: string }) => {
+  const { names, dupes } = parseNames(text, d.regs.map((r) => regName(r, d.members)));
+  // One add at a time: a quick double tap must not add the same people twice.
+  const add = async (rows: { user_id?: string; guest_name?: string }[]) => {
     if (busy) return;
     setBusy(true);
-    const { error } = await supabase.from('registrations').insert({ ...row, session_id: d.session.id, added_by: user!.id, is_walkin: walkin });
+    const { error } = await supabase.from('registrations').insert(rows.map((row) => ({ ...row, session_id: d.session.id, added_by: user!.id, is_walkin: walkin })));
     if (error) { setErr('Không thêm được, thử lại nhé.'); setBusy(false); return; }
-    await logAction(d.session.team_id, d.session.id, 'add_person', { name: row.guest_name ?? memberName(d.members, row.user_id ?? null) });
-    setName('');
+    for (const row of rows) await logAction(d.session.team_id, d.session.id, 'add_person', { name: row.guest_name ?? memberName(d.members, row.user_id ?? null) });
+    setText('');
     setBusy(false);
     onDone();
   };
-  const addGuest = () => (name.trim() ? add({ guest_name: name.trim() }) : setErr('Nhập tên khách.'));
   return (
-    <AppSheet opened={opened} onClose={onClose} title="Thêm người" action={<SheetAction onClick={addGuest} disabled={!name.trim() || busy}>Thêm</SheetAction>}>
+    <AppSheet opened={opened} onClose={onClose} title="Thêm người">
       <SectionTitle>Khách</SectionTitle>
       <List strong inset className="!mt-0">
-        <ListInput label="Tên khách" placeholder="Nguyễn Văn Tuấn, hoặc Khách của Hùng" value={name}
-          onChange={(e) => { setName(e.target.value); setErr(''); }} error={err} />
+        <ListInput type="textarea" label="Tên khách" placeholder="VD: Tuấn, Hùng, Lan" value={text} inputClassName="!h-16 resize-none"
+          onChange={(e) => { setText(e.target.value); setErr(''); }} error={err} />
       </List>
+      <Footnote>Nhiều khách thì cách nhau bằng dấu phẩy hoặc xuống dòng.</Footnote>
+      {(names.length > 0 || dupes.length > 0) && (
+        <div className="px-4 flex flex-wrap gap-2">
+          {names.map((n) => <span key={n} className="h-8 px-3 rounded-full bg-white text-[15px] grid place-items-center">{n}</span>)}
+          {dupes.map((n, i) => <span key={`d${i}`} className="h-8 px-3 rounded-full bg-amber-100 text-amber-900 text-[15px] grid place-items-center line-through">{n}</span>)}
+        </div>
+      )}
+      {dupes.length > 0 && <p className="px-8 mt-2 text-[13px] text-amber-800">{dupes.length === 1 ? nameTakenMsg(dupes[0]) : `Tên ${dupes.join(', ')} đã có trong danh sách. Thêm họ hoặc đặc điểm để phân biệt.`}</p>}
+      <Block className="!my-3">
+        <Button large rounded disabled={!names.length || busy} onClick={() => add(names.map((n) => ({ guest_name: n })))}>
+          {names.length > 1 ? `Thêm ${names.length} khách` : 'Thêm khách'}
+        </Button>
+      </Block>
       {notIn.length > 0 && (
         <>
           <SectionTitle>Hoặc thành viên team</SectionTitle>
@@ -331,7 +359,7 @@ function AddPersonSheet({ opened, onClose, d, onDone }: { opened: boolean; onClo
             {notIn.map((m) => {
               const n = m.nickname || m.profiles.display_name;
               return <ListItem key={m.user_id} link chevron={false} media={<Avatar name={n} src={m.profiles.avatar_url} />} title={n}
-                after={<IconPlus className="w-5 h-5 text-primary" />} onClick={() => add({ user_id: m.user_id })} />;
+                after={<IconPlus className="w-5 h-5 text-primary" />} onClick={() => add([{ user_id: m.user_id }])} />;
             })}
           </List>
         </>
@@ -341,7 +369,7 @@ function AddPersonSheet({ opened, onClose, d, onDone }: { opened: boolean; onClo
 }
 
 function CourtsSheet({ opened, onClose, d, onDone }: { opened: boolean; onClose: () => void; d: SessionData; onDone: () => void }) {
-  const [venues, setVenues] = useState<{ id: string; name: string; venue_prices: { start_min: number; end_min: number; price_per_hour: number }[] }[]>([]);
+  const [venues, setVenues] = useState<Venue[]>([]);
   const [venueId, setVenueId] = useState(d.session.venue_id ?? '');
   const [courts, setCourts] = useState<CourtDraft[]>(d.courts.map(toDraft));
   const [err, setErr] = useState('');
@@ -369,8 +397,8 @@ function CourtsSheet({ opened, onClose, d, onDone }: { opened: boolean; onClose:
   return (
     <AppSheet opened={opened} onClose={onClose} title="Sân đã đặt" action={<SheetAction onClick={save}>Lưu</SheetAction>}>
       <List strong inset dividers>
-        <PickerRow label="Địa điểm" value={venueId} placeholder="Sân khác" onChange={setVenueId}
-          options={venues.map((v) => ({ value: v.id, label: v.name }))} />
+        <VenuePicker teamId={d.session.team_id} venues={venues} value={venueId} placeholder="Sân khác" onChange={setVenueId}
+          onAdded={(v) => setVenues([...venues, v])} />
       </List>
       <div className="px-4"><CourtsEditor courts={courts} onChange={setCourts} slots={slots} defaultTime={defaultTime} /></div>
       <div className="mx-4 mt-4 rounded-xl bg-white px-4 min-h-11 flex items-center justify-between text-[17px]">
