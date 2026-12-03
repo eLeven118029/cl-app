@@ -146,7 +146,7 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt(ctx) }] },
         contents,
-        generationConfig: { temperature: 0.1, maxOutputTokens: 1024, responseMimeType: 'application/json', responseSchema: SCHEMA },
+        generationConfig: { maxOutputTokens: 1024, responseMimeType: 'application/json', responseSchema: SCHEMA },
       }),
       signal: AbortSignal.timeout(25_000),
     });
@@ -158,6 +158,7 @@ export async function POST(req: Request) {
 
   const out = await res.json();
   let answer: AiAnswer;
+  console.log('ai-debug', JSON.stringify(out?.candidates?.[0]?.content?.parts?.[0]?.text ?? out).slice(0, 1500)); // TEMP
   try { answer = JSON.parse(out?.candidates?.[0]?.content?.parts?.[0]?.text ?? ''); } catch { return fail('Mình chưa hiểu, bạn nói rõ hơn nhé.'); }
   return Response.json({ ...toResult(answer, ctx, found), left });
 }
