@@ -1,3 +1,6 @@
 {
-  "regions": ["hkg1"]
+  "regions": ["hkg1"],
+  "functions": {
+    "src/app/api/ai/route.ts": { "regions": ["sin1"] }
+  }
 }
