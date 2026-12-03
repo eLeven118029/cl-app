@@ -218,7 +218,8 @@ export default function CloseSession() {
         {lines.map((l, i) => (
           <ListItem key={l.name} strongTitle={false}
             media={l.image ? <img src={l.image} alt="" className="w-10 h-10 rounded-lg object-cover" /> : undefined}
-            title={<span className="flex items-center gap-2 min-w-0"><span className="truncate">{l.name}</span>
+            // Konsta's title column does not shrink: cap it so a long name ends in "…" and the stepper stays on screen.
+            title={<span className={`flex items-center gap-2 ${l.image ? 'max-w-[calc(100vw-280px)]' : 'max-w-[calc(100vw-224px)]'}`}><span className="truncate">{l.name}</span>
               {l.isNew && <button type="button" aria-label={`Bỏ loại ${l.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))}
                 className="h-11 -my-3 px-1 shrink-0 text-[15px] text-black/60 active:opacity-60">Bỏ</button>}</span>}
             subtitle={<span className="flex items-center gap-3 tabular text-black/60">{fmt(l.tube_price)}/lốc
