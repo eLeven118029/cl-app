@@ -77,7 +77,7 @@ export type TeamDetail = {
   polls: { title: string; closed_at: string | null; poll_options: { day: string; part: string | null; poll_votes: { user_id: string | null; guest_name: string | null }[] }[] }[];
   sessions: TeamSession[];
 };
-const ROLE: Record<string, string> = { admin: 'quản trị', host: 'host', member: 'thành viên' };
+const ROLE: Record<string, string> = { admin: 'quản trị', host: 'quyền Tạo buổi (host)', member: 'thành viên' };
 const PART: Record<string, string> = { sang: 'sáng', chieu: 'chiều', toi: 'tối' };
 type Reg = TeamSession['registrations'][number];
 const total1 = (c: Reg['charges']) => (Array.isArray(c) ? c[0] : c)?.total ?? null;
