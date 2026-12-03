@@ -6,7 +6,7 @@ import { maskNumbers, toResult, type AiAnswer, type AiContext, type Role } from 
 // Gemini reads the request and fills a fixed JSON shape; lib/ai.ts checks it against real data.
 export const maxDuration = 30;
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 type Msg = { role: 'user' | 'assistant'; text: string };
 
 const S = (description?: string) => ({ type: 'STRING', nullable: true, ...(description ? { description } : {}) });
