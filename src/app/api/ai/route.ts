@@ -125,7 +125,8 @@ export async function POST(req: Request) {
   const contents = msgs.map((m, i) => ({
     role: m.role === 'assistant' ? 'model' : 'user',
     parts: [
-      { text: m.role === 'user' ? maskNumbers(m.text, found) : m.text },
+      // Past answers go back as JSON so Gemini keeps answering in JSON in long chats.
+      { text: m.role === 'user' ? maskNumbers(m.text, found) : JSON.stringify({ reply: m.text, action: 'none' }) },
       ...(image && i === msgs.length - 1 ? [{ inline_data: { mime_type: image[1], data: image[2] } }] : []),
     ],
   }));
@@ -156,6 +157,8 @@ export async function POST(req: Request) {
   let answer: AiAnswer;
   const raw: string = out?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
   try { answer = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch {
+    // Plain-text answer (no JSON): still worth showing when it finished normally.
+    if (raw.trim() && !raw.trim().startsWith('{') && out?.candidates?.[0]?.finishReason === 'STOP') return Response.json({ ...toResult({ reply: raw.trim(), action: 'none' }, ctx, found), left });
     console.error('gemini-parse', out?.candidates?.[0]?.finishReason, out?.usageMetadata?.totalTokenCount, raw.slice(0, 200));
     return Response.json({ reply: 'Mình chưa hiểu, bạn nói rõ hơn nhé.', left });
   }
