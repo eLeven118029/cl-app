@@ -115,7 +115,7 @@ export async function POST(req: Request) {
   const { data: left, error: turnErr } = await sb.rpc('ai_take_turn');
   if (turnErr) {
     const m = turnErr.message;
-    if (m.includes('ai_limit_user')) return fail('Hôm nay bạn đã dùng hết lượt trợ lý, mai dùng tiếp nhé.');
+    if (m.includes('ai_limit_user')) return Response.json({ reply: 'Hôm nay bạn đã dùng hết lượt trợ lý, mai dùng tiếp nhé.', left: 0 });
     if (m.includes('ai_limit_app')) return fail('Hôm nay trợ lý đã hết lượt chung của app, mai dùng tiếp nhé.');
     return fail('Trợ lý chưa sẵn sàng, thử lại sau nhé.');
   }
