@@ -50,7 +50,7 @@ export function SheetHeader({ title, onCancel, cancelLabel = 'Hủy', action }: 
   title: string; onCancel: () => void; cancelLabel?: string; action?: React.ReactNode;
 }) {
   return (
-    <div className="sticky top-0 z-10 bg-[#f2f2f7]/90 backdrop-blur-xl px-2 pt-2">
+    <div className="sticky top-0 z-20 bg-[#f2f2f7]/90 backdrop-blur-xl px-2 pt-2">
       <div className="mx-auto mb-1 h-[5px] w-9 rounded-full bg-black/15" />
       <div className="grid grid-cols-[1fr_auto_1fr] items-center h-11">
         <button type="button" onClick={onCancel} className="justify-self-start h-11 min-w-11 px-2 text-[17px] text-primary active:opacity-40">{cancelLabel}</button>
@@ -76,7 +76,7 @@ export function AppSheet({ opened, onClose, title, cancelLabel, action, children
   const [root, setRoot] = useState<HTMLElement | null>(null);
   useEffect(() => setRoot(document.getElementById('app-root')), []);
   const sheet = (
-    <Sheet opened={opened} onBackdropClick={onClose} className="pb-safe w-full max-h-[90%] overflow-auto !bg-[#f2f2f7] rounded-t-[14px]">
+    <Sheet opened={opened} onBackdropClick={onClose} className="pb-safe w-full max-h-[90%] overflow-auto overscroll-contain !bg-[#f2f2f7] rounded-t-[14px]">
       <SheetHeader title={title} onCancel={onClose} cancelLabel={cancelLabel} action={action} />
       {children}
       <div className="h-4" />
