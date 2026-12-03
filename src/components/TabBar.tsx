@@ -10,6 +10,9 @@ import { IconCalendarFill, IconSparkle, IconTeamFill, IconUserFill } from './Ico
 import Assistant, { type ChatMsg } from './Assistant';
 import { usePlatform } from './KonstaRoot';
 
+// Chat history survives page changes (TabBar remounts on form screens) until the app is closed.
+let kept: ChatMsg[] = [];
+
 const TABS = [
   { href: '/buoi', label: 'Buổi', Icon: IconCalendarFill },
   { href: '/team', label: 'Team', Icon: IconTeamFill },
@@ -24,7 +27,8 @@ export const hidesTabBar = (path: string) => FORMS.some((r) => r.test(path));
  *  Android: standard Material tab bar with the assistant as a 4th item. "Của tôi" shows how many sessions you still owe. */
 export default function TabBar() {
   const [aiOpen, setAiOpen] = useState(false);
-  const [chat, setChat] = useState<ChatMsg[]>([]); // kept while the app is open, also across tabs
+  const [chat, setChatState] = useState<ChatMsg[]>(() => kept);
+  const setChat = (m: ChatMsg[]) => { kept = m; setChatState(m); };
   const assistant = <Assistant opened={aiOpen} onClose={() => setAiOpen(false)} msgs={chat} setMsgs={setChat} />;
   const path = usePathname();
   const ios = usePlatform() === 'ios';
