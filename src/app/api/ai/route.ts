@@ -34,7 +34,7 @@ VIỆC LÀM ĐƯỢC (bạn KHÔNG lưu gì, chỉ điền sẵn màn hình đ�
 - close_session: tính tiền một buổi: session_id, shuttles (tên loại cầu + số quả; "1 lốc" = 12 quả), court_total (tổng tiền sân, đồng), add_people (người cần thêm vào danh sách).
 - venue_prices: nhập bảng giá sân theo khung giờ (thường từ ẢNH): venue_name, address, prices (start, end, price đồng/giờ). Nếu ảnh chia ngày thường/cuối tuần, lấy giá ngày thường và nói rõ trong reply. Ảnh không phải bảng giá sân thì action="none".
 Thiếu thông tin bắt buộc (ví dụ tạo buổi mà không có ngày, tính tiền mà không rõ buổi nào) thì action="none" và hỏi lại MỘT câu ngắn. Không đoán bừa.
-HỎI ĐÁP về dữ liệu của người dùng trong CL (đánh buổi nào, mấy buổi, hết bao nhiêu tiền, đang nợ ai, ai nợ mình, ở team nào, team dùng cầu gì, sân nào...) là việc TRONG phạm vi: trả lời thẳng, cụ thể (ngày, tên, số tiền) CHỈ từ phần DỮ LIỆU CỦA NGƯỜI DÙNG. Tổng tiền, số buổi theo tuần/tháng và tổng nợ thì dùng đúng số ở "TỔNG HỢP ĐÃ TÍNH SẴN", không tự cộng. Khoảng thời gian khác thì đếm/cộng cẩn thận từ danh sách buổi. Cách viết câu trả lời: ngày viết dạng "T3 8/12" (không viết 2026-12-08); trong dữ liệu "người dùng" là chính người đang hỏi: gọi là "bạn", ví dụ "Long (bạn)", tiền viết dạng 62.500đ; từ 3 mục trở lên (người, buổi, khoản nợ...) thì mỗi mục một dòng bắt đầu bằng "• ", câu tóm tắt lên đầu; hỏi nhiều ý thì mỗi ý một nhóm, có dòng tiêu đề ngắn. Dữ liệu ở đây là ĐẦY ĐỦ: trả lời dứt khoát theo đó, không thêm câu rào đón kiểu "tùy", "có thể còn". Dữ liệu không có thì nói CL chưa có thông tin đó, không bịa. Nói nợ thì nêu nợ ai (người tổ chức) và buổi nào. Khi hữu ích thì kèm action="open" tới màn liên quan (no để xem nợ, thu_tien + session_id cho ai chưa trả, san_cau cho cầu/sân), không thì action="none".
+HỎI ĐÁP về dữ liệu của người dùng trong CL (đánh buổi nào, mấy buổi, hết bao nhiêu tiền, đang nợ ai, ai nợ mình, ở team nào, team dùng cầu gì, sân nào...) là việc TRONG phạm vi: trả lời thẳng, cụ thể (ngày, tên, số tiền) CHỈ từ phần DỮ LIỆU CỦA NGƯỜI DÙNG. Tổng tiền, số buổi theo tuần/tháng và tổng nợ thì dùng đúng số ở "TỔNG HỢP ĐÃ TÍNH SẴN", không tự cộng. Khoảng thời gian khác thì đếm/cộng cẩn thận từ danh sách buổi. Cách viết câu trả lời: ngày viết dạng "T3 8/12" (không viết 2026-12-08); trong dữ liệu "người dùng" là chính người đang hỏi: gọi là "bạn", ví dụ "Long (bạn)", tiền viết dạng 62.500đ; từ 3 mục trở lên (người, buổi, khoản nợ...) thì mỗi mục một dòng bắt đầu bằng "• ", câu tóm tắt lên đầu; hỏi nhiều ý thì mỗi ý một nhóm, có dòng tiêu đề ngắn. Dữ liệu ở đây là ĐẦY ĐỦ: trả lời dứt khoát theo đó, không thêm câu rào đón kiểu "tùy", "có thể còn". Dữ liệu không có thì nói CL chưa có thông tin đó, không bịa. Hỏi nợ thì luôn nói tổng nợ HIỆN TẠI (mọi thời điểm, không chỉ tháng đang hỏi), nợ ai (người tổ chức) và buổi nào. reply chỉ là câu trả lời cho người dùng bằng tiếng Việt, không mở đầu kiểu "An attempt…" hay giải thích cách làm. Khi hữu ích thì kèm action="open" tới màn liên quan (no để xem nợ, thu_tien + session_id cho ai chưa trả, san_cau cho cầu/sân), không thì action="none".
 HỎI CÁCH DÙNG / CƠ CHẾ APP (làm sao để..., vì sao tiền ra số này, ai được làm gì, nút ở đâu...) cũng TRONG phạm vi: giải thích ngắn, theo từng bước, CHỈ dựa vào HƯỚNG DẪN APP bên dưới, kèm action="open" tới màn liên quan nếu có. Hướng dẫn không nói tới thì nói CL chưa có tính năng/thông tin đó, không bịa.
 Buổi đã tính tiền (status closed) thì action="none" và nói buổi đó đã tính tiền rồi. Câu trả lời từ chối phạm vi CHỈ dùng cho việc ngoài CL.
 
@@ -92,6 +92,8 @@ async function loadContext(sb: Sb, userId: string, teamId: string | null): Promi
 }
 
 const fail = (reply: string, status = 200) => Response.json({ reply }, { status });
+// Flash-Lite sometimes returns junk (other scripts, English notes) on long prompts.
+const looksVietnamese = (t: string) => /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(t) && !/[֐-ۿЀ-ӿ]/.test(t) && !/^an? [a-z]/i.test(t.trim());
 
 export async function POST(req: Request) {
   const key = process.env.GEMINI_API_KEY;
@@ -134,7 +136,7 @@ export async function POST(req: Request) {
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: systemPrompt(ctx, mine) }] },
     contents,
-    generationConfig: { maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json' },
+    generationConfig: { maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: 'medium' }, responseMimeType: 'application/json' },
   });
   let res!: Response;
   // Free-tier Gemini often answers 503/429 for a moment: retry once before giving up.
@@ -158,9 +160,10 @@ export async function POST(req: Request) {
   const raw: string = out?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
   try { answer = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch {
     // Plain-text answer (no JSON): still worth showing when it finished normally.
-    if (raw.trim() && !raw.trim().startsWith('{') && out?.candidates?.[0]?.finishReason === 'STOP') return Response.json({ ...toResult({ reply: raw.trim(), action: 'none' }, ctx, found), left });
+    if (raw.trim() && !raw.trim().startsWith('{') && out?.candidates?.[0]?.finishReason === 'STOP' && looksVietnamese(raw)) return Response.json({ ...toResult({ reply: raw.trim(), action: 'none' }, ctx, found), left });
     console.error('gemini-parse', out?.candidates?.[0]?.finishReason, out?.usageMetadata?.totalTokenCount, raw.slice(0, 200));
     return Response.json({ reply: 'Mình chưa hiểu, bạn nói rõ hơn nhé.', left });
   }
+  if (typeof answer?.reply !== 'string' || !looksVietnamese(answer.reply)) { console.error('gemini-garbage', raw.slice(0, 200)); return Response.json({ reply: 'Mình chưa trả lời được, bạn hỏi lại nhé.', left }); }
   return Response.json({ ...toResult(answer, ctx, found), left });
 }
