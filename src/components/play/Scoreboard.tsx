@@ -18,8 +18,9 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const local = useRef(0);
+  const cur = useRef(score); // latest score, so quick taps in a row each add to the one before
   // Follow the live score from other phones, unless this phone just tapped (its own save is on the way).
-  useEffect(() => { if (Date.now() - local.current > 1500) setS(score); }, [score]);
+  useEffect(() => { if (Date.now() - local.current > 1500) { cur.current = score; setS(score); } }, [score]);
 
   // Landscape + screen on while watching. Android honours the lock in full screen; iPhone shows a hint.
   useEffect(() => {
@@ -40,10 +41,11 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
   const set = (a: number, b: number) => {
     local.current = Date.now();
     setErr('');
+    cur.current = [a, b];
     setS([a, b]);
     onScore(a, b);
   };
-  const add = (i: 0 | 1, d: number) => set(Math.max(s[0] + (i ? 0 : d), 0), Math.max(s[1] + (i ? d : 0), 0));
+  const add = (i: 0 | 1, d: number) => { const [a, b] = cur.current; set(Math.max(a + (i ? 0 : d), 0), Math.max(b + (i ? d : 0), 0)); };
   const finish = async () => {
     setBusy(true);
     const e = await onFinish(s[0], s[1]);
