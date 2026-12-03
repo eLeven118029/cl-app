@@ -26,12 +26,14 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
   useEffect(() => {
     let lock: { release: () => Promise<void> } | null = null;
     const el = document.documentElement;
+    el.classList.add('scoreboard');
     (async () => {
       try { await el.requestFullscreen?.(); } catch {}
       try { await (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'); } catch {}
       try { lock = await (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<typeof lock> } }).wakeLock?.request('screen') ?? null; } catch {}
     })();
     return () => {
+      el.classList.remove('scoreboard');
       lock?.release().catch(() => {});
       try { screen.orientation.unlock?.(); } catch {}
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

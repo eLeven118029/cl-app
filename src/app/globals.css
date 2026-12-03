@@ -32,6 +32,10 @@
      the page up and showed closed sheets parked below the screen. */
   overflow: clip;
 }
+/* The court scoreboard uses the whole screen, also on a phone turned sideways (wider than 480px). */
+html.scoreboard #app-root {
+  max-width: none;
+}
 .k-page {
   /* No rubber-band: on iPhone it dragged the navbar buttons down with the content.
      Pull-down reload is our own PullToRefresh. */
