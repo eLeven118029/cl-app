@@ -68,12 +68,13 @@ export async function loadMyData(sb: Sb, userId: string, today: string) {
   const [teams, regs, hosted] = await Promise.all([
     sb.from('team_members').select('role, teams(name, shuttles(name, tube_price, active), venues(name, address))').eq('user_id', userId),
     sb.from('registrations')
-      .select('sessions!inner(id, title, play_date, status, host_id, teams(name), venues(name), profiles(display_name), session_courts(label, start_min, end_min), session_cohosts(user_id)), charges(total), payments(amount, kind, status, method)')
+      .select('sessions!inner(id, title, play_date, status, host_id, teams(name), venues(name), profiles!sessions_host_id_fkey(display_name), session_courts(label, start_min, end_min), session_cohosts(user_id)), charges(total), payments(amount, kind, status, method)')
       .eq('user_id', userId).order('created_at', { ascending: false }).limit(60),
     sb.from('sessions')
       .select('play_date, title, teams(name), registrations(user_id, guest_name, name_override, profiles!registrations_user_id_fkey(display_name), charges(total), payments(amount, kind, status, method))')
       .eq('host_id', userId).eq('status', 'closed').order('play_date', { ascending: false }).limit(20),
   ]);
+  for (const r of [teams, regs, hosted]) if (r.error) console.error('ai-data', r.error.message);
   type T = { role: string; teams: Omit<MyTeam, 'role'> };
   type R = { sessions: { title: string; play_date: string; status: string; host_id: string; teams: { name: string }; venues: { name: string } | null; profiles: { display_name: string } | null;
     session_courts: MyGame['courts']; session_cohosts: { user_id: string }[] }; charges: { total: number } | { total: number }[] | null; payments: Pay[] };
