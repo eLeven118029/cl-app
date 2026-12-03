@@ -22,19 +22,25 @@ export const teamSize = (mode: PlayRound['mode']) => (mode === 'double' ? 2 : 1)
 const done = (r: PlayRound, team: string) => r.matches.filter((m) => m.status === 'done' && (m.team_a === team || m.team_b === team));
 const lastAt = (r: PlayRound, team: string) => done(r, team).reduce((t, m) => (m.ended_at && m.ended_at > t ? m.ended_at : t), '');
 
-/** Next matches to go on court, in the same order the server picks them (play_fill):
- *  teams that played least, then waited longest, then schedule order. One per court. */
+/** Next matches to go on court, in the order the server picks them (play_fill): teams that played
+ *  least, then waited longest, then schedule order. Matches whose teams are free come first; when
+ *  every team is on court it still shows what follows, so the waiting team knows it is next. */
 export function upcoming(r: PlayRound, n = Math.max(r.courts.length, 1)) {
   const busy = new Set(r.matches.filter((m) => m.status === 'playing').flatMap((m) => [m.team_a, m.team_b]));
-  const key = (m: PlayMatch) => [done(r, m.team_a).length + done(r, m.team_b).length, [lastAt(r, m.team_a), lastAt(r, m.team_b)].sort().at(-1)!, m.seq] as const;
+  const key = (m: PlayMatch) => [
+    Number(busy.has(m.team_a)) + Number(busy.has(m.team_b)),
+    done(r, m.team_a).length + done(r, m.team_b).length,
+    [lastAt(r, m.team_a), lastAt(r, m.team_b)].sort().at(-1)!, m.seq,
+  ] as const;
   const todo = r.matches.filter((m) => m.status === 'todo')
-    .sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1].localeCompare(y[1]) || x[2] - y[2]; });
+    .sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2]) || x[3] - y[3]; });
   const out: PlayMatch[] = [];
+  const picked = new Set<string>();
   for (const m of todo) {
     if (out.length >= n) break;
-    if (busy.has(m.team_a) || busy.has(m.team_b)) continue;
+    if (picked.has(m.team_a) || picked.has(m.team_b)) continue;
     out.push(m);
-    busy.add(m.team_a).add(m.team_b);
+    picked.add(m.team_a).add(m.team_b);
   }
   return out;
 }

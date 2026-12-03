@@ -19,6 +19,10 @@ test('next match: teams that played least, never one already on court', () => {
   // C/B busy; A,B played once → A–D (1 done) vs C–D: C busy. So A–D.
   expect(upcoming(r).map((x) => x.id)).toEqual(['ad']);
   expect(upcoming(round([m('ab', 'A', 'B', 1), m('cd', 'C', 'D', 2), m('ac', 'A', 'C', 3)], ['1', '2'])).map((x) => x.id)).toEqual(['ab', 'cd']);
+  // Everyone else on court: the waiting team still sees its next match.
+  const all = round([m('ab', 'A', 'B', 1, { status: 'playing' }), m('cd', 'C', 'D', 2, { status: 'playing' }), m('ea', 'E', 'A', 3), m('ac', 'A', 'C', 4)], ['1', '2']);
+  all.teams.push({ id: 'E', no: 5, members: [], removed: false });
+  expect(upcoming(all)[0].id).toBe('ea');
 });
 
 test('ranking: wins, then point difference, then head-to-head', () => {
