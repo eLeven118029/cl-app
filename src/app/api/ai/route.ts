@@ -11,29 +11,6 @@ export const preferredRegion = 'sin1';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 type Msg = { role: 'user' | 'assistant'; text: string };
 
-const S = (description?: string) => ({ type: 'STRING', ...(description ? { description } : {}) });
-const SCHEMA = {
-  type: 'OBJECT',
-  required: ['reply', 'action'],
-  properties: {
-    reply: { type: 'STRING', description: 'Câu trả lời ngắn cho người dùng, tối đa 2 câu' },
-    action: { type: 'STRING', enum: ['none', 'open', 'bank', 'create_session', 'create_poll', 'create_team', 'close_session', 'venue_prices'] },
-    screen: { type: 'STRING', enum: ['buoi', 'vote', 'team', 'san_cau', 'link', 'toi', 'no', 'ngan_hang', 'tao_team', 'session', 'thu_tien', 'nhat_ky'] },
-    session_id: S('id buổi lấy đúng từ danh sách buổi'),
-    bank_name: S(), bank_acc: S(), bank_holder: S(),
-    title: S(), date: S('YYYY-MM-DD'), start: S('HH:MM'), end: S('HH:MM'), venue_name: S(),
-    courts: { type: 'ARRAY', items: { type: 'OBJECT', required: ['label'], properties: { label: { type: 'STRING' }, start: S('HH:MM'), end: S('HH:MM') } } },
-    cohosts: { type: 'ARRAY', items: { type: 'STRING' } },
-    days: { type: 'ARRAY', items: { type: 'OBJECT', required: ['date'], properties: { date: { type: 'STRING' }, split: { type: 'BOOLEAN' } } } },
-    team_name: S(),
-    shuttles: { type: 'ARRAY', items: { type: 'OBJECT', required: ['name', 'qty'], properties: { name: { type: 'STRING' }, qty: { type: 'INTEGER' } } } },
-    court_total: { type: 'INTEGER', description: 'tổng tiền sân, đồng' },
-    add_people: { type: 'ARRAY', items: { type: 'STRING' } },
-    address: S(),
-    prices: { type: 'ARRAY', items: { type: 'OBJECT', required: ['start', 'end', 'price'], properties: { start: { type: 'STRING' }, end: { type: 'STRING' }, price: { type: 'INTEGER', description: 'đồng mỗi giờ' } } } },
-  },
-};
-
 const WD = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 const vnToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const calendar = () => Array.from({ length: 15 }, (_, i) => {
@@ -57,7 +34,7 @@ VIỆC LÀM ĐƯỢC (bạn KHÔNG lưu gì, chỉ điền sẵn màn hình đ�
 Thiếu thông tin bắt buộc (ví dụ tạo buổi mà không có ngày, tính tiền mà không rõ buổi nào) thì action="none" và hỏi lại MỘT câu ngắn. Không đoán bừa.
 Buổi đã tính tiền (status closed) thì action="none" và nói buổi đó đã tính tiền rồi. Câu trả lời từ chối phạm vi CHỈ dùng cho việc ngoài CL.
 
-ĐIỀN ĐỦ mọi chi tiết người dùng nói vào đúng trường, không bỏ trường nào. Ví dụ (ngày lấy theo LỊCH):
+CHỈ trả về MỘT object JSON gồm reply, action (none|open|bank|create_session|create_poll|create_team|close_session|venue_prices) và các trường của việc đó. ĐIỀN ĐỦ mọi chi tiết người dùng nói vào đúng trường, không bỏ trường nào. Ví dụ (ngày lấy theo LỊCH):
 - "Điền tk VCB [SỐ1] chủ Trần An" → {"reply":"...","action":"bank","bank_name":"Vietcombank","bank_acc":"[SỐ1]","bank_holder":"Trần An"}
 - "Tạo buổi thứ 7 18h-20h sân 1 và 2" → {"reply":"...","action":"create_session","date":"<ngày thứ 7>","start":"18:00","end":"20:00","courts":[{"label":"Sân 1"},{"label":"Sân 2"}]}
 - "Tính tiền buổi hôm qua 1 lốc VB, sân 300k, thêm Nam" → {"reply":"...","action":"close_session","session_id":"<id>","shuttles":[{"name":"VB","qty":12}],"court_total":300000,"add_people":["Nam"]}
@@ -152,7 +129,7 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt(ctx) }] },
         contents,
-        generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json', responseSchema: SCHEMA },
+        generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'low' }, responseMimeType: 'application/json' },
       }),
       signal: AbortSignal.timeout(25_000),
     });
