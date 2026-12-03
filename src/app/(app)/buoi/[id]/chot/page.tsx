@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, List, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
-import { ActionRow, Confirm, Footnote, SectionTitle } from '@/components/Sections';
+import { ActionRow, AiNote, Confirm, Footnote, SectionTitle } from '@/components/Sections';
+import { takeDraft } from '@/lib/ai';
+import { logAction } from '@/lib/share';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { fmt, split } from '@/lib/money';
@@ -39,7 +41,10 @@ function Stepper({ value, onChange, label }: { value: string; onChange: (v: stri
 export default function CloseSession() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data: d, loading } = useLoad(() => loadSession(id), [id]);
+  const { data: d, loading, reload } = useLoad(() => loadSession(id), [id]);
+  const [ai] = useState(() => takeDraft('close'));
+  const [toAdd, setToAdd] = useState<string[]>(ai?.addPeople ?? []);
+  const inited = useRef(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [courtK, setCourtK] = useState<Record<string, string>>({}); // court prices in thousands, as typed
   const [editPrices, setEditPrices] = useState(false);
@@ -47,17 +52,39 @@ export default function CloseSession() {
   const [askZero, setAskZero] = useState(false);
 
   useEffect(() => {
-    if (!d) return;
+    if (!d || inited.current) return; // set up once: a reload after adding someone keeps what was typed
+    inited.current = true;
     supabase.from('shuttles').select('*').eq('team_id', d.session.team_id).eq('active', true).order('name').then(({ data }) => {
       const team = (data as Shuttle[]) ?? [];
       // Reopened session keeps its own snapshot; otherwise start from team prices.
       setLines(team.map((s) => {
         const prev = d.shuttlesUsed.find((u) => u.shuttle_id === s.id);
-        return { shuttle_id: s.id, name: s.name, tube_price: prev?.tube_price ?? s.tube_price, qty: prev ? String(prev.qty) : '', image: shuttleImg(s.image_path) };
+        const aiQty = ai?.qty[s.id];
+        return { shuttle_id: s.id, name: s.name, tube_price: prev?.tube_price ?? s.tube_price, qty: aiQty ? String(aiQty) : prev ? String(prev.qty) : '', image: shuttleImg(s.image_path) };
       }));
     });
-    setCourtK(Object.fromEntries(d.courts.map((c) => [c.id!, toK(c.actual_price ?? c.est_price)])));
-  }, [d]);
+    const base = d.courts.map((c) => c.actual_price ?? c.est_price);
+    const total = ai?.courtTotal;
+    // Court total said to the assistant: split over the courts in proportion to their estimates, in whole thousands.
+    let prices = base;
+    if (total && d.courts.length) {
+      const sum = base.reduce((a, b) => a + b, 0);
+      prices = base.map((b) => Math.round((sum ? (total * b) / sum : total / base.length) / 1000) * 1000);
+      prices[prices.length - 1] += total - prices.reduce((a, b) => a + b, 0);
+      setEditPrices(true);
+    }
+    setCourtK(Object.fromEntries(d.courts.map((c, i) => [c.id!, toK(prices[i])])));
+  }, [d, ai]);
+
+  const addGuest = async (name: string) => {
+    if (!d) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error } = await supabase.from('registrations').insert({ guest_name: name, session_id: d.session.id, added_by: user!.id, is_walkin: d.session.status !== 'open' });
+    if (error) return;
+    await logAction(d.session.team_id, d.session.id, 'add_person', { name });
+    setToAdd((xs) => xs.filter((x) => x !== name));
+    reload();
+  };
 
   const courtSum = useMemo(() => d?.courts.reduce((t, c) => t + parseK(courtK[c.id!] ?? ''), 0) ?? 0, [d, courtK]);
   const share = split(d?.regs.length ?? 0, lines.map((l) => ({ tube_price: l.tube_price, qty: Number(l.qty) || 0 })), courtSum);
@@ -78,6 +105,13 @@ export default function CloseSession() {
   return (
     <Page className="pb-[calc(env(safe-area-inset-bottom)+230px)]">
       <Navbar title="Tính tiền" left={<BackButton onClick={back} />} />
+      {ai && <AiNote verb="Tính tiền" />}
+      {ai?.courtTotal && !d.courts.length && <p className="mx-4 mt-2 text-[15px] text-amber-800">Buổi này chưa có sân nên chưa ghi được tiền sân {fmt(ai.courtTotal)}. Thêm sân ở trang buổi trước nhé.</p>}
+      {toAdd.length > 0 && (
+        <List strong inset dividers>
+          {toAdd.map((n) => <ActionRow key={n} onClick={() => addGuest(n)}>Thêm {n} vào danh sách</ActionRow>)}
+        </List>
+      )}
 
       <SectionTitle>Số quả đã dùng</SectionTitle>
       {lines.length === 0 && <p className="px-4 text-[15px] text-amber-800">Team chưa có loại cầu nào. Nhờ quản trị thêm ở tab Team, mục Sân và cầu.</p>}

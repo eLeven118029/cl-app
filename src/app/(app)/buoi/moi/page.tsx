@@ -12,7 +12,8 @@ import { autoTitle, fromHHMM, toHHMM } from '@/lib/format';
 import { logAction } from '@/lib/share';
 import type { Member, Venue } from '@/lib/types';
 import PickerRow from '@/components/PickerRow';
-import { FieldError, Footnote, SectionTitle, TimeSelect } from '@/components/Sections';
+import { AiNote, FieldError, Footnote, SectionTitle, TimeSelect } from '@/components/Sections';
+import { takeDraft } from '@/lib/ai';
 import { IconCheck } from '@/components/Icons';
 import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components/CourtsEditor';
 
@@ -48,6 +49,7 @@ function NewSession() {
   const [members, setMembers] = useState<Member[]>([]);
   const [voters, setVoters] = useState<{ user_id: string | null; guest_name: string | null; guest_device: string | null }[]>([]);
   const [prefilled, setPrefilled] = useState(false);
+  const [ai] = useState(() => takeDraft('session'));
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const teamId = team!.id;
@@ -61,7 +63,20 @@ function NewSession() {
         .neq('status', 'cancelled').order('play_date', { ascending: false }).limit(1).maybeSingle(),
     ]).then(([v, { data: last }]) => {
       setVenues(v);
-      if (!last) { if (v.length === 1) setVenueId(v[0].id); return; }
+      // What the assistant heard goes on top of the last session's setup.
+      const applyAi = () => {
+        if (!ai) return;
+        if (ai.date && !fromOption) setDate(ai.date);
+        if (ai.start) setStart(ai.start);
+        if (ai.end) setEnd(ai.end);
+        if (ai.venueId) setVenueId(ai.venueId);
+        if (ai.courts) setCourts(ai.courts);
+        else if (ai.venueId && ai.venueId !== last?.venue_id) setCourts([]);
+        if (ai.cohosts) setCohosts(ai.cohosts);
+        if (ai.title) { setTitle(ai.title); setTitleEdited(true); }
+        setPrefilled(false);
+      };
+      if (!last) { if (v.length === 1) setVenueId(v[0].id); applyAi(); return; }
       const cs = (last.session_courts as { start_min: number; end_min: number }[]);
       const s = last.start_min ?? (cs.length ? Math.min(...cs.map((c) => c.start_min)) : null);
       const e = last.end_min ?? (cs.length ? Math.max(...cs.map((c) => c.end_min)) : null);
@@ -76,8 +91,9 @@ function NewSession() {
         if (['60', '180', '1440'].includes(String(before))) setLock(String(before) as '60');
       }
       setPrefilled(true);
+      applyAi();
     });
-  }, [teamId, fromOption, user]);
+  }, [teamId, fromOption, user, ai]);
 
   // Created from a poll option: use its date and carry the voters over.
   useEffect(() => {
@@ -139,6 +155,7 @@ function NewSession() {
       <Navbar title="Tạo buổi" left={<BackButton onClick={() => router.back()} />}
         right={<GlassButton prominent className="mr-2" disabled={busy || !title.trim()} onClick={create}>Tạo</GlassButton>} />
 
+      {ai && <AiNote verb="Tạo" />}
       {voters.length > 0 && <p className="px-8 pt-3 text-[15px] text-black/60">{voters.length} người đã vote sẽ có sẵn trong danh sách.</p>}
       {prefilled && (
         <div className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-xl bg-primary/10 pl-4 pr-1">

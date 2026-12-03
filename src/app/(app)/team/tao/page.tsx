@@ -4,12 +4,14 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { List, ListInput, Navbar, Page } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { Footnote } from '@/components/Sections';
+import { AiNote, Footnote } from '@/components/Sections';
+import { takeDraft } from '@/lib/ai';
 import { supabase, errorText } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 
 export default function CreateTeam() {
-  const [name, setName] = useState('');
+  const [ai] = useState(() => takeDraft('team'));
+  const [name, setName] = useState(ai?.name ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const { reload, setTeamId } = useApp();
@@ -28,6 +30,7 @@ export default function CreateTeam() {
     <Page>
       <Navbar title="Tạo team" left={<BackButton onClick={() => router.back()} />}
         right={<GlassButton prominent className="mr-2" disabled={!name.trim() || busy} onClick={create}>Tạo</GlassButton>} />
+      {ai && <AiNote verb="Tạo" />}
       <List strong inset>
         <ListInput label="Tên team" placeholder="Ví dụ: Hội C3" value={name} onChange={(e) => setName(e.target.value)} error={err} />
       </List>

@@ -70,13 +70,15 @@ export const SheetAction = ({ children, onClick, disabled }: { children: React.R
 
 /** The one bottom sheet of the app: grey grouped background, header with grabber, rendered at app
  *  level so a sheet opened from inside another sheet covers it fully. */
-export function AppSheet({ opened, onClose, title, cancelLabel, action, children }: {
+export function AppSheet({ opened, onClose, title, cancelLabel, action, children, className = 'max-h-[90%]' }: {
   opened: boolean; onClose: () => void; title: string; cancelLabel?: string; action?: React.ReactNode; children: React.ReactNode;
+  /** Height; the chat sheet uses a fixed height so its input stays at the bottom. */
+  className?: string;
 }) {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   useEffect(() => setRoot(document.getElementById('app-root')), []);
   const sheet = (
-    <Sheet opened={opened} onBackdropClick={onClose} className="pb-safe w-full max-h-[90%] overflow-auto overscroll-contain !bg-[#f2f2f7] rounded-t-[14px]">
+    <Sheet opened={opened} onBackdropClick={onClose} className={`pb-safe w-full ${className} overflow-auto overscroll-contain !bg-[#f2f2f7] rounded-t-[14px]`}>
       <SheetHeader title={title} onCancel={onClose} cancelLabel={cancelLabel} action={action} />
       {children}
       <div className="h-4" />
@@ -144,3 +146,8 @@ export function EmptyState({ icon, title, text, action }: {
     </div>
   );
 }
+
+/** Shown on a screen the AI assistant opened with fields filled in: nothing is saved until the user taps the button. */
+export const AiNote = ({ verb }: { verb: string }) => (
+  <p className="mx-4 mt-3 rounded-xl bg-primary/10 px-4 py-2.5 text-[15px]">Trợ lý đã điền sẵn. Kiểm tra lại rồi bấm <b>{verb}</b>.</p>
+);

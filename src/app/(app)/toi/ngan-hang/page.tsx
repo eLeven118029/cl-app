@@ -7,16 +7,18 @@ import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { BANKS } from '@/lib/vietqr';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { FieldError, Footnote } from '@/components/Sections';
+import { AiNote, FieldError, Footnote } from '@/components/Sections';
+import { takeDraft } from '@/lib/ai';
 import PickerRow from '@/components/PickerRow';
 
 /** Bank account used to build the VietQR when this person hosts. */
 export default function BankAccount() {
   const { user, profile, reload } = useApp();
   const router = useRouter();
-  const [bin, setBin] = useState(profile?.bank_bin ?? '');
-  const [acc, setAcc] = useState(profile?.bank_acc ?? '');
-  const [holder, setHolder] = useState(profile?.bank_holder ?? '');
+  const [ai] = useState(() => takeDraft('bank'));
+  const [bin, setBin] = useState(ai?.bin || profile?.bank_bin || '');
+  const [acc, setAcc] = useState(ai?.acc || profile?.bank_acc || '');
+  const [holder, setHolder] = useState(ai?.holder || profile?.bank_holder || '');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -37,6 +39,7 @@ export default function BankAccount() {
     <Page>
       <Navbar title="Tài khoản nhận tiền" left={<BackButton onClick={() => router.back()} />}
         right={<GlassButton prominent className="mr-2" disabled={busy} onClick={save}>Lưu</GlassButton>} />
+      {ai && <AiNote verb="Lưu" />}
       <List strong inset dividers>
         <PickerRow label="Ngân hàng" value={bin} placeholder="Chọn" onChange={setBin}
           options={BANKS.map(([value, label]) => ({ value, label }))} />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -24,6 +24,8 @@ const ROLE: Record<Role, string> = { admin: 'Quản trị', host: 'Tạo buổi'
 export default function TeamPage() {
   const { team, user, profile } = useApp();
   const [tab, setTab] = useState<'members' | 'courts'>('members');
+  // The assistant links here with ?tab=courts.
+  useEffect(() => { if (new URLSearchParams(location.search).get('tab') === 'courts') setTab('courts'); }, []);
   const isAdmin = team?.role === 'admin';
   const router = useRouter();
   const teamId = team!.id;

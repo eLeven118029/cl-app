@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { List, ListInput, ListItem, Navbar, Page, Toggle } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { FieldError, Footnote, SectionTitle } from '@/components/Sections';
+import { AiNote, FieldError, Footnote, SectionTitle } from '@/components/Sections';
+import { takeDraft } from '@/lib/ai';
 import { IconCheck } from '@/components/Icons';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
@@ -18,9 +19,11 @@ const next14 = () => Array.from({ length: 14 }, (_, i) => iso(new Date(Date.now(
 export default function NewPoll() {
   const { team, user } = useApp();
   const router = useRouter();
-  const [title, setTitle] = useState('Tuần này đánh ngày nào?');
-  const [days, setDays] = useState<string[]>([]);
-  const [split, setSplit] = useState<Record<string, boolean>>({});
+  const [ai] = useState(() => takeDraft('poll'));
+  const [title, setTitle] = useState(ai?.title || 'Tuần này đánh ngày nào?');
+  // The day list covers the next 14 days; an AI date outside it is dropped.
+  const [days, setDays] = useState<string[]>(() => (ai?.days ?? []).map((d) => d.date).filter((d) => next14().includes(d)).sort());
+  const [split, setSplit] = useState<Record<string, boolean>>(() => Object.fromEntries((ai?.days ?? []).map((d) => [d.date, d.split])));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -45,6 +48,7 @@ export default function NewPoll() {
     <Page className="pb-10">
       <Navbar title="Vote lịch" left={<BackButton onClick={() => router.back()} />}
         right={<GlassButton prominent className="mr-2" disabled={busy || !days.length || !title.trim()} onClick={create}>Tạo</GlassButton>} />
+      {ai && <AiNote verb="Tạo" />}
       <List strong inset>
         <ListInput label="Câu hỏi" value={title} onChange={(e) => setTitle(e.target.value)} />
       </List>

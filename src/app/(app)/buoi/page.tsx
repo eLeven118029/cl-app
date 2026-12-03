@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -42,6 +42,8 @@ export default function SessionsPage() {
   const { team, user } = useApp();
   const router = useRouter();
   const [tab, setTab] = useState<'sessions' | 'polls'>('sessions');
+  // The assistant links here with ?tab=polls.
+  useEffect(() => { if (new URLSearchParams(location.search).get('tab') === 'polls') setTab('polls'); }, []);
   const [newOpen, setNewOpen] = useState(false);
   const host = canHost(team?.role);
   const teamId = team!.id;

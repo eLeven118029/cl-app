@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, List, ListInput, Navbar, Page } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { Confirm, DangerRow, FieldError, Footnote, SectionTitle, TimeSelect } from '@/components/Sections';
+import { AiNote, Confirm, DangerRow, FieldError, Footnote, SectionTitle, TimeSelect } from '@/components/Sections';
+import { takeDraft } from '@/lib/ai';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { fromHHMM, parseK, toHHMM, toK } from '@/lib/format';
@@ -27,16 +28,22 @@ export default function VenueEdit() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [askDelete, setAskDelete] = useState(false);
+  const [ai] = useState(() => takeDraft('venue'));
+  const aiRows = ai?.prices.map((p) => ({ start: p.start, end: p.end, price: toK(p.price) }));
 
   useEffect(() => {
+    if (aiRows) setRows(aiRows);
+    if (ai?.name) setName(ai.name);
+    if (ai?.address) setAddress(ai.address);
     if (isNew) return;
     supabase.from('venues').select('*, venue_prices(*)').eq('id', id).single().then(({ data }) => {
       if (!data) return;
       setName(data.name); setAddress(data.address ?? ''); setMaps(data.maps_url ?? '');
       setRows([...data.venue_prices].sort((a, b) => a.start_min - b.start_min)
         .map((p) => ({ start: toHHMM(p.start_min), end: toHHMM(p.end_min), price: toK(p.price_per_hour) })));
+      if (aiRows) setRows(aiRows); // the price table read from the photo replaces the saved one
     });
-  }, [id, isNew]);
+  }, [id, isNew]); // eslint-disable-line react-hooks/exhaustive-deps -- ai is read once
 
   const validate = () => {
     if (!name.trim()) return 'Nhập tên sân.';
@@ -77,6 +84,7 @@ export default function VenueEdit() {
     <Page className="pb-10">
       <Navbar title={isNew ? 'Thêm địa điểm' : 'Sửa địa điểm'} left={<BackButton onClick={() => router.back()} />}
         right={<GlassButton prominent className="mr-2" disabled={busy} onClick={save}>Lưu</GlassButton>} />
+      {ai && <AiNote verb="Lưu" />}
       <List strong inset>
         <ListInput label="Tên sân" placeholder="Sân cầu lông Hoàng Mai" value={name} onChange={(e) => setName(e.target.value)} />
         <ListInput label="Địa chỉ" placeholder="Số nhà, đường, quận" value={address} onChange={(e) => setAddress(e.target.value)} />

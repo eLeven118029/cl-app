@@ -45,3 +45,9 @@ export const IconUserFill = filled(<>
   <circle cx="12" cy="12" r="10" />
   <g fill="#fff"><circle cx="12" cy="9.6" r="3.5" /><path d="M5.9 18.3c1.3-2.2 3.5-3.5 6.1-3.5s4.8 1.3 6.1 3.5A8.9 8.9 0 0 1 12 21a8.9 8.9 0 0 1-6.1-2.7Z" /></g>
 </>);
+
+/** sparkles: AI assistant */
+export const IconSparkle = filled(<><path d="M10 2.5c.3 0 .5.2.6.5l1 3.4a5 5 0 0 0 3.4 3.4l3.4 1c.3.1.5.3.5.6s-.2.5-.5.6l-3.4 1a5 5 0 0 0-3.4 3.4l-1 3.4a.6.6 0 0 1-1.2 0l-1-3.4a5 5 0 0 0-3.4-3.4l-3.4-1a.6.6 0 0 1 0-1.2l3.4-1a5 5 0 0 0 3.4-3.4l1-3.4c.1-.3.3-.5.6-.5Z" /><path d="M18.5 1.5c.2 0 .3.1.4.3l.4 1.3c.2.6.6 1 1.2 1.2l1.3.4a.4.4 0 0 1 0 .8l-1.3.4c-.6.2-1 .6-1.2 1.2l-.4 1.3a.4.4 0 0 1-.8 0l-.4-1.3c-.2-.6-.6-1-1.2-1.2l-1.3-.4a.4.4 0 0 1 0-.8l1.3-.4c.6-.2 1-.6 1.2-1.2l.4-1.3c.1-.2.2-.3.4-.3Z" /></>);
+export const IconPhoto = svg(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="m21 16-5-5-8 8" /></>);
+export const IconArrowUp = svg(<path d="M12 19V5M6 11l6-6 6 6" />);
+export const IconClose = svg(<path d="M6 6l12 12M18 6 6 18" />);

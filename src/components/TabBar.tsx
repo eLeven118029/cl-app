@@ -6,7 +6,8 @@ import { usePathname } from 'next/navigation';
 import { Tabbar, TabbarLink } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
 import { myLines } from '@/lib/debts';
-import { IconCalendarFill, IconTeamFill, IconUserFill } from './Icons';
+import { IconCalendarFill, IconSparkle, IconTeamFill, IconUserFill } from './Icons';
+import Assistant, { type ChatMsg } from './Assistant';
 import { usePlatform } from './KonstaRoot';
 
 const TABS = [
@@ -19,8 +20,12 @@ const TABS = [
 const FORMS = [/^\/buoi\/moi/, /^\/vote\/moi/, /\/chot$/, /^\/team\/(san|cau|tao|link)/, /^\/toi\/ngan-hang/];
 export const hidesTabBar = (path: string) => FORMS.some((r) => r.test(path));
 
-/** iOS: floating glass capsule (iOS 27). Android: standard Material tab bar. "Của tôi" shows how many sessions you still owe. */
+/** iOS: floating glass capsule with the assistant as a separate round button on the right (iOS 26+ "3 + 1").
+ *  Android: standard Material tab bar with the assistant as a 4th item. "Của tôi" shows how many sessions you still owe. */
 export default function TabBar() {
+  const [aiOpen, setAiOpen] = useState(false);
+  const [chat, setChat] = useState<ChatMsg[]>([]); // kept while the app is open, also across tabs
+  const assistant = <Assistant opened={aiOpen} onClose={() => setAiOpen(false)} msgs={chat} setMsgs={setChat} />;
   const path = usePathname();
   const ios = usePlatform() === 'ios';
   const { user } = useApp();
@@ -31,7 +36,7 @@ export default function TabBar() {
     myLines(user.id).then((ls) => setOwe(ls.filter((l) => l.balance > 0 && !l.claimed && l.session.host_id !== user.id).length));
   }, [user, path]);
 
-  if (hidesTabBar(path)) return null;
+  if (hidesTabBar(path)) return assistant;
 
   const badge = (href: string) => (href === '/toi' && owe > 0
     ? <span aria-label={`${owe} buổi cần trả`} className="absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-semibold leading-[18px] text-center tabular">{owe}</span>
@@ -39,18 +44,23 @@ export default function TabBar() {
 
   if (!ios) {
     return (
-      <Tabbar labels icons className="left-0 bottom-0 fixed">
-        {TABS.map(({ href, label, Icon }) => (
-          <TabbarLink key={href} active={path.startsWith(href)} component={Link} linkProps={{ href }}
-            icon={<span className="relative inline-block"><Icon />{badge(href)}</span>} label={label} />
-        ))}
-      </Tabbar>
+      <>
+        <Tabbar labels icons className="left-0 bottom-0 fixed">
+          {TABS.map(({ href, label, Icon }) => (
+            <TabbarLink key={href} active={path.startsWith(href)} component={Link} linkProps={{ href }}
+              icon={<span className="relative inline-block"><Icon />{badge(href)}</span>} label={label} />
+          ))}
+          <TabbarLink active={aiOpen} onClick={() => setAiOpen(true)} icon={<IconSparkle />} label="Trợ lý" />
+        </Tabbar>
+        {assistant}
+      </>
     );
   }
 
   return (
-    <nav aria-label="Điều hướng chính" className="fixed z-30 left-4 right-4 bottom-[calc(env(safe-area-inset-bottom)+8px)]">
-      <div className="glass flex h-16 rounded-full p-1">
+    <>
+    <nav aria-label="Điều hướng chính" className="fixed z-30 left-4 right-4 bottom-[calc(env(safe-area-inset-bottom)+8px)] flex items-center gap-3">
+      <div className="glass flex flex-1 h-16 rounded-full p-1">
         {TABS.map(({ href, label, Icon }) => {
           const active = path.startsWith(href);
           return (
@@ -66,6 +76,12 @@ export default function TabBar() {
           );
         })}
       </div>
+      <button type="button" aria-label="Trợ lý" onClick={() => setAiOpen(true)}
+        className="glass shrink-0 w-16 h-16 rounded-full grid place-items-center text-primary active:scale-95 transition-transform">
+        <IconSparkle className="w-7 h-7" />
+      </button>
     </nav>
+    {assistant}
+    </>
   );
 }
