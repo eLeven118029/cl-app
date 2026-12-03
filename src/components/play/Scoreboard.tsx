@@ -84,8 +84,8 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
         </div>
       )}
       <Confirm opened={ask === 'reset'} onClose={() => setAsk(null)} title="Đấu lại từ 0–0?" confirmLabel="Đấu lại" onConfirm={() => { setErr(''); set(0, 0); }} />
-      <Confirm opened={ask === 'finish'} onClose={() => setAsk(null)} title={`Kết thúc ${s[0]}–${s[1]}?`} confirmLabel="Kết thúc"
-        text="Sân này sẽ gọi trận tiếp theo." onConfirm={finish} />
+      <Confirm opened={ask === 'finish'} onClose={() => setAsk(null)} title="Kết thúc set?" confirmLabel="Kết thúc"
+        text={`${teamA} ${s[0]} – ${s[1]} ${teamB}. Sân này sẽ gọi trận tiếp theo.`} onConfirm={finish} />
     </div>,
     document.getElementById('app-root') ?? document.body,
   );

@@ -415,8 +415,9 @@ function AddPeopleSheet({ opened, onClose, b, userId, onDone }: { opened: boolea
   const [guest, setGuest] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState('');
   useEffect(() => {
-    if (!opened) return;
+    if (!opened) { setDone(''); return; }
     (async () => {
       const { data: s } = await supabase.from('sessions').select('team_id, registrations(user_id)').eq('id', b.session.id).single();
       if (!s) return;
@@ -435,6 +436,7 @@ function AddPeopleSheet({ opened, onClose, b, userId, onDone }: { opened: boolea
     setBusy(false);
     if (error) return setErr('Không thêm được, thử lại nhé.');
     setErr('');
+    setDone(what);
     if (teamId) logAction(teamId, b.session.id, 'add_person', { name: what });
     await onDone();
   };
@@ -443,6 +445,7 @@ function AddPeopleSheet({ opened, onClose, b, userId, onDone }: { opened: boolea
   return (
     <AppSheet opened={opened} onClose={onClose} title="Thêm người" cancelLabel="Xong">
       <p className="px-8 pt-3 text-[13px] leading-snug text-black/60">Người được thêm vào buổi sẽ chia tiền như người đến thêm. Sau đó vào Sửa đội để xếp họ vào đội.</p>
+      {done && <p role="status" className="mx-4 mt-3 rounded-xl bg-primary/10 px-4 py-2.5 text-[15px]">Đã thêm <b>{done}</b>. Xong thì vào Sửa đội để xếp vào đội.</p>}
       {absent.length > 0 && (
         <>
           <SectionTitle>Đã đăng ký, chưa có mặt</SectionTitle>
