@@ -60,8 +60,9 @@ export default function CourtPage() {
   return <Court b={b} reload={load} exit={exit} userId={user?.id ?? null} />;
 }
 
+/** The app frame is pinned to the screen (globals.css), so this screen scrolls inside itself. */
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-dvh bg-[#f2f2f7]">{children}</div>;
+  return <div className="h-full overflow-y-auto overscroll-y-none bg-[#f2f2f7]">{children}</div>;
 }
 
 /** Slim dark-green bar: one button on the left, title + one line under it. */
