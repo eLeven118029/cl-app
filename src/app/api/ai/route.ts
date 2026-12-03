@@ -6,6 +6,8 @@ import { maskNumbers, toResult, type AiAnswer, type AiContext, type Role } from 
 // Gemini reads the request and fills a fixed JSON shape; lib/ai.ts checks it against real data.
 export const maxDuration = 30;
 
+// Gemini refuses Hong Kong (the app's default region), so this route runs in Singapore.
+export const preferredRegion = 'sin1';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 type Msg = { role: 'user' | 'assistant'; text: string };
 
