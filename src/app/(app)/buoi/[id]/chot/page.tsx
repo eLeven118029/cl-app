@@ -20,7 +20,9 @@ import type { Shuttle } from '@/lib/types';
 /** isNew: typed here, not one of the team's shuttle types (admin may save it to the team, else admins get a suggestion). */
 type Line = { shuttle_id: string | null; name: string; tube_price: number; qty: string; image: string | null; isNew?: boolean };
 const field = 'ios-field tabular text-right';
-const chip = 'h-9 px-3 rounded-full bg-black/[0.06] text-[15px] font-medium active:bg-black/10';
+const chip = 'h-11 px-2 rounded-xl bg-black/[0.06] text-[15px] font-medium whitespace-nowrap active:bg-black/10';
+/** 90 → "1 giờ 30 phút" */
+const dur = (m: number) => [Math.floor(m / 60) && `${Math.floor(m / 60)} giờ`, m % 60 && `${m % 60} phút`].filter(Boolean).join(' ');
 
 /** − 12 + : iOS stepper with a typeable number in the middle, plus "+1 lốc" because people count tubes at the court. */
 function Stepper({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
@@ -60,7 +62,6 @@ export default function CloseSession() {
   const [courtK, setCourtK] = useState<Record<string, string>>({}); // court prices in thousands, as typed
   const [courtEnd, setCourtEnd] = useState<Record<string, number>>({}); // end time, when booked longer or shorter
   const [noPrice, setNoPrice] = useState<Record<string, boolean>>({}); // added hours the venue's table has no price for
-  const [otherTime, setOtherTime] = useState<string | null>(null);
   const [editPrices, setEditPrices] = useState(false);
   const [courtPayers, setCourtPayers] = useState<string[]>([]);
   const [shuttlePayers, setShuttlePayers] = useState<string[]>([]);
@@ -139,7 +140,7 @@ export default function CloseSession() {
     if (end <= c.start_min || end === old) return;
     const diff = end > old ? courtPrice(slots, old, end) : courtPrice(slots, end, old);
     setCourtEnd({ ...courtEnd, [c.id!]: end });
-    if (diff === null) { setNoPrice({ ...noPrice, [c.id!]: true }); return; }
+    if (diff === null) { setNoPrice({ ...noPrice, [c.id!]: end !== c.end_min }); return; }
     setNoPrice({ ...noPrice, [c.id!]: false });
     setCourtK({ ...courtK, [c.id!]: toK(Math.max(0, parseK(courtK[c.id!] ?? '') + (end > old ? diff : -diff))) });
   };
@@ -199,35 +200,45 @@ export default function CloseSession() {
       {d.courts.length > 0 && (
         <>
           <SectionTitle>Tiền sân</SectionTitle>
-          <div className="mx-4 space-y-2">
+          <div className="mx-4 rounded-2xl bg-white divide-y divide-black/10 overflow-hidden">
             {d.courts.map((c) => {
               const end = endOf(c);
+              const delta = end - c.end_min;
               return (
-                <div key={c.id} className="rounded-2xl bg-white p-3 space-y-2">
-                  <div className="flex items-center gap-2">
+                <div key={c.id} className="px-4 py-3 space-y-3">
+                  <div className="flex items-center gap-3">
                     <div className="flex-1 min-w-0">
                       <p className="text-[17px] font-semibold truncate">{c.label}</p>
-                      <p className={`text-[15px] tabular ${end !== c.end_min ? 'text-primary font-medium' : 'text-black/60'}`}>
-                        {toHHMM(c.start_min)}–{toHHMM(end)}{end !== c.end_min ? ` (đặt ${end > c.end_min ? 'thêm' : 'bớt'} ${Math.abs(end - c.end_min)} phút)` : ''}
-                      </p>
+                      <p className="text-[15px] tabular text-black/60 whitespace-nowrap">{toHHMM(c.start_min)}–{toHHMM(end)}</p>
                     </div>
-                    <input inputMode="numeric" aria-label={`Tiền ${c.label}, nghìn đồng`} value={courtK[c.id!] ?? ''}
-                      onChange={(e) => { setCourtK({ ...courtK, [c.id!]: e.target.value.replace(/\D/g, '') }); setNoPrice({ ...noPrice, [c.id!]: false }); }}
-                      className={`${field} w-20`} /><span className="text-black/60">nghìn</span>
+                    <label className="shrink-0 flex items-center gap-1.5">
+                      <input inputMode="numeric" aria-label={`Tiền ${c.label}, nghìn đồng`} value={courtK[c.id!] ?? ''}
+                        onChange={(e) => { setCourtK({ ...courtK, [c.id!]: e.target.value.replace(/\D/g, '') }); setNoPrice({ ...noPrice, [c.id!]: false }); }}
+                        className={`${field} w-24`} />
+                      <span className="text-[15px] text-black/60">nghìn</span>
+                    </label>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="grid grid-cols-3 gap-2">
                     <button type="button" className={chip} onClick={() => setEnd(c, end + 30)}>+30 phút</button>
                     <button type="button" className={chip} onClick={() => setEnd(c, end + 60)}>+1 giờ</button>
-                    {otherTime === c.id
-                      ? <TimeSelect label={`Giờ kết thúc ${c.label}`} value={toHHMM(end)} onChange={(v) => setEnd(c, fromHHMM(v))} className="w-24" />
-                      : <button type="button" className={chip} onClick={() => setOtherTime(c.id!)}>Giờ khác</button>}
+                    {/* Native time wheel under a chip that reads "Đến 21:30" */}
+                    <span className={`${chip} relative grid place-items-center tabular`}>
+                      Đến {toHHMM(end)}
+                      <TimeSelect label={`Giờ kết thúc ${c.label}`} value={toHHMM(end)} onChange={(v) => setEnd(c, fromHHMM(v))} className="absolute inset-0 w-full h-full opacity-0" />
+                    </span>
                   </div>
-                  {noPrice[c.id!] && <p className="rounded-xl bg-amber-100 px-3 py-2 text-[15px] text-amber-900">Giờ đặt thêm chưa có trong bảng giá sân. Sửa lại tiền sân ở ô bên trên nhé.</p>}
+                  {delta !== 0 && (
+                    <div className="flex items-center justify-between gap-2 -mt-1">
+                      <p className="text-[15px] font-medium text-primary">{delta > 0 ? 'Đặt thêm' : 'Bớt'} {dur(Math.abs(delta))}</p>
+                      <button type="button" onClick={() => setEnd(c, c.end_min)} className="h-11 -mr-2 px-2 text-[15px] text-black/60 active:opacity-60">Về giờ cũ</button>
+                    </div>
+                  )}
+                  {noPrice[c.id!] && <p className="rounded-xl bg-amber-100 px-3 py-2 text-[15px] text-amber-900">Bảng giá sân chưa có giờ này nên tiền sân chưa tự cộng. Sửa ở ô tiền bên trên nhé.</p>}
                 </div>
               );
             })}
           </div>
-          <Footnote>Đặt thêm giờ ở sân thì bấm +30 phút / +1 giờ, tiền sân tự cộng theo bảng giá. Chỉ đổi cho buổi này.</Footnote>
+          <Footnote>Đặt thêm giờ ở sân thì bấm +30 phút hoặc +1 giờ, tiền sân tự cộng theo bảng giá. Chỉ đổi cho buổi này.</Footnote>
         </>
       )}
 
@@ -256,16 +267,25 @@ export default function CloseSession() {
 
       {/* Live summary, pinned at the bottom (the tab bar is hidden on this screen) */}
       <div className="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20 glass rounded-[28px] p-4 space-y-3">
-        <div className="flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[15px] text-black/60 tabular">{d.regs.length} người · {totalQty} quả cầu · sân {fmt(courtSum)}</p>
-            {one ? <p className="text-[15px] text-black/60 tabular">Mỗi người: cầu {fmt(one.shuttle)} + sân {fmt(one.court)}</p>
-              : groups.slice(0, 3).map((g) => (
-                <p key={g.total} className="text-[15px] tabular truncate"><span className="text-black/60">{names(g.ids.map(nameOf))}:</span> <span className="font-semibold">{fmt(g.total)}</span></p>
-              ))}
+        {one ? (
+          <div>
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-[17px] font-semibold">Mỗi người</p>
+              <p className="tabular"><span className="text-[28px] font-bold leading-none">{fmt(one.total)}</span></p>
+            </div>
+            <p className="text-[13px] text-black/60 tabular truncate">Cầu {fmt(one.shuttle)} + sân {fmt(one.court)} · {d.regs.length} người · {totalQty} quả</p>
           </div>
-          {one && <p className="text-right shrink-0"><span className="text-[28px] font-bold tabular leading-none">{fmt(one.total)}</span><span className="text-[15px] text-black/60">/người</span></p>}
-        </div>
+        ) : (
+          <div className="space-y-0.5">
+            <p className="text-[13px] text-black/60 tabular truncate">{d.regs.length} người · {totalQty} quả · sân {fmt(courtSum)} · có người bao</p>
+            {groups.slice(0, 4).map((g) => (
+              <div key={g.total} className="flex items-baseline justify-between gap-3">
+                <p className="text-[15px] text-black/60 truncate">{names(g.ids.map(nameOf))}</p>
+                <p className="text-[17px] font-semibold tabular shrink-0">{fmt(g.total)}</p>
+              </div>
+            ))}
+          </div>
+        )}
         <Button large rounded disabled={busy || !d.regs.length} onClick={() => (totalQty === 0 && lines.length ? setAskZero(true) : save())}>{busy ? 'Đang tính…' : 'Tính tiền'}</Button>
       </div>
 
