@@ -144,7 +144,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
         text={ask?.main
           ? 'Link cũ không mở được nữa. App tạo ngay link chính mới để bạn gửi lại. Danh sách đăng ký giữ nguyên.'
           : `Ai mở link này sẽ thấy link đã bị hủy${ask?.with_invite || team ? ' và không vào team qua link này được nữa' : ''}.`}
-        confirmLabel={ask?.main ? 'Hủy và tạo mới' : 'Hủy link'} onConfirm={() => ask && revoke(ask)} />
+        confirmLabel="Hủy link" onConfirm={() => ask && revoke(ask)} />
     </>
   );
 }
