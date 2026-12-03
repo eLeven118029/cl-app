@@ -68,15 +68,21 @@ export function standings(r: PlayRound): Standing[] {
   return rows.sort((a, b) => b.won - a.won || b.diff - a.diff || h2h(a.team.id, b.team.id) || b.points - a.points || a.team.no - b.team.no);
 }
 
-/** Sets each person has played this session, over every round (one turn on court = one set). */
-export function setCounts(rounds: PlayRound[]) {
-  const n = new Map<string, number>();
+/** Per person over every round: sets played (one turn on court = one set) and sets won, from who was
+ *  on court when the set ended. */
+export function personStats(rounds: PlayRound[]) {
+  const n = new Map<string, { sets: number; won: number }>();
   for (const r of rounds) for (const m of r.matches) {
     if (m.status !== 'done') continue;
-    for (const id of [...m.players_a, ...m.players_b]) n.set(id, (n.get(id) ?? 0) + 1);
+    for (const [ids, win] of [[m.players_a, m.score_a > m.score_b], [m.players_b, m.score_b > m.score_a]] as const)
+      for (const id of ids) { const x = n.get(id) ?? { sets: 0, won: 0 }; n.set(id, { sets: x.sets + 1, won: x.won + Number(win) }); }
   }
   return n;
 }
+
+/** Which side has won a set by the rules (21 with a 2-point lead, or 30), else null. */
+export const setWinner = (a: number, b: number): 0 | 1 | null =>
+  (a >= 21 && a - b >= 2) || a >= 30 ? 0 : (b >= 21 && b - a >= 2) || b >= 30 ? 1 : null;
 
 /** Court labels of the session with their full time span (a label booked twice is one court). */
 export function courtSpans(courts: Board['courts']) {

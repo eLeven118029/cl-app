@@ -2,14 +2,16 @@
 
 import { useState } from 'react';
 import { DndContext, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { IconClose } from '@/components/Icons';
 import { place } from '@/lib/play';
 
-export type DraftTeam = { id?: string; members: string[] };
+export type DraftTeam = { id?: string; no?: number; members: string[] };
 
-/** Arrange people into teams: drag a person onto a team / the pool / another person (swap), or tap
- *  one person then tap another person (swap) or a team / the pool (move). A full team takes no more. */
-export default function TeamsEditor({ people, teams, size, onChange }: {
-  people: { id: string; name: string }[]; teams: DraftTeam[]; size: number; onChange: (t: DraftTeam[]) => void;
+/** Arrange people into teams: drag a person onto a team / the tray / another person (swap), or tap
+ *  one person then tap another person (swap) or a team / the tray (move). A full team takes no more.
+ *  Teams are one row each; people not in a team sit in a tray stuck to the bottom, by the thumb. */
+export default function TeamsEditor({ people, teams, size, onChange, footer }: {
+  people: { id: string; name: string }[]; teams: DraftTeam[]; size: number; onChange: (t: DraftTeam[]) => void; footer?: React.ReactNode;
 }) {
   const [sel, setSel] = useState<string | null>(null);
   const sensors = useSensors(
@@ -27,8 +29,7 @@ export default function TeamsEditor({ people, teams, size, onChange }: {
   };
   const tapPerson = (id: string) => {
     if (!sel || sel === id) return setSel(sel === id ? null : id);
-    const bothInPool = !placed.has(sel) && !placed.has(id);
-    if (bothInPool) return setSel(id);
+    if (!placed.has(sel) && !placed.has(id)) return setSel(id);
     apply(sel, null, id);
   };
   const tapTarget = (to: number | null) => { if (sel) apply(sel, to); };
@@ -46,54 +47,70 @@ export default function TeamsEditor({ people, teams, size, onChange }: {
 
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-      <Zone id="pool" onTap={() => tapTarget(null)} active={!!sel && placed.has(sel)}
-        title={`Chưa vào đội (${pool.length})`} className="bg-white">
-        {pool.length ? pool.map((id) => <Chip key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} />)
-          : <span className="text-[15px] text-black/60">Mọi người đã có đội</span>}
-      </Zone>
-      <div className="mt-3 grid grid-cols-2 gap-3">
+      <div className="space-y-2">
         {teams.map((t, i) => {
           const full = t.members.length >= size;
+          const label = `Đội ${t.no ?? i + 1}`;
           return (
-            <Zone key={i} id={`t:${i}`} onTap={() => tapTarget(i)} active={!!sel && !full && !t.members.includes(sel)}
-              title={`Đội ${i + 1}`} className="bg-emerald-50 ring-1 ring-emerald-700/15" full={full}>
-              {t.members.map((id) => <Chip key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} />)}
-              {Array.from({ length: Math.max(size - t.members.length, 0) }, (_, k) => (
-                <span key={k} className="h-11 px-3 rounded-full border border-dashed border-emerald-800/30 text-[15px] text-black/60 grid place-items-center">Trống</span>
-              ))}
+            <Zone key={i} id={`t:${i}`} onTap={() => tapTarget(i)} active={!!sel && !full && !t.members.includes(sel)} label={label} full={full}
+              className={full ? 'bg-emerald-50 ring-1 ring-emerald-700/20' : 'bg-white border-2 border-dashed border-emerald-700/30'}>
+              <div className="w-14 shrink-0">
+                <p className="text-[15px] font-semibold leading-tight">{label}</p>
+                <p className="text-[13px] text-black/60 tabular">{t.members.length}/{size}</p>
+              </div>
+              <div className={`flex-1 min-w-0 grid gap-2 ${size === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {t.members.map((id) => <Chip key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} />)}
+                {Array.from({ length: Math.max(size - t.members.length, 0) }, (_, k) => (
+                  <span key={k} className="h-12 rounded-xl border border-dashed border-emerald-800/30 text-[15px] text-black/60 grid place-items-center">Trống</span>
+                ))}
+              </div>
+              {!t.members.length && (
+                <button type="button" aria-label={`Bỏ ${label}`} onClick={(e) => { e.stopPropagation(); onChange(teams.filter((_, j) => j !== i)); }}
+                  className="w-11 h-11 -mr-1 shrink-0 grid place-items-center rounded-full text-black/60 active:bg-black/5"><IconClose className="w-5 h-5" /></button>
+              )}
             </Zone>
           );
         })}
+      </div>
+      {/* Tray: stays at the bottom while scrolling, with whatever the screen puts under it (its main button). */}
+      <div className="sticky bottom-0 z-10 -mx-4 mt-3 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] bg-[#f2f2f7]/95 backdrop-blur border-t border-black/10">
+        <Zone id="pool" onTap={() => tapTarget(null)} active={!!sel && placed.has(sel)} label="Chưa vào đội" className="bg-white flex-col !items-stretch">
+          <p className="text-[13px] font-semibold text-black/60">Chưa vào đội ({pool.length})</p>
+          <div className="flex flex-wrap gap-2">
+            {pool.length ? pool.map((id) => <Chip key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} pill />)
+              : <span className="text-[15px] text-black/60">Mọi người đã có đội</span>}
+          </div>
+        </Zone>
+        {footer}
       </div>
     </DndContext>
   );
 }
 
-function Zone({ id, title, children, onTap, active, full, className }: {
-  id: string; title: string; children: React.ReactNode; onTap: () => void; active: boolean; full?: boolean; className: string;
+function Zone({ id, label, children, onTap, active, full, className }: {
+  id: string; label: string; children: React.ReactNode; onTap: () => void; active: boolean; full?: boolean; className: string;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id, disabled: full });
   return (
-    <div ref={setNodeRef} role="button" tabIndex={0} aria-label={`Chuyển vào ${title}`} onClick={onTap}
+    <div ref={setNodeRef} role="button" tabIndex={0} aria-label={`Chuyển vào ${label}`} onClick={onTap}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(); } }}
-      className={`rounded-2xl p-3 ${className} ${isOver || active ? 'outline-2 outline-dashed outline-primary' : ''}`}>
-      <p className="text-[13px] font-semibold text-black/60 mb-2">{title}{full ? ' · đủ người' : ''}</p>
-      <div className="flex flex-wrap gap-2">{children}</div>
+      className={`rounded-2xl p-2.5 flex items-center gap-3 ${className} ${isOver || active ? 'outline-2 outline-dashed outline-primary' : ''}`}>
+      {children}
     </div>
   );
 }
 
-function Chip({ id, name, selected, onTap }: { id: string; name: string; selected: boolean; onTap: () => void }) {
+function Chip({ id, name, selected, onTap, pill }: { id: string; name: string; selected: boolean; onTap: () => void; pill?: boolean }) {
   const drag = useDraggable({ id });
   const drop = useDroppable({ id: `p:${id}` });
-  const style = drag.transform ? { transform: `translate(${drag.transform.x}px, ${drag.transform.y}px)`, zIndex: 30 } : undefined;
+  const style = drag.transform ? { transform: `translate(${drag.transform.x}px, ${drag.transform.y}px)`, zIndex: 30, position: 'relative' as const } : undefined;
   return (
-      <button ref={(n) => { drag.setNodeRef(n); drop.setNodeRef(n); }} type="button" style={style} {...drag.listeners} {...drag.attributes}
-        aria-pressed={selected} onClick={(e) => { e.stopPropagation(); onTap(); }}
-        className={`h-11 max-w-full px-4 rounded-full text-[15px] font-medium truncate touch-manipulation select-none transition-shadow
-          ${selected ? 'bg-primary text-white shadow-lg' : drop.isOver ? 'bg-primary/20 text-black' : 'bg-[#f2f2f7] text-black'}
-          ${drag.isDragging ? 'shadow-xl opacity-90' : ''}`}>
-        {name}
-      </button>
+    <button ref={(n) => { drag.setNodeRef(n); drop.setNodeRef(n); }} type="button" style={style} {...drag.listeners} {...drag.attributes}
+      aria-pressed={selected} onClick={(e) => { e.stopPropagation(); onTap(); }}
+      className={`h-12 min-w-0 max-w-full px-3 ${pill ? 'rounded-full px-4' : 'rounded-xl'} text-[15px] font-medium truncate touch-manipulation select-none transition-shadow
+        ${selected ? 'bg-primary text-white shadow-lg' : drop.isOver ? 'bg-primary/20 text-black' : 'bg-[#f2f2f7] text-black'}
+        ${drag.isDragging ? 'shadow-xl opacity-90' : ''}`}>
+      {name}
+    </button>
   );
 }

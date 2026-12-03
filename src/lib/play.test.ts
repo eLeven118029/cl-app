@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { place, setCounts, standings, upcoming, type PlayMatch, type PlayRound } from './play';
+import { personStats, place, setWinner, standings, upcoming, type PlayMatch, type PlayRound } from './play';
 
 const m = (id: string, a: string, b: string, seq: number, extra: Partial<PlayMatch> = {}): PlayMatch => ({
   id, team_a: a, team_b: b, status: 'todo', court: null, score_a: 0, score_b: 0, players_a: [], players_b: [], seq,
@@ -39,11 +39,22 @@ test('ranking: wins, then point difference, then head-to-head', () => {
   expect(s[1].diff).toBe(8);
 });
 
-test('sets count the people on court when the set ended, over every round', () => {
-  const r = round([m('ab', 'A', 'B', 1, { status: 'done', players_a: ['x', 'y'], players_b: ['z'] }), m('cd', 'C', 'D', 2, { status: 'playing', players_a: ['x'] })]);
-  const n = setCounts([r, { ...r, id: 'r2' }]);
-  expect(n.get('x')).toBe(2);
-  expect(n.get('z')).toBe(2);
+test('sets and wins count the people on court when the set ended, over every round', () => {
+  const r = round([
+    m('ab', 'A', 'B', 1, { status: 'done', score_a: 21, score_b: 10, players_a: ['x', 'y'], players_b: ['z'] }),
+    m('cd', 'C', 'D', 2, { status: 'playing', players_a: ['x'] }),
+  ]);
+  const n = personStats([r, { ...r, id: 'r2' }]);
+  expect(n.get('x')).toEqual({ sets: 2, won: 2 });
+  expect(n.get('z')).toEqual({ sets: 2, won: 0 });
+});
+
+test('set winner: 21 with a 2-point lead, or 30', () => {
+  expect(setWinner(21, 18)).toBe(0);
+  expect(setWinner(21, 20)).toBe(null);
+  expect(setWinner(22, 24)).toBe(1);
+  expect(setWinner(30, 29)).toBe(0);
+  expect(setWinner(15, 3)).toBe(null);
 });
 
 test('arranging teams: full team refuses a move, swap trades places, pool swap works', () => {

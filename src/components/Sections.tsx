@@ -53,7 +53,7 @@ export function SheetHeader({ title, onCancel, cancelLabel = 'Hủy', action }: 
     <div className="sticky top-0 z-20 bg-[#f2f2f7]/90 backdrop-blur-xl px-2 pt-2">
       <div className="mx-auto mb-1 h-[5px] w-9 rounded-full bg-black/15" />
       <div className="grid grid-cols-[1fr_auto_1fr] items-center h-11">
-        <button type="button" onClick={onCancel} className="justify-self-start h-11 min-w-11 px-2 text-[17px] text-primary active:opacity-40">{cancelLabel}</button>
+        {cancelLabel ? <button type="button" onClick={onCancel} className="justify-self-start h-11 min-w-11 px-2 text-[17px] text-primary active:opacity-40">{cancelLabel}</button> : <span />}
         <h2 className="text-[17px] font-semibold truncate">{title}</h2>
         <div className="justify-self-end">{action}</div>
       </div>
