@@ -11,26 +11,26 @@ export const preferredRegion = 'sin1';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 type Msg = { role: 'user' | 'assistant'; text: string };
 
-const S = (description?: string) => ({ type: 'STRING', nullable: true, ...(description ? { description } : {}) });
+const S = (description?: string) => ({ type: 'STRING', ...(description ? { description } : {}) });
 const SCHEMA = {
   type: 'OBJECT',
   required: ['reply', 'action'],
   properties: {
     reply: { type: 'STRING', description: 'Câu trả lời ngắn cho người dùng, tối đa 2 câu' },
     action: { type: 'STRING', enum: ['none', 'open', 'bank', 'create_session', 'create_poll', 'create_team', 'close_session', 'venue_prices'] },
-    screen: { type: 'STRING', nullable: true, enum: ['buoi', 'vote', 'team', 'san_cau', 'link', 'toi', 'no', 'ngan_hang', 'tao_team', 'session', 'thu_tien', 'nhat_ky'] },
+    screen: { type: 'STRING', enum: ['buoi', 'vote', 'team', 'san_cau', 'link', 'toi', 'no', 'ngan_hang', 'tao_team', 'session', 'thu_tien', 'nhat_ky'] },
     session_id: S('id buổi lấy đúng từ danh sách buổi'),
     bank_name: S(), bank_acc: S(), bank_holder: S(),
     title: S(), date: S('YYYY-MM-DD'), start: S('HH:MM'), end: S('HH:MM'), venue_name: S(),
-    courts: { type: 'ARRAY', nullable: true, items: { type: 'OBJECT', required: ['label'], properties: { label: { type: 'STRING' }, start: S('HH:MM'), end: S('HH:MM') } } },
-    cohosts: { type: 'ARRAY', nullable: true, items: { type: 'STRING' } },
-    days: { type: 'ARRAY', nullable: true, items: { type: 'OBJECT', required: ['date'], properties: { date: { type: 'STRING' }, split: { type: 'BOOLEAN', nullable: true } } } },
+    courts: { type: 'ARRAY', items: { type: 'OBJECT', required: ['label'], properties: { label: { type: 'STRING' }, start: S('HH:MM'), end: S('HH:MM') } } },
+    cohosts: { type: 'ARRAY', items: { type: 'STRING' } },
+    days: { type: 'ARRAY', items: { type: 'OBJECT', required: ['date'], properties: { date: { type: 'STRING' }, split: { type: 'BOOLEAN' } } } },
     team_name: S(),
-    shuttles: { type: 'ARRAY', nullable: true, items: { type: 'OBJECT', required: ['name', 'qty'], properties: { name: { type: 'STRING' }, qty: { type: 'INTEGER' } } } },
-    court_total: { type: 'INTEGER', nullable: true, description: 'tổng tiền sân, đồng' },
-    add_people: { type: 'ARRAY', nullable: true, items: { type: 'STRING' } },
+    shuttles: { type: 'ARRAY', items: { type: 'OBJECT', required: ['name', 'qty'], properties: { name: { type: 'STRING' }, qty: { type: 'INTEGER' } } } },
+    court_total: { type: 'INTEGER', description: 'tổng tiền sân, đồng' },
+    add_people: { type: 'ARRAY', items: { type: 'STRING' } },
     address: S(),
-    prices: { type: 'ARRAY', nullable: true, items: { type: 'OBJECT', required: ['start', 'end', 'price'], properties: { start: { type: 'STRING' }, end: { type: 'STRING' }, price: { type: 'INTEGER', description: 'đồng mỗi giờ' } } } },
+    prices: { type: 'ARRAY', items: { type: 'OBJECT', required: ['start', 'end', 'price'], properties: { start: { type: 'STRING' }, end: { type: 'STRING' }, price: { type: 'INTEGER', description: 'đồng mỗi giờ' } } } },
   },
 };
 
