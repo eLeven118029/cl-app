@@ -18,7 +18,7 @@ import TeamSwitcher from '@/components/TeamSwitcher';
 import TeamEdit from '@/components/TeamEdit';
 import TeamExit from '@/components/TeamExit';
 import Suggestions from '@/components/Suggestions';
-import { IconCheck, IconMap, IconPencil, IconPlus } from '@/components/Icons';
+import { IconCheck, IconMap, IconPencil, IconPersonPlus, IconPlus } from '@/components/Icons';
 
 const ROLE: Record<Role, string> = { admin: 'Quản trị', host: 'Tạo buổi', member: 'Thành viên' };
 
@@ -54,7 +54,7 @@ export default function TeamPage() {
       <PullToRefresh onRefresh={() => Promise.all([members.reload(), venues.reload(), shuttles.reload()])} />
       <Navbar large transparent title="Team" titleClassName="!hidden" left={<TeamSwitcher />} right={<span className="flex items-center gap-2 mr-2">
           {isAdmin && <GlassButton onClick={() => setEditTeam(true)} label="Sửa team" className="!px-0 w-11"><IconPencil /></GlassButton>}
-          {canHost(team?.role) && <GlassButton href="/team/link">Mời</GlassButton>}
+          {canHost(team?.role) && <GlassButton href="/team/link" label="Mời vào team" className="!px-0 w-11"><IconPersonPlus /></GlassButton>}
         </span>} />
       <TeamEdit opened={editTeam} onClose={() => setEditTeam(false)} />
 
