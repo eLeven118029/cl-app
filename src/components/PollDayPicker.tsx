@@ -29,10 +29,13 @@ export function pickOptions(pick: PollPick) {
   });
 }
 
+export const ALLOW_ADD_NOTE = 'Mỗi thành viên thêm được tối đa 2 lựa chọn, bạn xóa được. Khách chỉ vote.';
+
 const chip = (on: boolean) => `h-11 rounded-xl text-[15px] font-medium active:opacity-60 ${on ? 'bg-primary text-white' : 'bg-black/[0.06] text-black'}`;
 
-/** Next 14 days; each picked day is voted whole, by part (sáng/chiều/tối) or at exact times. */
-export default function PollDayPicker({ value, onChange }: { value: PollPick; onChange: (v: PollPick) => void }) {
+/** Next 14 days; each picked day is voted whole, by part (sáng/chiều/tối) or at exact times.
+ *  `taken`: what a day already has in the poll ("Cả ngày", "Tối", "19:00–21:00"), shown under its date. */
+export default function PollDayPicker({ value, onChange, taken }: { value: PollPick; onChange: (v: PollPick) => void; taken?: Record<string, string[]> }) {
   const set = (d: string, s: DaySel) => onChange({ ...value, [d]: s });
   const toggleDay = (d: string) => {
     if (!value[d]) return set(d, { parts: [], times: [] });
@@ -48,14 +51,19 @@ export default function PollDayPicker({ value, onChange }: { value: PollPick; on
 
   return (
     <List strong inset className="!mt-0">
-      {next14().map((d) => {
+      {next14().map((d, i) => {
         const s = value[d];
         const whole = !!s && !s.parts.length && !s.times.length;
         return (
           <li key={d} className="px-4 [&:not(:first-child)]:border-t border-black/10">
-            <button type="button" onClick={() => toggleDay(d)} aria-pressed={!!s} className="w-full min-h-11 py-2.5 flex items-center justify-between text-left text-[17px] active:opacity-60">
-              {fmtDate(d)}
-              {s && <IconCheck className="w-5 h-5 text-primary" />}
+            <button type="button" onClick={() => toggleDay(d)} aria-pressed={!!s} className="w-full min-h-11 py-2.5 flex items-center gap-3 text-left active:opacity-60">
+              <span className={`w-6 h-6 shrink-0 rounded-full grid place-items-center ${s ? 'bg-primary text-white' : 'border-[1.5px] border-black/25'}`}>
+                {s && <IconCheck className="w-4 h-4" />}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[17px]">{i === 0 ? 'Hôm nay · ' : i === 1 ? 'Ngày mai · ' : ''}{fmtDate(d)}</span>
+                {taken?.[d] && <span className="block text-[13px] text-black/60">Đã có: {taken[d].join(', ')}</span>}
+              </span>
             </button>
             {s && (
               <div className="pb-3 space-y-2">
@@ -70,11 +78,14 @@ export default function PollDayPicker({ value, onChange }: { value: PollPick; on
                   const bad = fromHHMM(t.end) <= fromHHMM(t.start);
                   const put = (x: Time) => set(d, { ...s, times: s.times.map((y, j) => (j === i ? x : y)) });
                   return (
-                    <div key={i} className="flex items-center gap-2">
+                    <div key={i}>
+                    <div className="flex items-center gap-2">
                       <TimeSelect label={`Giờ bắt đầu ${i + 1}, ${fmtDate(d)}`} value={t.start} onChange={(v) => put({ ...t, start: v })} className="flex-1 h-11" />
                       <span className="text-black/60">–</span>
                       <TimeSelect label={`Giờ kết thúc ${i + 1}, ${fmtDate(d)}`} value={t.end} onChange={(v) => put({ ...t, end: v })} className={`flex-1 h-11 ${bad ? '!text-red-700' : ''}`} />
-                      <button type="button" onClick={() => set(d, { ...s, times: s.times.filter((_, j) => j !== i) })} className="h-11 px-3 text-[15px] text-red-700 active:opacity-60">Bỏ</button>
+                      <button type="button" onClick={() => set(d, { ...s, times: s.times.filter((_, j) => j !== i) })} className="h-11 px-3 text-[15px] text-black/60 active:opacity-60">Bỏ</button>
+                    </div>
+                    {bad && <p className="pt-1 text-[13px] text-red-700">Giờ kết thúc phải sau giờ bắt đầu.</p>}
                     </div>
                   );
                 })}

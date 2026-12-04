@@ -6,8 +6,8 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, Dialog, DialogButton, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { AppSheet, Confirm, FieldError, Footnote, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
-import PollDayPicker, { pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
+import { AppSheet, Confirm, DangerRow, FieldError, Footnote, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
+import PollDayPicker, { ALLOW_ADD_NOTE, pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
 import { IconCheck, IconShare } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
@@ -110,7 +110,10 @@ export default function PollPage() {
         : await supabase.from('poll_votes').delete().eq('option_id', o.id).eq('user_id', user!.id);
       if (error) return setErr(errorText(error));
     } else {
-      if (on && !name.trim()) return setNameErr('Nhập tên trước khi chọn ngày, để host biết ai đi.');
+      if (on && !name.trim()) {
+        document.querySelector<HTMLInputElement>('input[name="guest-name"]')?.focus(); // scrolls it into view on phones
+        return setNameErr('Nhập tên trước khi chọn ngày, để host biết ai đi.');
+      }
       const { error } = await supabase.rpc('guest_vote', { p_token: token, p_option: o.id, p_name: name, p_device: guestDeviceId(), p_on: on });
       if (error?.message.includes('name_taken')) return setNameErr(nameTakenMsg(name));
       if (error) return setErr(errorText(error));
@@ -127,7 +130,12 @@ export default function PollPage() {
     if (r === 'copied') setMsg(COPIED_MSG);
   };
   const max = Math.max(0, ...p.options.map((o) => o.votes.length));
-  const label = (o: Opt) => `${fmtDate(o.day)}${optTime(o) ? ` · ${optTime(o)}` : ''}`;
+  // A bare date next to "CN · Chiều" reads like missing info, so say "Cả ngày" when the poll mixes them.
+  const mixed = p.options.some((o) => optTime(o));
+  const label = (o: Opt) => `${fmtDate(o.day)}${optTime(o) ? ` · ${optTime(o)}` : mixed ? ' · Cả ngày' : ''}`;
+  const isTop = (o: Opt) => max >= 2 && o.votes.length === max;
+  // What each day already has, shown in the add sheet.
+  const taken = p.options.reduce<Record<string, string[]>>((m, o) => ({ ...m, [o.day]: [...(m[o.day] ?? []), optTime(o) || 'Cả ngày'] }), {});
   // The host adds any time; members add up to 2 options each when the host allows it. Guests only vote.
   const canAdd = !closed && asMember && (host || !!p.poll.allow_add);
   const addLeft = host ? Infinity : Math.max(0, 2 - p.options.filter((o) => o.added_by === user?.id).length);
@@ -150,6 +158,7 @@ export default function PollPage() {
     load();
   };
   // Host edit mode: rename the poll and delete any option.
+  const cancelEdit = () => { setEditing(false); setTitleErr(''); };
   const startEdit = () => { setTitleDraft(p.poll.title); setTitleErr(''); setErr(''); setEditing(true); };
   const finishEdit = async () => {
     const t = titleDraft.trim();
@@ -176,7 +185,7 @@ export default function PollPage() {
   return (
     <Page className="pb-[calc(env(safe-area-inset-bottom)+32px)]">
       <PullToRefresh onRefresh={load} />
-      <Navbar left={asMember ? <BackButton onClick={() => router.push('/buoi')} /> : undefined}
+      <Navbar left={editing ? <GlassButton onClick={cancelEdit} className="ml-2">Hủy</GlassButton> : asMember ? <BackButton onClick={() => router.push('/buoi')} /> : undefined}
         right={editing ? <GlassButton prominent onClick={finishEdit} className="mr-2">Xong</GlassButton>
           : <span className="flex items-center gap-2 mr-2">
             {host && <GlassButton onClick={startEdit}>Sửa</GlassButton>}
@@ -186,11 +195,11 @@ export default function PollPage() {
         <p className="text-[15px] text-black/60">{p.team_name} · Vote lịch</p>
         {editing
           ? <input aria-label="Tên vote" value={titleDraft} maxLength={80} onChange={(e) => { setTitleDraft(e.target.value); setTitleErr(''); }}
-            className="ios-field mt-1 w-full h-12 text-[22px] font-bold" />
+            className="ios-field mt-1 w-full h-12 !bg-white text-[22px] font-bold" />
           : <h1 className="text-[28px] leading-tight font-bold tracking-tight">{p.poll.title}</h1>}
       </div>
       {editing && <FieldError>{titleErr}</FieldError>}
-      {editing && <p className="px-4 pb-1 text-[15px] text-black/60">Sửa tên hoặc bấm Xóa để bỏ lựa chọn. Bấm Xong khi sửa xong.</p>}
+      {editing && <p className="px-4 pb-1 text-[15px] text-black/60">Xóa lựa chọn có hiệu lực ngay. Tên vote lưu khi bấm Xong.</p>}
 
       <InviteCard invite={link?.invite} token={token} back={`/v/${token}`} what="vote" />
       {closed && (
@@ -207,20 +216,20 @@ export default function PollPage() {
 
       {!asMember && !closed && (
         <>
-          <List strong inset>
-            <ListInput label="Tên của bạn" placeholder="VD: Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
-          </List>
-          <FieldError>{nameErr}</FieldError>
           {!user && (
-            <p className="px-8 -mt-2 mb-2 text-[13px] text-black/60">
-              Đã ở trong team? <Link href={`/login?next=${encodeURIComponent(`/v/${token}`)}`} className="text-primary font-medium">Đăng nhập</Link> để vote bằng tài khoản.
+            <p className="px-8 mt-3 -mb-4 text-[15px] text-black/60">
+              Đã ở trong team? <Link href={`/login?next=${encodeURIComponent(`/v/${token}`)}`} className="text-primary font-medium">Đăng nhập</Link> để không phải nhập tên.
             </p>
           )}
+          <List strong inset>
+            <ListInput name="guest-name" label="Tên của bạn" placeholder="VD: Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
+          </List>
+          <FieldError>{nameErr}</FieldError>
         </>
       )}
 
       <SectionTitle>{editing ? 'Các lựa chọn' : closed ? 'Kết quả' : 'Bạn đi được hôm nào?'}</SectionTitle>
-      {!closed && !editing && <Footnote under="title">Chọn được nhiều ngày.</Footnote>}
+      {!closed && !editing && <Footnote under="title">{host ? 'Chọn được nhiều ngày, bấm là lưu.' : 'Chọn được nhiều ngày, bấm là lưu. Vote chưa phải đăng ký buổi.'}</Footnote>}
       {editing ? (
         <List strong inset className="!mt-0">
           {p.options.map((o) => (
@@ -238,7 +247,7 @@ export default function PollPage() {
       <List strong inset className="!mt-0">
         {p.options.map((o) => {
           const on = mine.includes(o.id);
-          const top = max > 0 && o.votes.length === max;
+          const top = isTop(o);
           return (
             <li key={o.id} className="px-4 py-3 space-y-2 [&:not(:first-child)]:border-t border-black/10">
               <button type="button" onClick={() => toggle(o)} aria-pressed={on} disabled={closed} className="w-full min-h-11 flex items-center gap-3 text-left disabled:cursor-default">
@@ -249,12 +258,17 @@ export default function PollPage() {
                   {label(o)}
                   {top && <span className="ml-2 align-middle inline-block rounded-full bg-primary/12 px-2 py-0.5 text-[13px] font-semibold text-primary">Đông nhất</span>}
                 </span>
-                <span className={`tabular text-[17px] ${top ? 'font-semibold' : 'text-black/60'}`}>{o.votes.length}</span>
+                <span className={`tabular text-[17px] ${top ? 'font-semibold' : 'text-black/60'}`}>{o.votes.length}<span className="sr-only"> người chọn</span></span>
               </button>
               <div className="ml-9 h-1.5 rounded-full bg-black/6 overflow-hidden">
                 <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${max ? (o.votes.length / max) * 100 : 0}%` }} />
               </div>
-              <Voters names={o.votes.map((v) => v.name)} />
+              {host && !o.session_token && !top && o.votes.length > 0 ? (
+                <div className="flex items-start justify-between gap-2">
+                  <Voters names={o.votes.map((v) => v.name)} />
+                  <button type="button" onClick={() => router.push(`/buoi/moi?from=${o.id}`)} className="shrink-0 h-11 -my-3 px-2 text-[15px] font-medium text-primary active:opacity-60">Tạo buổi</button>
+                </div>
+              ) : <Voters names={o.votes.map((v) => v.name)} />}
               {o.added_by && (
                 <div className="ml-9 flex items-center justify-between gap-2">
                   <span className="text-[13px] text-black/60 truncate">{o.added_name ?? 'Thành viên'} thêm</span>
@@ -266,7 +280,7 @@ export default function PollPage() {
               {o.session_token ? (
                 <Link href={`/b/${o.session_token}`}
                   className="ml-9 flex h-11 items-center justify-center rounded-xl bg-primary/12 text-[15px] font-semibold text-primary active:opacity-60">Xem buổi đã tạo</Link>
-              ) : host && o.votes.length > 0 && (
+              ) : host && top && (
                 <button type="button" onClick={() => router.push(`/buoi/moi?from=${o.id}`)}
                   className="ml-9 w-[calc(100%-36px)] h-11 rounded-xl bg-primary/12 text-[15px] font-semibold text-primary active:opacity-60">Tạo buổi từ ngày này</button>
               )}
@@ -281,16 +295,19 @@ export default function PollPage() {
         : <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn. Xóa bớt nếu muốn thêm ngày khác.</p>)}
       <FieldError>{err}</FieldError>
       {canAdd && <AppSheet opened={addOpen} onClose={() => setAddOpen(false)} title={host ? 'Thêm ngày' : 'Thêm ngày khác'}
-        action={<SheetAction onClick={addDays} disabled={adding || !addCount}>Thêm</SheetAction>}>
+        action={<SheetAction onClick={addDays} disabled={adding || !addCount || addCount > addLeft || pickBadTime(addPick)}>Thêm</SheetAction>}>
         <p className="px-8 pt-2 pb-3 text-[15px] text-black/60">
-          {host ? 'Ngày đã có trong vote sẽ được bỏ qua.' : `Bạn thêm được ${addLeft} lựa chọn nữa và được tính là đi được ngày mình thêm.`}
+          {host ? 'Bấm ngày để thêm. Lựa chọn đã có sẽ được bỏ qua.'
+            : <><span className={`tabular ${addCount > addLeft ? 'text-red-700 font-medium' : ''}`}>Đã chọn {addCount}/{addLeft}.</span> Bạn được tính là đi được ngày mình thêm.</>}
         </p>
         {addErr && <p role="alert" className="px-8 pb-3 text-[15px] text-red-700">{addErr}</p>}
-        <PollDayPicker value={addPick} onChange={(v) => { setAddPick(v); setAddErr(''); }} />
+        <PollDayPicker value={addPick} taken={taken} onChange={(v) => { setAddPick(v); setAddErr(''); }} />
       </AppSheet>}
       <Confirm opened={!!delAsk} onClose={() => setDelAsk(null)} danger confirmLabel="Xóa"
         title="Xóa lựa chọn này?"
-        text={delAsk ? `${label(delAsk)}.${delAsk.votes.length ? ` ${delAsk.votes.length} người đã chọn sẽ mất lựa chọn này.` : ''}${delAsk.session_token ? ' Buổi đã tạo từ ngày này vẫn giữ nguyên.' : ''}` : ''}
+        text={delAsk ? `${label(delAsk)}${delAsk.votes.length
+          ? ` đang có ${delAsk.votes.length} người chọn: ${delAsk.votes.slice(0, 3).map((v) => v.name).join(', ')}${delAsk.votes.length > 3 ? '…' : ''}. Xóa thì các lượt chọn này mất.`
+          : '.'}${delAsk.session_token ? ' Buổi đã tạo từ ngày này vẫn giữ nguyên.' : ''}` : ''}
         onConfirm={() => { if (delAsk) removeOption(delAsk); }} />
       <TopLayer>
         <Dialog opened={askClose} onBackdropClick={() => setAskClose(false)} title="Đóng vote?"
@@ -300,26 +317,23 @@ export default function PollPage() {
             <DialogButton strong onClick={() => setClosed(true)}>Đóng vote</DialogButton>
           </>} />
       </TopLayer>
-      {!closed && !editing && <Footnote>Vote chưa phải đăng ký. Host tạo buổi từ ngày bạn chọn thì bạn có tên sẵn; không đi được thì vào buổi bấm Hủy trước hạn.</Footnote>}
-      {host && !closed && !editing && (
+      {!closed && !editing && !host && <Footnote>Host tạo buổi từ ngày bạn chọn thì bạn có tên sẵn. Không đi được thì vào buổi bấm Hủy trước hạn.</Footnote>}
+      {editing && !closed && (
         <>
           <List strong inset className="!mb-2">
             <ListItem title="Cho thành viên thêm ngày" after={<Toggle checked={!!p.poll.allow_add} onChange={() => setAllowAdd(!p.poll.allow_add)} />} />
           </List>
-          <Footnote>Mỗi thành viên thêm tối đa 2 lựa chọn, bạn xóa được. Khách chỉ vote.</Footnote>
+          <Footnote>{ALLOW_ADD_NOTE}</Footnote>
         </>
       )}
-      {editing && (
-        <button type="button" onClick={() => setAskDelete(true)}
-          className="block mx-4 mt-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-red-700 active:bg-black/5">Xóa vote</button>
-      )}
+      {editing && <DangerRow onClick={() => setAskDelete(true)}>Xóa vote</DangerRow>}
       <Confirm opened={askDelete} onClose={() => setAskDelete(false)} danger confirmLabel="Xóa vote"
         title="Xóa vote này?"
         text={`Mọi lựa chọn và lượt vote sẽ mất, link vote không mở được nữa.${p.options.some((o) => o.session_token) ? ' Buổi đã tạo từ vote vẫn giữ nguyên.' : ''} Không hoàn tác được.`}
         onConfirm={deletePoll} />
       {host && !editing && (
         <button type="button" onClick={() => (closed ? setClosed(false) : setAskClose(true))}
-          className="block mx-4 mt-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-primary active:bg-black/5">{closed ? 'Mở lại vote' : 'Đóng vote'}</button>
+          className={`block mx-4 mt-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] active:bg-black/5 ${closed ? 'text-primary' : 'text-black'}`}>{closed ? 'Mở lại vote' : 'Đóng vote'}</button>
       )}
       {host && (
         <ShareSheet opened={shareOpen} onClose={() => setShareOpen(false)} kind="v" target={p.poll.id}
