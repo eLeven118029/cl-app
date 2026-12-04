@@ -11,6 +11,7 @@ import { myLines, type MyLine } from '@/lib/debts';
 import { fmt } from '@/lib/money';
 import { fmtDate } from '@/lib/format';
 import { BANKS } from '@/lib/vietqr';
+import { PushRow } from '@/components/Push';
 
 export default function Mine() {
   const { user, profile } = useApp();
@@ -91,6 +92,7 @@ export default function Mine() {
         <NavListItem href="/toi/ngan-hang" title="Tài khoản nhận tiền"
           after={<span className={bankName ? 'text-black/60' : 'text-amber-800'}>{bankName ? `${bankName} ···${profile?.bank_acc?.slice(-4)}` : 'Chưa nhập'}</span>} />
       </List>
+      <PushRow />
       <DangerRow onClick={() => supabase.auth.signOut()}>{user?.is_anonymous ? 'Thoát bản demo' : 'Đăng xuất'}</DangerRow>
       <p className="mt-6 text-center text-[13px] text-black/60 tabular">
         Phiên bản {process.env.NEXT_PUBLIC_BUILD_SHA} · Cập nhật {new Date(process.env.NEXT_PUBLIC_BUILD_TIME!).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}

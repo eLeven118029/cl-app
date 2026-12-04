@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { PushCard } from '@/components/Push';
 import NavListItem from '@/components/NavListItem';
 import { Actions, ActionsButton, ActionsGroup, Block, Button, List, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
@@ -84,6 +85,7 @@ export default function SessionsPage() {
 
       {tab === 'sessions' && (sessions.loading && !sessions.data ? <Block className="text-center"><Preloader /></Block> : (
         <>
+          <PushCard />
           {collect.length > 0 && (
             <>
               <SectionTitle>Cần thu</SectionTitle>
