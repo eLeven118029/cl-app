@@ -11,7 +11,7 @@ import { useApp } from '@/lib/app-context';
 import { balance, courtEstimate, fmt, unclaimed, type Payment } from '@/lib/money';
 import { cancelRule, fmtTime, fmtWhen, sessionTime, toHHMM } from '@/lib/format';
 import { nameTakenMsg, sameName } from '@/lib/names';
-import { deviceLabel, guestDeviceId } from '@/lib/device';
+import { deviceLabel, guestDeviceId, isInAppBrowser } from '@/lib/device';
 import { mapsLink } from '@/lib/venue';
 import QrSheet from '@/components/QrSheet';
 import StatusChip from '@/components/StatusChip';
@@ -38,7 +38,7 @@ type Pub = {
 export default function GuestSession() {
   const { token } = useParams<{ token: string }>();
   const router = useRouter();
-  const { ready, user, teams } = useApp();
+  const { ready, user, profile, teams } = useApp();
   const [p, setP] = useState<Pub | null | undefined>(undefined);
   const [myRegId, setMyRegId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -68,6 +68,13 @@ export default function GuestSession() {
   useEffect(() => {
     if (ready && user && p && teams.some((t) => t.id === p.session.team_id)) router.replace(`/buoi/${p.session.id}`);
   }, [ready, user, p, teams, router]);
+
+  // Back from Google sign-in started in the sign-up sheet, not in the team: reopen it with their name.
+  useEffect(() => {
+    if (!ready || !user || !p || !new URLSearchParams(location.search).has('dk')) return;
+    history.replaceState(null, '', `/b/${token}`);
+    if (!teams.some((t) => t.id === p.session.team_id)) { setName(profile?.display_name ?? ''); setSignUp(true); }
+  }, [ready, user, p, teams, profile, token]);
 
   if (link?.state === 'revoked') return <LinkGone revoked expired={link.expired} />;
   if (p === undefined) return <Page><Block className="text-center mt-24"><Preloader /></Block></Page>;
@@ -206,15 +213,15 @@ export default function GuestSession() {
 
       <AppSheet opened={signUp} onClose={() => setSignUp(false)} title="Đăng ký chơi">
         <List strong inset>
-          <ListInput label="Tên của bạn" placeholder="VD: Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
+          <ListInput label="Tên của bạn" placeholder="VD: Tuấn" value={name} autoFocus onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
         </List>
         <FieldError>{nameErr}</FieldError>
         <Block className="!mt-0 space-y-2">
-          <Button large rounded disabled={busy} onClick={register}>Đăng ký</Button>
           <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>
-          {!user && (
-            <><Link href={`/login?next=${encodeURIComponent(`/b/${token}`)}`}
-              className="flex h-11 items-center justify-center text-[17px] text-primary active:opacity-50">Đăng nhập bằng Google</Link><GoogleNote /></>
+          <Button large rounded disabled={busy} onClick={register}>Đăng ký</Button>
+          {!user && !isInAppBrowser() && (
+            <><Link href={`/login?next=${encodeURIComponent(`/b/${token}?dk=1`)}`}
+              className="flex h-11 items-center justify-center text-[17px] text-primary active:opacity-50">Tiếp tục với Google</Link><GoogleNote /></>
           )}
         </Block>
       </AppSheet>

@@ -70,7 +70,7 @@ export default function Assistant({ opened, onClose, msgs, setMsgs }: {
           {!msgs.length && (
             <div className="mt-auto pt-4">
               <p className="text-[17px] font-semibold">Bạn cần gì?</p>
-              <p className="mt-1 text-[15px] text-black/60">Hỏi mình về buổi chơi, tiền, thành viên, cách app chia tiền. Hoặc nhờ mình điền sẵn, bạn kiểm tra rồi tự lưu.</p>
+              <p className="mt-1 text-[15px] text-black/60">Hỏi về buổi chơi, tiền, thành viên, hoặc nhờ điền sẵn.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {EXAMPLES.map((e) => (
                   <button key={e} type="button" onClick={() => setText(e)} className="min-h-11 px-3.5 rounded-full bg-white text-[15px] text-left active:opacity-60">{e}</button>

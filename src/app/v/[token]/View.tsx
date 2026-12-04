@@ -13,7 +13,7 @@ import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
 import { fmtDate, optTime } from '@/lib/format';
 import { nameTakenMsg } from '@/lib/names';
-import { guestDeviceId } from '@/lib/device';
+import { guestDeviceId, isInAppBrowser } from '@/lib/device';
 import { COPIED_MSG, shareLink } from '@/lib/share';
 import { useLinkOpen } from '@/lib/links';
 import LinkGone from '@/components/LinkGone';
@@ -40,7 +40,7 @@ function Voters({ names }: { names: string[] }) {
 /** Poll page for both team members (vote as themselves) and guests (vote with full name). */
 export default function PollPage() {
   const { token } = useParams<{ token: string }>();
-  const { ready, user, teams } = useApp();
+  const { ready, user, profile, teams } = useApp();
   const router = useRouter();
   const [p, setP] = useState<PubPoll | null | undefined>(undefined);
   const [mine, setMine] = useState<string[]>([]);
@@ -91,6 +91,18 @@ export default function PollPage() {
       } catch {}
     }
   }, [p, ready, asMember, user, key, token]);
+
+  // Back from Google sign-in started in the name sheet: the day they tapped comes back as ?pick=.
+  useEffect(() => {
+    if (!p || !ready || !user || p.poll.closed_at) return;
+    const o = p.options.find((x) => x.id === new URLSearchParams(location.search).get('pick'));
+    if (!o) return;
+    history.replaceState(null, '', `/v/${token}`);
+    if (asMember) {
+      supabase.from('poll_votes').insert({ option_id: o.id, user_id: user.id })
+        .then(() => { setMine((m) => (m.includes(o.id) ? m : [...m, o.id])); load(); });
+    } else { setDraft(profile?.display_name ?? ''); setPending(o); }
+  }, [p, ready, user, asMember, profile, token, load]);
 
   if (link?.state === 'revoked') return <LinkGone revoked expired={link.expired} />;
   if (p === undefined) return <Page><Block className="text-center mt-24"><Preloader /></Block></Page>;
@@ -294,7 +306,7 @@ export default function PollPage() {
       {editing && p.options.length === 1 && <Footnote>Vote cần ít nhất 1 lựa chọn.</Footnote>}
       {canAdd && !editing && (addLeft > 0
         ? <button type="button" onClick={openAdd} className="block mx-4 -mt-4 mb-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] font-medium text-primary active:bg-black/5">{host ? '+ Thêm ngày' : '+ Thêm ngày khác'}</button>
-        : <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn. Xóa bớt nếu muốn thêm ngày khác.</p>)}
+        : <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn.</p>)}
       <FieldError>{err}</FieldError>
       <AppSheet opened={!!pending} onClose={() => { setPending(null); setNameErr(''); }} title={pending ? label(pending) : ''}>
         <List strong inset>
@@ -303,20 +315,17 @@ export default function PollPage() {
         </List>
         <FieldError>{nameErr}</FieldError>
         <Block className="!mt-0 space-y-1">
-          <Button large rounded disabled={saving} onClick={submitName}>Vote</Button>
-          {!user && (
-            <><Link href={`/login?next=${encodeURIComponent(`/v/${token}`)}`}
-              className="flex h-11 items-center justify-center text-[17px] text-primary active:opacity-50">Đăng nhập bằng Google</Link><GoogleNote /></>
+          <Button large rounded disabled={saving} onClick={submitName}>Đi được ngày này</Button>
+          {!user && !isInAppBrowser() && (
+            <><Link href={`/login?next=${encodeURIComponent(`/v/${token}?pick=${pending?.id ?? ''}`)}`}
+              className="flex h-11 items-center justify-center text-[17px] text-primary active:opacity-50">Tiếp tục với Google</Link><GoogleNote /></>
           )}
         </Block>
       </AppSheet>
 
       {canAdd && <AppSheet opened={addOpen} onClose={() => setAddOpen(false)} title={host ? 'Thêm ngày' : 'Thêm ngày khác'}
         action={<SheetAction onClick={addDays} disabled={adding || !addCount || addCount > addLeft || pickBadTime(addPick)}>Thêm</SheetAction>}>
-        <p className="px-8 pt-2 pb-3 text-[15px] text-black/60">
-          {host ? 'Bấm ngày để thêm. Lựa chọn đã có sẽ được bỏ qua.'
-            : <><span className={`tabular ${addCount > addLeft ? 'text-red-700 font-medium' : ''}`}>Đã chọn {addCount}/{addLeft}.</span> Bạn được tính là đi được ngày mình thêm.</>}
-        </p>
+        {!host && <p className={`px-8 pt-2 pb-3 text-[15px] tabular ${addCount > addLeft ? 'text-red-700 font-medium' : 'text-black/60'}`}>Đã chọn {addCount}/{addLeft}.</p>}
         {addErr && <p role="alert" className="px-8 pb-3 text-[15px] text-red-700">{addErr}</p>}
         <PollDayPicker value={addPick} taken={taken} onChange={(v) => { setAddPick(v); setAddErr(''); }} />
       </AppSheet>}
@@ -328,7 +337,7 @@ export default function PollPage() {
         onConfirm={() => { if (delAsk) removeOption(delAsk); }} />
       <TopLayer>
         <Dialog opened={askClose} onBackdropClick={() => setAskClose(false)} title="Đóng vote?"
-          content="Mọi người không chọn hay bỏ chọn được nữa. Bạn vẫn tạo buổi từ ngày đã vote được, và mở lại được."
+          content="Mọi người không chọn hay bỏ chọn được nữa. Mở lại được."
           buttons={<>
             <DialogButton onClick={() => setAskClose(false)}>Không</DialogButton>
             <DialogButton strong onClick={() => setClosed(true)}>Đóng vote</DialogButton>

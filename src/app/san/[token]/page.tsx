@@ -557,7 +557,7 @@ function ScoreSheet({ m, r, name, onClose, onSave }: {
         {big ? <p className="text-red-600">Một set tối đa 30 điểm, kiểm tra lại nhé.</p>
           : tie ? <p className="text-red-600">Tỉ số đang hòa. Cầu lông không có hòa, kiểm tra lại nhé.</p>
           : err ? <p className="text-red-600">{err}</p>
-          : w ? <p>Đội {w.no} thắng{setWinner(x, y) === null ? <span className="text-black/60"> · chưa đội nào đủ 21 điểm</span> : ''}{m.status !== 'done' ? <span className="text-black/60">. Lưu xong, sân này gọi trận tiếp theo.</span> : ''}</p>
+          : w ? <p>Đội {w.no} thắng{setWinner(x, y) === null ? <span className="text-black/60"> · chưa đội nào đủ 21 điểm</span> : ''}</p>
           : <p className="text-black/60">Nhập điểm của cả 2 đội.</p>}
       </div>
     </AppSheet>
