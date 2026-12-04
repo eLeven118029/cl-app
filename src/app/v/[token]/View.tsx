@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, Button, Dialog, DialogButton, List, ListInput, Navbar, Page, Preloader } from 'konsta/react';
+import { Block, Button, Dialog, DialogButton, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { FieldError, Footnote, SectionTitle, TopLayer } from '@/components/Sections';
+import { AppSheet, Confirm, FieldError, Footnote, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
+import PollDayPicker, { pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
 import { IconCheck, IconShare } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
@@ -19,8 +20,8 @@ import LinkGone from '@/components/LinkGone';
 import InviteCard from '@/components/InviteCard';
 import { ShareSheet } from '@/components/LinkManager';
 
-type Opt = { id: string; day: string; part: string | null; start_min?: number | null; end_min?: number | null; session_token: string | null; votes: { name: string; is_guest: boolean }[] };
-type PubPoll = { poll: { id: string; team_id: string; title: string; closed_at: string | null }; team_name: string; options: Opt[] };
+type Opt = { id: string; day: string; part: string | null; start_min?: number | null; end_min?: number | null; added_by?: string | null; added_name?: string | null; session_token: string | null; votes: { name: string; is_guest: boolean }[] };
+type PubPoll = { poll: { id: string; team_id: string; title: string; closed_at: string | null; allow_add?: boolean }; team_name: string; options: Opt[] };
 
 /** "Hùng, Lan, Tuấn và 5 người khác"; tap to see everyone. */
 function Voters({ names }: { names: string[] }) {
@@ -50,6 +51,11 @@ export default function PollPage() {
   const [fresh, setFresh] = useState(false);
   const [askClose, setAskClose] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [addPick, setAddPick] = useState<PollPick>({});
+  const [addErr, setAddErr] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [delAsk, setDelAsk] = useState<Opt | null>(null);
   const link = useLinkOpen(token);
 
   const team = p ? teams.find((t) => t.id === p.poll.team_id) : undefined;
@@ -117,6 +123,33 @@ export default function PollPage() {
     if (r === 'copied') setMsg(COPIED_MSG);
   };
   const max = Math.max(0, ...p.options.map((o) => o.votes.length));
+  const label = (o: Opt) => `${fmtDate(o.day)}${optTime(o) ? ` · ${optTime(o)}` : ''}`;
+  // The host adds any time; members add up to 2 options each when the host allows it. Guests only vote.
+  const canAdd = !closed && asMember && (host || !!p.poll.allow_add);
+  const addLeft = host ? Infinity : Math.max(0, 2 - p.options.filter((o) => o.added_by === user?.id).length);
+  const addCount = pickOptions(addPick).length;
+  const openAdd = () => { setAddPick({}); setAddErr(''); setAddOpen(true); };
+  const addDays = async () => {
+    if (pickBadTime(addPick)) return setAddErr('Có khung giờ kết thúc trước giờ bắt đầu.');
+    if (addCount > addLeft) return setAddErr(`Bạn chỉ thêm được ${addLeft} lựa chọn nữa.`);
+    setAdding(true);
+    const { data, error } = await supabase.rpc('poll_add_options', { p_poll: p.poll.id, p_items: pickOptions(addPick) });
+    setAdding(false);
+    if (error) return setAddErr(error.message.includes('add_limit') ? 'Bạn đã thêm đủ 2 lựa chọn.' : error.message.includes('poll_closed') ? 'Vote đã đóng.' : errorText(error));
+    setAddOpen(false);
+    setMsg(data ? '' : 'Các lựa chọn này đã có trong vote.');
+    load();
+  };
+  const removeOption = async (o: Opt) => {
+    const { error } = await supabase.from('poll_options').delete().eq('id', o.id);
+    if (error) return setErr(errorText(error));
+    load();
+  };
+  const setAllowAdd = async (on: boolean) => {
+    const { error } = await supabase.from('polls').update({ allow_add: on }).eq('id', p.poll.id);
+    if (error) return setErr(errorText(error));
+    load();
+  };
 
   return (
     <Page className="pb-[calc(env(safe-area-inset-bottom)+32px)]">
@@ -168,7 +201,7 @@ export default function PollPage() {
                   {on && <IconCheck className="w-4 h-4" />}
                 </span>
                 <span className="flex-1 text-[17px]">
-                  {fmtDate(o.day)}{optTime(o) ? ` · ${optTime(o)}` : ''}
+                  {label(o)}
                   {top && <span className="ml-2 align-middle inline-block rounded-full bg-primary/12 px-2 py-0.5 text-[13px] font-semibold text-primary">Đông nhất</span>}
                 </span>
                 <span className={`tabular text-[17px] ${top ? 'font-semibold' : 'text-black/60'}`}>{o.votes.length}</span>
@@ -177,6 +210,14 @@ export default function PollPage() {
                 <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${max ? (o.votes.length / max) * 100 : 0}%` }} />
               </div>
               <Voters names={o.votes.map((v) => v.name)} />
+              {o.added_by && (
+                <div className="ml-9 flex items-center justify-between gap-2">
+                  <span className="text-[13px] text-black/60 truncate">{o.added_name ?? 'Thành viên'} thêm</span>
+                  {!closed && (host || o.added_by === user?.id) && (
+                    <button type="button" onClick={() => setDelAsk(o)} className="h-11 -my-2 px-2 text-[15px] text-red-700 active:opacity-60">Xóa</button>
+                  )}
+                </div>
+              )}
               {o.session_token ? (
                 <Link href={`/b/${o.session_token}`}
                   className="ml-9 flex h-11 items-center justify-center rounded-xl bg-primary/12 text-[15px] font-semibold text-primary active:opacity-60">Xem buổi đã tạo</Link>
@@ -188,7 +229,22 @@ export default function PollPage() {
           );
         })}
       </List>
+      {canAdd && (addLeft > 0
+        ? <button type="button" onClick={openAdd} className="block mx-4 -mt-4 mb-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] font-medium text-primary active:bg-black/5">{host ? '+ Thêm ngày' : '+ Thêm ngày khác'}</button>
+        : <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn. Xóa bớt nếu muốn thêm ngày khác.</p>)}
       <FieldError>{err}</FieldError>
+      <AppSheet opened={addOpen} onClose={() => setAddOpen(false)} title={host ? 'Thêm ngày' : 'Thêm ngày khác'}
+        action={<SheetAction onClick={addDays} disabled={adding || !addCount}>Thêm</SheetAction>}>
+        <p className="px-8 pt-2 pb-3 text-[15px] text-black/60">
+          {host ? 'Ngày đã có trong vote sẽ được bỏ qua.' : `Bạn thêm được ${addLeft} lựa chọn nữa và được tính là đi được ngày mình thêm.`}
+        </p>
+        {addErr && <p role="alert" className="px-8 pb-3 text-[15px] text-red-700">{addErr}</p>}
+        <PollDayPicker value={addPick} onChange={(v) => { setAddPick(v); setAddErr(''); }} />
+      </AppSheet>
+      <Confirm opened={!!delAsk} onClose={() => setDelAsk(null)} danger confirmLabel="Xóa"
+        title="Xóa lựa chọn này?"
+        text={delAsk ? `${label(delAsk)}.${delAsk.votes.length ? ` ${delAsk.votes.length} người đã chọn sẽ mất lựa chọn này.` : ''}` : ''}
+        onConfirm={() => { if (delAsk) removeOption(delAsk); }} />
       <TopLayer>
         <Dialog opened={askClose} onBackdropClick={() => setAskClose(false)} title="Đóng vote?"
           content="Mọi người không chọn hay bỏ chọn được nữa. Bạn vẫn tạo buổi từ ngày đã vote được, và mở lại được."
@@ -198,6 +254,14 @@ export default function PollPage() {
           </>} />
       </TopLayer>
       {!closed && <Footnote>Vote chưa phải đăng ký. Host tạo buổi từ ngày bạn chọn thì bạn có tên sẵn; không đi được thì vào buổi bấm Hủy trước hạn.</Footnote>}
+      {host && !closed && (
+        <>
+          <List strong inset className="!mb-2">
+            <ListItem title="Cho thành viên thêm ngày" after={<Toggle checked={!!p.poll.allow_add} onChange={() => setAllowAdd(!p.poll.allow_add)} />} />
+          </List>
+          <Footnote>Mỗi thành viên thêm tối đa 2 lựa chọn, bạn xóa được. Khách chỉ vote.</Footnote>
+        </>
+      )}
       {host && (
         <button type="button" onClick={() => (closed ? setClosed(false) : setAskClose(true))}
           className="block mx-4 mt-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-primary active:bg-black/5">{closed ? 'Mở lại vote' : 'Đóng vote'}</button>
