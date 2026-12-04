@@ -144,12 +144,12 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
             ? <span className="flex items-center gap-1 text-primary min-w-0"><IconMap className="w-4 h-4 shrink-0" /><span className="truncate max-w-[45vw]">{d.venue.name}</span></span>
             : <span className="text-black/60">Chưa chốt</span>} />
         <ListItem title="Host" after={<span className="truncate max-w-[50vw]">{hostName}</span>} />
-        {d.poll && (
-          <ListItem title="Vote" link onClick={() => router.push(`/v/${d.poll!.public_token}`)}
-            after={<span className="truncate max-w-[50vw] text-primary">{d.poll.title}</span>} />
-        )}
         {d.cohosts.length > 0 && (
           <ListItem title="Co-host" after={<span className="truncate max-w-[50vw]">{d.cohosts.map((c) => memberName(d.members, c)).join(', ')}</span>} />
+        )}
+        {d.poll && (
+          <ListItem title="Vote lịch" link onClick={() => router.push(`/v/${d.poll!.public_token}`)}
+            after={<span className="truncate max-w-[60vw] text-black/60">{d.poll.title}</span>} />
         )}
         {d.courts.map((c) => (
           <ListItem key={c.id} strongTitle={false} title={c.label} subtitle={<span className="text-black/60 tabular">{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>}

@@ -392,7 +392,7 @@ export default function PollPage() {
       </AppSheet>
       <Confirm opened={!!dropVoter} onClose={() => setDropVoter(null)} danger confirmLabel="Xóa"
         title={`Xóa ${dropVoter ?? ''} khỏi vote?`}
-        text={`Các ngày ${dropVoter ?? ''} đã chọn sẽ bị bỏ.`}
+        text={`Các ngày ${dropVoter ?? ''} đã chọn sẽ bị bỏ${p.options.some((o) => o.session_token && o.votes.some((v) => sameName(v.name, dropVoter ?? ''))) ? ', và rời khỏi buổi đã tạo' : ''}.`}
         onConfirm={() => { if (dropVoter) removeVoter(dropVoter); }} />
 
       {canAdd && <AppSheet opened={addOpen} onClose={() => setAddOpen(false)} title={host ? 'Thêm ngày' : 'Thêm ngày khác'}
