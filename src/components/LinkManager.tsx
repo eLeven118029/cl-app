@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { List, ListInput, ListItem, Preloader, Toggle } from 'konsta/react';
 import { supabase, errorText } from '@/lib/supabase';
 import { COPIED_MSG, copyText, fresh, shareLink } from '@/lib/share';
-import { isLive, listLinks, linkUrl, type LinkKind, type ShareLink } from '@/lib/links';
+import { isLive, linkViewers, listLinks, linkUrl, type LinkKind, type ShareLink } from '@/lib/links';
+import { fmtSeen, viewerRows } from '@/lib/device';
 import { fmtDate, fmtDeadline } from '@/lib/format';
 import { vnToday } from '@/lib/play';
 import { AppSheet, Confirm, Footnote, SectionTitle } from './Sections';
@@ -39,6 +40,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
   const [newId, setNewId] = useState('');
   const [ask, setAsk] = useState<ShareLink | null>(null);
   const [showOld, setShowOld] = useState(false);
+  const [openId, setOpenId] = useState(''); // one link's device list open at a time
   const team = kind === 'moi';
 
   const load = useCallback(async () => {
@@ -99,7 +101,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
 
   const live = links.filter((l) => isLive(l)).sort((a, b) => Number(b.main) - Number(a.main) || b.created_at.localeCompare(a.created_at));
   const old = links.filter((l) => !isLive(l));
-  const meta = (l: ShareLink) => [`${l.clicks} lượt mở`, l.expires_at ? `hết hạn ${fmtDeadline(l.expires_at)}` : `tạo ${fmtDate(vnToday(new Date(l.created_at)))}`, l.profiles?.display_name].filter(Boolean).join(' · ');
+  const meta = (l: ShareLink) => [l.clicks ? '' : 'Chưa ai mở', l.expires_at ? `hết hạn ${fmtDeadline(l.expires_at)}` : `tạo ${fmtDate(vnToday(new Date(l.created_at)))}`, l.profiles?.display_name].filter(Boolean).join(' · ');
 
   return (
     <>
@@ -108,7 +110,9 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
       <div className="px-4 space-y-2">
         {live.map((l) => (
           <Row key={l.id} label={l.label} meta={meta(l)} invite={!team && l.with_invite} fresh={l.id === newId}
-            onShare={() => share(l)} onCopy={() => copy(l)} onRevoke={() => setAsk(l)} />
+            onShare={() => share(l)} onCopy={() => copy(l)} onRevoke={() => setAsk(l)}>
+            {l.clicks > 0 && <Viewers link={l} open={openId === l.id} onToggle={() => setOpenId(openId === l.id ? '' : l.id)} />}
+          </Row>
         ))}
       </div>
 
@@ -176,8 +180,8 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
   );
 }
 
-function Row({ label, meta, invite, fresh: isNew, onShare, onCopy, onRevoke }: {
-  label: string; meta: string; invite?: boolean; fresh?: boolean; onShare: () => void; onCopy: () => void; onRevoke?: () => void;
+function Row({ label, meta, invite, fresh: isNew, onShare, onCopy, onRevoke, children }: {
+  label: string; meta: string; invite?: boolean; fresh?: boolean; onShare: () => void; onCopy: () => void; onRevoke?: () => void; children?: React.ReactNode;
 }) {
   return (
     <div className={`rounded-2xl bg-white p-3 ${isNew ? 'ring-2 ring-primary/40' : ''}`}>
@@ -191,6 +195,66 @@ function Row({ label, meta, invite, fresh: isNew, onShare, onCopy, onRevoke }: {
         <button type="button" onClick={onCopy} className="flex-1 h-11 rounded-full bg-primary/10 text-primary text-[15px] font-semibold active:opacity-60">Chép link</button>
         {onRevoke && <button type="button" onClick={onRevoke} className="h-11 px-4 rounded-full text-red-600 text-[15px] font-semibold active:bg-red-50">Hủy</button>}
       </div>
+      {children}
+    </div>
+  );
+}
+
+// Day migration 0015 started keeping devices; opens before it only have the count.
+const VIEWS_FROM = '04/12';
+
+/** "Đã mở 12 lần trên 5 máy": which browsers opened the link and when, loaded each time it is opened. */
+function Viewers({ link, open, onToggle }: { link: ShareLink; open: boolean; onToggle: () => void }) {
+  const [v, setV] = useState<Awaited<ReturnType<typeof linkViewers>> | undefined>(undefined);
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    setV(undefined); setAll(false);
+    linkViewers(link.id).then(setV);
+  }, [open, link.id]);
+  const rows = v ? viewerRows(v.rows) : [];
+  const others = rows.filter((r) => !r.me).length;
+  const older = v ? v.clicks - v.rows.reduce((n, r) => n + r.opens, 0) : 0;
+  const id = `viewers-${link.id}`;
+  return (
+    <div className="mt-2 border-t border-black/10">
+      <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={id}
+        className="w-full h-11 flex items-center justify-between gap-2 text-[15px] active:opacity-60">
+        <span className="tabular">Đã mở {open && v ? v.clicks : link.clicks} lần{open && v && others ? ` trên ${others} máy` : ''}</span>
+        <IconChevron className={`w-4 h-4 text-black/40 transition-transform motion-reduce:transition-none ${open ? '-rotate-90' : 'rotate-90'}`} />
+      </button>
+      {open && (
+        <div id={id} className="rounded-xl bg-black/[0.03] px-3 py-1">
+          {v === undefined ? <div className="py-3 text-center"><Preloader /></div>
+            : v === null ? <p className="py-3 text-[15px] text-black/60">Chưa xem được máy nào đã mở. Thử lại sau nhé.</p>
+            : (
+              <>
+                {rows.length > 0 && (
+                  <ul className="divide-y divide-black/10">
+                    {(all ? rows : rows.slice(0, 5)).map((r, i) => (
+                      <li key={i} className="py-2 flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[15px] font-semibold truncate">{r.name}</p>
+                          <p className="text-[13px] text-black/60">
+                            {r.label || 'Thiết bị khác'} · {r.opens} lần{r.opens > 1 && <> · lần đầu <time dateTime={r.first_at}>{fmtSeen(r.first_at)}</time></>}
+                          </p>
+                        </div>
+                        <time dateTime={r.last_at} className="shrink-0 pt-0.5 text-[13px] text-black/60 tabular">{fmtSeen(r.last_at)}</time>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {!all && rows.length > 5 && (
+                  <button type="button" onClick={() => setAll(true)} className="h-11 text-[15px] font-medium text-primary active:opacity-60">Xem tất cả {rows.length} máy</button>
+                )}
+                <p className="py-2 text-[13px] text-black/60">
+                  {older > 0 && `${older} lượt mở trước ${VIEWS_FROM} chỉ có tổng số. `}
+                  {rows.length > 0 && 'Mỗi trình duyệt tính là 1 máy, nên một người có thể hiện 2 dòng.'}
+                </p>
+              </>
+            )}
+        </div>
+      )}
     </div>
   );
 }

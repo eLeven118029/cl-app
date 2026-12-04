@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import { guestDeviceId, openLabel, type LinkViewer } from './device';
 
 /** A shared link (migration 0010): many per session / poll / team, each with a name, clicks and an
  *  optional team invite. Before 0010 runs every call here fails quietly and pages work as before. */
@@ -23,7 +24,13 @@ export const linkUrl = (kind: LinkKind, token: string) => `${location.origin}/${
 export function useLinkOpen(token: string, count = true) {
   const [s, setS] = useState<LinkState | null>(null);
   useEffect(() => {
-    supabase.rpc('link_open', { p_token: token, p_count: count }).then(({ data, error }) => setS(error ? null : (data as LinkState)));
+    const base = { p_token: token, p_count: count };
+    // The browser id + label only exist from migration 0015 on; before that the call fails and is sent again without them.
+    (async () => {
+      let r = await supabase.rpc('link_open', count ? { ...base, p_device: guestDeviceId(), p_label: openLabel() } : base);
+      if (r.error && count) r = await supabase.rpc('link_open', base);
+      setS(r.error ? null : (r.data as LinkState));
+    })();
   }, [token, count]);
   return s;
 }
@@ -32,4 +39,10 @@ export async function listLinks(kind: LinkKind, target: string) {
   const { data, error } = await supabase.from('share_links').select('*, profiles(display_name)')
     .eq('kind', kind).eq('target', target).order('created_at', { ascending: false });
   return error ? null : (data as ShareLink[]);
+}
+
+/** Which browsers opened a link (migration 0015). null = not available (not run yet, or no right). */
+export async function linkViewers(id: string) {
+  const { data, error } = await supabase.rpc('link_viewers', { p_link: id, p_device: guestDeviceId() });
+  return error ? null : (data as { clicks: number; rows: LinkViewer[] });
 }
