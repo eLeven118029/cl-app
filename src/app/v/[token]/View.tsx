@@ -12,7 +12,7 @@ import { IconCheck, IconShare } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
 import { fmtDate, optTime } from '@/lib/format';
-import { nameTakenMsg } from '@/lib/names';
+import { nameTakenMsg, normName, sameName } from '@/lib/names';
 import { guestDeviceId, isInAppBrowser } from '@/lib/device';
 import { COPIED_MSG, shareLink } from '@/lib/share';
 import { useLinkOpen } from '@/lib/links';
@@ -50,6 +50,7 @@ export default function PollPage() {
   const [pending, setPending] = useState<Opt | null>(null);
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
+  const [voterBusy, setVoterBusy] = useState(false);
   const [rename, setRename] = useState<{ old: string; self: boolean } | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [renameErr, setRenameErr] = useState('');
@@ -165,20 +166,29 @@ export default function PollPage() {
   const openRename = (old: string, self: boolean) => { setRename({ old, self }); setRenameDraft(old); setRenameErr(''); };
   const doRename = async () => {
     if (!rename) return;
-    const n = renameDraft.trim();
+    const n = normName(renameDraft);
     if (!n) return setRenameErr('Nhập tên.');
+    if (n === rename.old) return setRename(null);
+    const clash = voters.find((v) => sameName(v.name, n) && !sameName(v.name, rename.old));
+    if (clash) return setRenameErr(nameTakenMsg(clash.name));
+    if (voterBusy) return;
+    setVoterBusy(true);
     const { error } = rename.self
       ? await supabase.rpc('guest_rename', { p_token: token, p_device: guestDeviceId(), p_name: n })
       : await supabase.rpc('poll_voter_edit', { p_poll: p.poll.id, p_name: rename.old, p_new: n });
+    setVoterBusy(false);
     if (error) return setRenameErr(error.message.includes('name_taken') ? nameTakenMsg(n) : errorText(error));
     if (rename.self) { setName(n); try { localStorage.setItem(key, JSON.stringify({ name: n, options: mine })); } catch {} }
     setRename(null);
     load();
   };
   const removeVoter = async (n: string) => {
+    if (voterBusy) return;
+    setVoterBusy(true);
     const { error } = await supabase.rpc('poll_voter_edit', { p_poll: p.poll.id, p_name: n });
-    if (error) return setErr(errorText(error));
-    load();
+    if (error) { setVoterBusy(false); return setErr(errorText(error)); }
+    await load();
+    setVoterBusy(false);
   };
 
   const share = async () => {
@@ -335,7 +345,7 @@ export default function PollPage() {
           <SectionTitle>Người vote</SectionTitle>
           <List strong inset className="!mt-0">
             {voters.map((v) => (
-              <li key={v.name} className="pl-4 pr-2 py-1.5 min-h-11 flex items-center gap-1 [&:not(:first-child)]:border-t border-black/10">
+              <li key={v.name} className="px-4 py-1.5 min-h-11 flex items-center gap-3 [&:not(:first-child)]:border-t border-black/10">
                 <span className="flex-1 min-w-0">
                   <span className="block text-[17px] truncate">{v.name}</span>
                   <span className="block text-[13px] text-black/60">{v.days} ngày{v.is_guest ? ' · khách' : ''}</span>
@@ -349,7 +359,7 @@ export default function PollPage() {
       )}
       {!asMember && !closed && !editing && name && mine.length > 0 && (
         <div className="mx-4 -mt-4 mb-6 pl-4 pr-2 min-h-11 flex items-center justify-between gap-2 rounded-xl bg-white">
-          <span className="text-[15px] truncate">Bạn: {name}</span>
+          <span className="text-[17px] truncate">Bạn: <span className="font-medium">{name}</span></span>
           <button type="button" onClick={() => openRename(name, true)} className="shrink-0 h-11 px-3 text-[15px] font-medium text-primary active:opacity-60">Đổi tên</button>
         </div>
       )}
@@ -373,9 +383,9 @@ export default function PollPage() {
       </AppSheet>
 
       <AppSheet opened={!!rename} onClose={() => setRename(null)} title="Đổi tên"
-        action={<SheetAction onClick={doRename}>Lưu</SheetAction>}>
+        action={<SheetAction onClick={doRename} disabled={voterBusy || !renameDraft.trim()}>Lưu</SheetAction>}>
         <List strong inset>
-          <ListInput label="Tên" value={renameDraft} autoFocus
+          <ListInput label="Tên" value={renameDraft} autoFocus onFocus={(e) => e.target.select()}
             onChange={(e) => { setRenameDraft(e.target.value); setRenameErr(''); }} onKeyDown={(e) => e.key === 'Enter' && doRename()} />
         </List>
         <FieldError>{renameErr}</FieldError>
