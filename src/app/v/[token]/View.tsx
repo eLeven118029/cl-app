@@ -233,14 +233,14 @@ export default function PollPage() {
         ? <button type="button" onClick={openAdd} className="block mx-4 -mt-4 mb-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] font-medium text-primary active:bg-black/5">{host ? '+ Thêm ngày' : '+ Thêm ngày khác'}</button>
         : <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn. Xóa bớt nếu muốn thêm ngày khác.</p>)}
       <FieldError>{err}</FieldError>
-      <AppSheet opened={addOpen} onClose={() => setAddOpen(false)} title={host ? 'Thêm ngày' : 'Thêm ngày khác'}
+      {canAdd && <AppSheet opened={addOpen} onClose={() => setAddOpen(false)} title={host ? 'Thêm ngày' : 'Thêm ngày khác'}
         action={<SheetAction onClick={addDays} disabled={adding || !addCount}>Thêm</SheetAction>}>
         <p className="px-8 pt-2 pb-3 text-[15px] text-black/60">
           {host ? 'Ngày đã có trong vote sẽ được bỏ qua.' : `Bạn thêm được ${addLeft} lựa chọn nữa và được tính là đi được ngày mình thêm.`}
         </p>
         {addErr && <p role="alert" className="px-8 pb-3 text-[15px] text-red-700">{addErr}</p>}
         <PollDayPicker value={addPick} onChange={(v) => { setAddPick(v); setAddErr(''); }} />
-      </AppSheet>
+      </AppSheet>}
       <Confirm opened={!!delAsk} onClose={() => setDelAsk(null)} danger confirmLabel="Xóa"
         title="Xóa lựa chọn này?"
         text={delAsk ? `${label(delAsk)}.${delAsk.votes.length ? ` ${delAsk.votes.length} người đã chọn sẽ mất lựa chọn này.` : ''}` : ''}
