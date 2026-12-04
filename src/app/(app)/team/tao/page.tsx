@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { List, ListInput, Navbar, Page } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { AiNote, Footnote } from '@/components/Sections';
+import { AiNote } from '@/components/Sections';
 import { takeDraft } from '@/lib/ai';
 import { supabase, errorText } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';

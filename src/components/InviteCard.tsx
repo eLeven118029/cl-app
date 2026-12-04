@@ -7,7 +7,7 @@ import type { InviteTeam } from '@/lib/links';
 import { Avatar } from './Sections';
 
 /** Shown on a session / poll link that also invites to the team, to people not in it yet. */
-export default function InviteCard({ invite, token, back, what = 'đăng ký' }: { invite?: InviteTeam | null; token: string; back: string; what?: string }) {
+export default function InviteCard({ invite, token, back }: { invite?: InviteTeam | null; token: string; back: string }) {
   const { teams } = useApp();
   const router = useRouter();
   if (!invite || teams.some((t) => t.id === invite.team_id)) return null;

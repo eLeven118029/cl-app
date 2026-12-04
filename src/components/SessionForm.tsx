@@ -14,7 +14,7 @@ import { logAction } from '@/lib/share';
 import type { Member, Venue } from '@/lib/types';
 import PickerRow from '@/components/PickerRow';
 import VenuePicker from '@/components/VenuePicker';
-import { AiNote, FieldError, Footnote, SectionTitle, TimeSelect } from '@/components/Sections';
+import { AiNote, FieldError, SectionTitle, TimeSelect } from '@/components/Sections';
 import { takeDraft } from '@/lib/ai';
 import { IconCheck } from '@/components/Icons';
 import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components/CourtsEditor';

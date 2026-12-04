@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { List, ListItem } from 'konsta/react';
-import { Count, Footnote, SectionTitle } from '@/components/Sections';
+import { Count, SectionTitle } from '@/components/Sections';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { openSuggestions, type Suggestion } from '@/lib/suggest';

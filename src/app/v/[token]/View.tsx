@@ -200,7 +200,7 @@ export default function PollPage() {
       </div>
       {editing && <FieldError>{titleErr}</FieldError>}
 
-      <InviteCard invite={link?.invite} token={token} back={`/v/${token}`} what="vote" />
+      <InviteCard invite={link?.invite} token={token} back={`/v/${token}`} />
       {closed && (
         <p className="mx-4 mt-2 rounded-xl bg-black/5 px-4 py-3 text-[15px] text-black/60">Vote đã đóng.</p>
       )}

@@ -7,7 +7,7 @@ import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { BANKS } from '@/lib/vietqr';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { AiNote, FieldError, Footnote } from '@/components/Sections';
+import { AiNote, FieldError } from '@/components/Sections';
 import { takeDraft } from '@/lib/ai';
 import PickerRow from '@/components/PickerRow';
 

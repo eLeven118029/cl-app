@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Block, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
-import { ActionRow, AppSheet, Avatar, Confirm, DangerRow, Footnote, SectionTitle, SheetAction } from '@/components/Sections';
+import { ActionRow, AppSheet, Avatar, Confirm, DangerRow, SectionTitle, SheetAction } from '@/components/Sections';
 import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';

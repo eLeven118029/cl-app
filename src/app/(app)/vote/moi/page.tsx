@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { List, ListInput, ListItem, Navbar, Page, Toggle } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { AiNote, FieldError, Footnote, SectionTitle } from '@/components/Sections';
+import { AiNote, FieldError, SectionTitle } from '@/components/Sections';
 import PollDayPicker, { next14, pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
 import { takeDraft } from '@/lib/ai';
 import { useApp } from '@/lib/app-context';

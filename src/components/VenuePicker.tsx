@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { logAction } from '@/lib/share';
 import type { Venue } from '@/lib/types';
 import PickerRow from './PickerRow';
-import { AppSheet, Footnote, SheetAction } from './Sections';
+import { AppSheet, SheetAction } from './Sections';
 
 /** "Địa điểm" row: the team's venues, plus "Thêm sân mới" for a place the team has not played at yet.
  *  The new venue is saved to the team (name + address; the price table can be added later in Team). */
