@@ -147,7 +147,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         {d.cohosts.length > 0 && (
           <ListItem title="Co-host" after={<span className="truncate max-w-[50vw]">{d.cohosts.map((c) => memberName(d.members, c)).join(', ')}</span>} />
         )}
-        {d.poll && (
+        {d.poll && canManage && (
           <ListItem title="Vote lịch" link onClick={() => router.push(`/v/${d.poll!.public_token}`)}
             after={<span className="truncate max-w-[60vw] text-black/60">{d.poll.title}</span>} />
         )}

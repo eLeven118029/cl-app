@@ -327,7 +327,7 @@ export default function PollPage() {
                   )}
                 </div>
               )}
-              {o.session_token ? (
+              {host && o.session_token ? (
                 <Link href={`/b/${o.session_token}`}
                   className="ml-9 flex h-11 items-center justify-center rounded-xl bg-primary/12 text-[15px] font-semibold text-primary active:opacity-60">Xem buổi đã tạo</Link>
               ) : host && top && (
