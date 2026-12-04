@@ -244,7 +244,7 @@ function Viewers({ link, open, onToggle }: { link: ShareLink; open: boolean; onT
                         <div className="min-w-0">
                           <p className={`text-[15px] truncate ${r.me ? 'text-black/60' : 'font-semibold'}`}>{r.me ? 'Bạn (không tính)' : r.name}</p>
                           <p className="text-[13px] text-black/60">
-                            {r.label || 'Thiết bị khác'} · {r.opens} lần{r.opens > 1 && <span className="whitespace-nowrap"> · từ <time dateTime={r.first_at}>{fmtSeen(r.first_at)}</time></span>}
+                            {r.label || 'Thiết bị khác'} · <span className="whitespace-nowrap">{r.opens} lần</span>{r.opens > 1 && <span className="whitespace-nowrap"> · từ <time dateTime={r.first_at}>{fmtSeen(r.first_at)}</time></span>}
                           </p>
                         </div>
                         <time dateTime={r.last_at} className="shrink-0 pt-0.5 text-[13px] text-black/60 tabular">{fmtSeen(r.last_at)}</time>
