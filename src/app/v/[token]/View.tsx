@@ -279,7 +279,9 @@ export default function PollPage() {
       )}
       {msg && <p className="px-8 pt-2 text-[15px] text-black/60">{msg}</p>}
 
-      <SectionTitle action={canAdd && !editing && addLeft > 0 && <IconButton label={host ? 'Thêm ngày' : 'Thêm ngày khác'} onClick={openAdd}><IconPlus /></IconButton>}>
+      <SectionTitle action={canAdd && !editing && addLeft > 0 && (host
+        ? <IconButton label="Thêm ngày" onClick={openAdd}><IconPlus /></IconButton>
+        : <button type="button" onClick={openAdd} className="h-11 -my-2 -mr-1 px-1 inline-flex items-center gap-1 text-[17px] text-primary active:opacity-40"><IconPlus className="w-5 h-5" />Thêm ngày</button>)}>
         {editing ? 'Các lựa chọn' : closed ? 'Kết quả' : 'Bạn đi được hôm nào?'}</SectionTitle>
       {editing ? (
         <List strong inset className="!mt-0">

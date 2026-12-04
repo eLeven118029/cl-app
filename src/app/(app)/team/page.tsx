@@ -107,7 +107,7 @@ export default function TeamPage() {
             <div key={v.id} className="mx-4 mb-3 rounded-xl bg-white px-4 pt-3">
               <div className="flex items-start gap-2">
                 <p className="flex-1 min-w-0 text-[17px] font-semibold">{v.name}</p>
-                {isAdmin && <IconButton label={`Sửa ${v.name}`} onClick={() => router.push(`/team/san/${v.id}`)}><IconPencil className="w-5 h-5" /></IconButton>}
+                {isAdmin && <IconButton label={`Sửa ${v.name}`} onClick={() => router.push(`/team/san/${v.id}`)}><IconPencil /></IconButton>}
               </div>
               {v.address && <p className="text-[15px] text-black/60">{v.address}</p>}
               <table className="mt-2 w-full text-[15px] tabular">

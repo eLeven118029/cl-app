@@ -27,7 +27,7 @@ import type { Registration, Venue } from '@/lib/types';
 import StatusChip from '@/components/StatusChip';
 import QrSheet from '@/components/QrSheet';
 import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components/CourtsEditor';
-import { IconCheck, IconMap, IconPencil, IconPlus, IconShare } from '@/components/Icons';
+import { IconCheck, IconMap, IconPencil, IconPersonPlus, IconPlus, IconShare } from '@/components/Icons';
 import { vnToday } from '@/lib/play';
 import { nameTakenMsg, parseNames } from '@/lib/names';
 
@@ -150,19 +150,16 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
           <ListItem title="Vote lịch" link onClick={() => router.push(`/v/${d.poll!.public_token}`)}
             after={<span className="truncate max-w-[60vw] text-black/60">{d.poll.title}</span>} />
         )}
-        {canEditPeople && (
-          <ListItem title="Sân" after={d.courts.length
-            ? <IconButton label="Sửa sân" onClick={() => setCourtsOpen(true)}><IconPencil /></IconButton>
-            : <span className="flex items-center gap-1"><span className="text-black/60">Chưa nhập</span><IconButton label="Nhập sân đã đặt" onClick={() => setCourtsOpen(true)}><IconPlus /></IconButton></span>} />
+        {(canEditPeople || d.courts.length > 0) && (
+          <ListItem title="Sân" link={canEditPeople} chevron={false} onClick={canEditPeople ? () => setCourtsOpen(true) : undefined}
+            subtitle={d.courts.length > 0 && live ? <span className="text-black/60 tabular">Khoảng {fmt(est)}/người</span> : undefined}
+            after={<span className="flex items-center gap-1 min-w-0">
+              <span className="truncate max-w-[45vw] text-black/60 tabular">{d.courts.length === 0 ? 'Chưa nhập'
+                : d.courts.length === 1 ? `${d.courts[0].label} · ${fmt(courtTotal(d.courts, true))}` : `${d.courts.length} sân · ${fmt(courtTotal(d.courts, true))}`}</span>
+              {canEditPeople && <IconButton label={d.courts.length ? 'Sửa sân' : 'Nhập sân đã đặt'} onClick={() => setCourtsOpen(true)}>{d.courts.length ? <IconPencil /> : <IconPlus />}</IconButton>}
+            </span>} />
         )}
-        {d.courts.map((c) => (
-          <ListItem key={c.id} strongTitle={false} title={c.label} subtitle={<span className="text-black/60 tabular">{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>}
-            after={<span className="tabular">{fmt(c.actual_price ?? c.est_price)}</span>} />
-        ))}
       </List>
-      {d.courts.length > 0 && live && (
-        <Footnote>Tạm tính tiền sân khoảng {fmt(est)}/người.</Footnote>
-      )}
 
       {/* My money (the host's own share is counted as paid, so the host has nothing to see here) */}
       {mine && s.status === 'closed' && !isHost && (
@@ -227,8 +224,8 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         {s.status === 'locked' && mine && <p className="text-[13px] text-center text-black/60">Danh sách đã chốt. Ai có tên vẫn chia tiền dù vắng.</p>}
       </Block>
 
-      <SectionTitle action={<span className="flex items-center gap-3"><Count n={d.regs.length} />
-        {canEditPeople && <IconButton label="Thêm người" onClick={() => setAddOpen(true)}><IconPlus /></IconButton>}</span>}>Danh sách</SectionTitle>
+      <SectionTitle action={canEditPeople && <IconButton label="Thêm người" onClick={() => setAddOpen(true)}><IconPersonPlus /></IconButton>}>
+        <span className="flex items-baseline gap-2">Danh sách <span className="font-normal"><Count n={d.regs.length} /></span></span></SectionTitle>
       <List strong inset dividers className="!mt-0">
         {regs.map((r) => {
           const name = regName(r, d.members);

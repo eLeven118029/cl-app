@@ -22,7 +22,7 @@ export function SectionTitle({ children, action }: { children: React.ReactNode; 
 export function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" aria-label={label} title={label} onClick={onClick}
-      className="shrink-0 w-11 h-11 -my-2 -mr-2 grid place-items-center text-primary active:opacity-40">{children}</button>
+      className="shrink-0 w-11 h-11 -my-2 -mr-2 grid place-items-center text-primary active:opacity-40 [&>svg]:w-[22px] [&>svg]:h-[22px]">{children}</button>
   );
 }
 

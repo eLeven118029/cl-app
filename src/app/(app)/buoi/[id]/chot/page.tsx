@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
 import { ActionRow, AiNote, AppSheet, Confirm, FieldError, Footnote, IconButton, SectionTitle, SheetAction, TimeSelect } from '@/components/Sections';
-import { IconCheck, IconPlus } from '@/components/Icons';
+import { IconCheck, IconPersonPlus, IconPlus } from '@/components/Icons';
 import { nameTakenMsg, parseNames } from '@/lib/names';
 import { takeDraft } from '@/lib/ai';
 import { useApp } from '@/lib/app-context';
@@ -276,7 +276,7 @@ export default function CloseSession() {
       <SectionTitle>Ai trả</SectionTitle>
       <List strong inset dividers className="!mt-0">
         <ListItem title={`${d.regs.length} người chia tiền`}
-          after={<IconButton label="Thêm người" onClick={() => { setAddOpen(true); setAddErr(''); }}><IconPlus /></IconButton>} />
+          after={<IconButton label="Thêm người" onClick={() => { setAddOpen(true); setAddErr(''); }}><IconPersonPlus /></IconButton>} />
         <ListItem link chevron title="Tiền sân" onClick={() => openPayers('court')}
           after={<span className={`truncate max-w-[55vw] ${livePayers(courtPayers).length ? 'text-primary font-medium' : 'text-black/60'}`}>{payersLabel(courtPayers)}</span>} />
         <ListItem link chevron title="Tiền cầu" onClick={() => openPayers('shuttle')}
