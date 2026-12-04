@@ -53,7 +53,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
   const canManage = manages(d, userId, isAdmin);
   const runner = runs(d, userId);
   const mine = d.regs.find((r) => r.user_id === userId);
-  const regs = sortRegs(d.regs, s.host_id);
+  const regs = sortRegs(d.regs, s.host_id, d.cohosts);
   const est = estimatePerPerson(d);
   const hostName = memberName(d.members, s.host_id);
   const bank = { bin: d.host.bank_bin, acc: d.host.bank_acc, holder: d.host.bank_holder, hostName };

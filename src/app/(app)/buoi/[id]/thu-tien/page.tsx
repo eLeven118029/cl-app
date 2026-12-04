@@ -34,7 +34,7 @@ export default function Collect() {
   if (!d) return <Page><Navbar title="Thu tiền" left={<BackButton onClick={back} />} /><Block className="text-center">{loading ? <Preloader /> : 'Không tìm thấy buổi này.'}</Block></Page>;
 
   const canManage = manages(d, user!.id, team?.role === 'admin');
-  const people = sortRegs(d.regs, d.session.host_id).filter((r) => r.user_id !== d.session.host_id);
+  const people = sortRegs(d.regs, d.session.host_id, d.cohosts).filter((r) => r.user_id !== d.session.host_id);
   const total = (r: Registration) => d.charges.find((c) => c.registration_id === r.id)?.total ?? 0;
   const claimedOf = (r: Registration) => regPayments(d, r.id).filter((p) => p.status === 'claimed');
   const rest = (r: Registration) => unclaimed(total(r), regPayments(d, r.id));

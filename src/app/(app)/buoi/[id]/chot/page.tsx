@@ -147,7 +147,7 @@ export default function CloseSession() {
   if (!d) return <Page><Navbar title="Tính tiền" left={<BackButton onClick={back} />} /><Block className="text-center">{loading ? <Preloader /> : 'Không tìm thấy buổi này.'}</Block></Page>;
 
   const slots = d.venue?.venue_prices ?? [];
-  const regsSorted = sortRegs(d.regs, d.session.host_id);
+  const regsSorted = sortRegs(d.regs, d.session.host_id, d.cohosts);
   const nameOf = (rid: string) => { const r = d.regs.find((x) => x.id === rid); return r ? regName(r, d.members) : '?'; };
   const livePayers = (p: string[]) => p.filter((x) => regIds.includes(x));
   // People grouped by what they pay: one group = everyone pays the same.

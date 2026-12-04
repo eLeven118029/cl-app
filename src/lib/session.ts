@@ -57,12 +57,11 @@ export const memberName = (members: Member[], userId: string | null) => {
 export const regName = (r: Registration, members: Member[]) =>
   r.name_override || r.guest_name || memberName(members, r.user_id);
 
-/** Host first, then team members in signup order, guests last. */
-export const sortRegs = (regs: Registration[], hostId?: string) => [
-  ...regs.filter((r) => r.user_id && r.user_id === hostId),
-  ...regs.filter((r) => r.user_id && r.user_id !== hostId).sort((a, b) => a.created_at.localeCompare(b.created_at)),
-  ...regs.filter((r) => !r.user_id).sort((a, b) => a.created_at.localeCompare(b.created_at)),
-];
+/** Host first, then co-hosts, then team members, then guests; signup order within each. */
+export const sortRegs = (regs: Registration[], hostId?: string, cohosts: string[] = []) => {
+  const rank = (r: Registration) => !r.user_id ? 3 : r.user_id === hostId ? 0 : cohosts.includes(r.user_id) ? 1 : 2;
+  return [...regs].sort((a, b) => rank(a) - rank(b) || a.created_at.localeCompare(b.created_at));
+};
 
 export const courtTotal = (courts: Court[], actual = false) =>
   courts.reduce((s, c) => s + (actual ? c.actual_price ?? c.est_price : c.est_price), 0);
