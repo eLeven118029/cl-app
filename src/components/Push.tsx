@@ -138,9 +138,9 @@ export function HomeCard() {
     return (
       <Card text="Cài CL ra màn hình chính để mở nhanh và nhận thông báo" later={() => inst.later()}
         actionLabel={kind === 'ios' ? 'Xem cách cài' : 'Cài'}
-        // Safari can't tell when CL was added, so opening the steps counts as one "Để sau".
-        action={kind === 'ios' ? () => { setSteps(true); inst.later(); } : async () => { if (await promptInstall()) inst.later(true); }}>
-        <InstallSteps opened={steps} onClose={() => setSteps(false)} last={INSTALL_LAST} />
+        action={kind === 'ios' ? () => setSteps(true) : async () => { if (await promptInstall()) inst.later(true); }}>
+        {/* Safari can't tell when CL was added, so reading the steps counts as one "Để sau". */}
+        <InstallSteps opened={steps} onClose={() => { setSteps(false); inst.later(); }} last={INSTALL_LAST} />
       </Card>
     );
   }
