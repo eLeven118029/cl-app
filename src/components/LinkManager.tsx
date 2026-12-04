@@ -118,9 +118,9 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
 
       {making ? (
         <>
-          <SectionTitle>Link mới</SectionTitle>
+          <SectionTitle>Tạo link</SectionTitle>
           <List strong inset className="!mt-0">
-            <ListInput label="Tên link" placeholder="VD: Nhóm Zalo CL, Gửi anh Tuấn" value={label} error={err.startsWith('Nhập số') ? '' : err}
+            <ListInput autoFocus label="Tên link" placeholder="VD: Nhóm Zalo CL, Gửi anh Tuấn" value={label} error={err.startsWith('Nhập số') ? '' : err}
               onChange={(e) => { setLabel(e.target.value); setErr(''); }} />
             {!team && canInvite && <ListItem title="Kèm mời vào team" after={<Toggle checked={invite} onChange={() => setInvite(!invite)} />} />}
           </List>
@@ -188,7 +188,7 @@ function Row({ label, meta, invite, fresh: isNew, onShare, onCopy, onRevoke, chi
       <div className="mt-2 flex gap-2">
         <button type="button" onClick={onShare} className="flex-1 h-11 rounded-full bg-primary text-white text-[15px] font-semibold active:opacity-70">Chia sẻ</button>
         <button type="button" onClick={onCopy} className="flex-1 h-11 rounded-full bg-primary/10 text-primary text-[15px] font-semibold active:opacity-60">Chép link</button>
-        {onRevoke && <button type="button" onClick={onRevoke} className="h-11 px-4 rounded-full text-red-600 text-[15px] font-semibold active:bg-red-50">Hủy</button>}
+        {onRevoke && <button type="button" onClick={onRevoke} className="h-11 px-4 rounded-full text-red-600 text-[15px] font-semibold active:bg-red-50">Hủy link</button>}
       </div>
       {children}
     </div>

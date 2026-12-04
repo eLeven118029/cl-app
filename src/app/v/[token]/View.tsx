@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, Dialog, DialogButton, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { AppSheet, GoogleNote, Confirm, DangerRow, FieldError, Footnote, IconButton, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
+import { AppSheet, GoogleNote, Confirm, DangerRow, FieldError, IconButton, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
 import PollDayPicker, { pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
 import { IconCheck, IconPencil, IconPlus, IconShare, IconTrash } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
@@ -291,8 +291,7 @@ export default function PollPage() {
                 <span className="block text-[17px]">{label(o)}</span>
                 <span className="block text-[13px] text-black/60">{o.votes.length} người chọn{o.session_token ? ' · đã tạo buổi' : ''}{o.added_name ? ` · ${o.added_name} thêm` : ''}</span>
               </span>
-              <button type="button" disabled={p.options.length === 1} onClick={() => setDelAsk(o)}
-                className="h-11 px-3 text-[15px] font-medium text-red-700 active:opacity-60 disabled:opacity-30">Xóa</button>
+              <span className="pr-2"><IconButton danger label={`Xóa ${label(o)}`} disabled={p.options.length === 1} onClick={() => setDelAsk(o)}><IconTrash /></IconButton></span>
             </li>
           ))}
         </List>
@@ -326,7 +325,7 @@ export default function PollPage() {
                 <div className="ml-9 flex items-center justify-between gap-2">
                   <span className="text-[13px] text-black/60 truncate">{o.added_name ?? 'Thành viên'} thêm</span>
                   {!closed && (host || o.added_by === user?.id) && (
-                    <button type="button" onClick={() => setDelAsk(o)} className="h-11 -my-2 px-2 text-[15px] text-red-700 active:opacity-60">Xóa</button>
+                    <IconButton danger label={`Xóa ${label(o)}`} onClick={() => setDelAsk(o)}><IconTrash /></IconButton>
                   )}
                 </div>
               )}
@@ -342,7 +341,6 @@ export default function PollPage() {
         })}
       </List>
       )}
-      {editing && p.options.length === 1 && <Footnote>Vote cần ít nhất 1 lựa chọn.</Footnote>}
       {editing && voters.length > 0 && (
         <>
           <SectionTitle>Người vote</SectionTitle>

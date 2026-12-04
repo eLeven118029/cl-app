@@ -2,7 +2,7 @@
 
 import { List } from 'konsta/react';
 import { TimeSelect } from '@/components/Sections';
-import { IconCheck } from '@/components/Icons';
+import { IconCheck, IconTrash } from '@/components/Icons';
 import { fmtDate, fromHHMM, PARTS, toHHMM } from '@/lib/format';
 
 type Time = { start: string; end: string };
@@ -81,7 +81,7 @@ export default function PollDayPicker({ value, onChange, taken }: { value: PollP
                       <TimeSelect label={`Giờ bắt đầu ${i + 1}, ${fmtDate(d)}`} value={t.start} onChange={(v) => put({ ...t, start: v })} className="flex-1 h-11" />
                       <span className="text-black/60">–</span>
                       <TimeSelect label={`Giờ kết thúc ${i + 1}, ${fmtDate(d)}`} value={t.end} onChange={(v) => put({ ...t, end: v })} className={`flex-1 h-11 ${bad ? '!text-red-700' : ''}`} />
-                      <button type="button" onClick={() => set(d, { ...s, times: s.times.filter((_, j) => j !== i) })} className="h-11 px-3 text-[15px] text-black/60 active:opacity-60">Bỏ</button>
+                      <button type="button" aria-label={`Bỏ giờ ${i + 1}, ${fmtDate(d)}`} onClick={() => set(d, { ...s, times: s.times.filter((_, j) => j !== i) })} className="w-11 h-11 -mr-2 grid place-items-center text-red-600 active:opacity-40"><IconTrash className="w-[22px] h-[22px]" /></button>
                     </div>
                     {bad && <p className="pt-1 text-[13px] text-red-700">Giờ kết thúc phải sau giờ bắt đầu.</p>}
                     </div>

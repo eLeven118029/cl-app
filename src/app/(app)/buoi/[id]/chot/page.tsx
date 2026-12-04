@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
 import { ActionRow, AiNote, AppSheet, Confirm, FieldError, Footnote, IconButton, SectionTitle, SheetAction, TimeSelect } from '@/components/Sections';
-import { IconCheck, IconPersonPlus, IconPlus } from '@/components/Icons';
+import { IconCheck, IconClose, IconPersonPlus, IconPlus } from '@/components/Icons';
 import { nameTakenMsg, parseNames } from '@/lib/names';
 import { takeDraft } from '@/lib/ai';
 import { useApp } from '@/lib/app-context';
@@ -221,7 +221,7 @@ export default function CloseSession() {
             // Konsta's title column does not shrink: cap it so a long name ends in "…" and the stepper stays on screen.
             title={<span className={`flex items-center gap-2 ${l.image ? 'max-w-[calc(100vw-280px)]' : 'max-w-[calc(100vw-224px)]'}`}><span className="truncate">{l.name}</span>
               {l.isNew && <button type="button" aria-label={`Bỏ loại ${l.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))}
-                className="h-11 -my-3 px-1 shrink-0 text-[15px] text-black/60 active:opacity-60">Bỏ</button>}</span>}
+                className="w-11 h-11 -my-3 shrink-0 grid place-items-center text-black/60 active:opacity-40"><IconClose className="w-5 h-5" /></button>}</span>}
             subtitle={<span className="flex items-center gap-3 tabular text-black/60">{fmt(l.tube_price)}/lốc
               <button type="button" aria-label={`Thêm một lốc ${l.name}`} onClick={() => setLine(i, { qty: String((Number(l.qty) || 0) + 12) })}
                 className="h-11 -my-3 px-1 text-[15px] font-semibold text-primary active:opacity-60">+1 lốc</button></span>}

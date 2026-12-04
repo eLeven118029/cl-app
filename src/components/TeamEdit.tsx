@@ -8,47 +8,57 @@ import { shrink } from '@/lib/image';
 import { AppSheet, FieldError, SheetAction } from './Sections';
 import { TeamTile } from './TeamSwitcher';
 
-/** Admin: team photo and name in one sheet. The photo saves as soon as it is picked. */
+/** Admin: team photo and name in one sheet. Nothing is saved until Lưu. */
 export default function TeamEdit({ opened, onClose }: { opened: boolean; onClose: () => void }) {
   const { team, reload } = useApp();
   const [name, setName] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  useEffect(() => { if (opened) { setName(team?.name ?? ''); setErr(''); } }, [opened, team?.name]);
+  useEffect(() => { if (opened) { setName(team?.name ?? ''); setFile(null); setErr(''); } }, [opened, team?.name]);
+  useEffect(() => {
+    if (!file) return setPreview('');
+    const u = URL.createObjectURL(file);
+    setPreview(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
   if (!team) return null;
 
-  const savePhoto = async (file?: File) => {
-    if (!file) return;
-    setErr(''); setBusy(true);
-    const path = `${team.id}/team-${Date.now()}.jpg`;
-    const up = await supabase.storage.from('shuttles').upload(path, await shrink(file, 256, true), { contentType: 'image/jpeg' });
-    const { error } = up.error ? up : await supabase.from('teams').update({ avatar_path: path }).eq('id', team.id);
-    setBusy(false);
-    if (error) return setErr('Không đổi được ảnh, thử lại nhé.');
-    if (team.avatar_path) supabase.storage.from('shuttles').remove([team.avatar_path]);
-    reload();
-  };
-
+  const n = name.trim();
   const save = async () => {
-    const n = name.trim();
     if (!n) return setErr('Nhập tên team.');
-    if (n === team.name) return onClose();
-    setBusy(true);
-    const { error } = await supabase.from('teams').update({ name: n }).eq('id', team.id);
+    if (!file && n === team.name) return onClose();
+    setErr(''); setBusy(true);
+    const patch: { name?: string; avatar_path?: string } = {};
+    if (n !== team.name) patch.name = n;
+    if (file) {
+      const path = `${team.id}/team-${Date.now()}.jpg`;
+      const up = await supabase.storage.from('shuttles').upload(path, await shrink(file, 256, true), { contentType: 'image/jpeg' });
+      if (up.error) { setBusy(false); return setErr('Không tải được ảnh, thử lại nhé.'); }
+      patch.avatar_path = path;
+    }
+    const { error } = await supabase.from('teams').update(patch).eq('id', team.id);
     setBusy(false);
-    if (error) return setErr('Không đổi được tên, thử lại nhé.');
+    if (error) {
+      if (patch.avatar_path) supabase.storage.from('shuttles').remove([patch.avatar_path]);
+      return setErr('Không lưu được, thử lại nhé.');
+    }
+    if (patch.avatar_path && team.avatar_path) supabase.storage.from('shuttles').remove([team.avatar_path]);
     reload();
     onClose();
   };
 
   return (
     <AppSheet opened={opened} onClose={onClose} title="Sửa team"
-      action={<SheetAction onClick={save} disabled={busy || !name.trim()}>Lưu</SheetAction>}>
+      action={<SheetAction onClick={save} disabled={busy || !n}>{busy ? 'Đang lưu…' : 'Lưu'}</SheetAction>}>
       <label className="mx-auto mt-2 mb-4 w-fit flex flex-col items-center gap-2 cursor-pointer active:opacity-60">
-        <TeamTile team={team} size="w-20 h-20" />
-        <span className="h-11 -my-2 grid place-items-center text-[17px] text-primary">{busy ? 'Đang tải ảnh…' : 'Đổi ảnh'}</span>
+        {preview
+          ? <img src={preview} alt="" className="w-20 h-20 rounded-full object-cover" />
+          : <TeamTile team={team} size="w-20 h-20" />}
+        <span className="h-11 -my-2 grid place-items-center text-[17px] text-primary">Đổi ảnh</span>
         <input type="file" accept="image/*" className="sr-only" disabled={busy}
-          onChange={(e) => { savePhoto(e.target.files?.[0]); e.target.value = ''; }} />
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) setFile(f); e.target.value = ''; }} />
       </label>
       <List strong inset className="!mt-0">
         <ListInput label="Tên team" value={name} maxLength={60} onChange={(e) => { setName(e.target.value); setErr(''); }}
