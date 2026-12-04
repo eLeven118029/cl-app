@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, Dialog, DialogButton, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { AppSheet, Confirm, DangerRow, FieldError, Footnote, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
+import { AppSheet, GoogleNote, Confirm, DangerRow, FieldError, Footnote, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
 import PollDayPicker, { pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
 import { IconCheck, IconShare } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
@@ -46,6 +46,10 @@ export default function PollPage() {
   const [mine, setMine] = useState<string[]>([]);
   const [name, setName] = useState('');
   const [nameErr, setNameErr] = useState('');
+  // A guest's first pick opens the name sheet; the pick is saved once they give a name.
+  const [pending, setPending] = useState<Opt | null>(null);
+  const [draft, setDraft] = useState('');
+  const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [fresh, setFresh] = useState(false);
@@ -110,18 +114,33 @@ export default function PollPage() {
         : await supabase.from('poll_votes').delete().eq('option_id', o.id).eq('user_id', user!.id);
       if (error) return setErr(errorText(error));
     } else {
-      if (on && !name.trim()) {
-        document.querySelector<HTMLInputElement>('input[name="guest-name"]')?.focus(); // scrolls it into view on phones
-        return setNameErr('Nhập tên trước khi chọn ngày, để host biết ai đi.');
-      }
-      const { error } = await supabase.rpc('guest_vote', { p_token: token, p_option: o.id, p_name: name, p_device: guestDeviceId(), p_on: on });
-      if (error?.message.includes('name_taken')) return setNameErr(nameTakenMsg(name));
-      if (error) return setErr(errorText(error));
+      if (on && !name.trim()) { setDraft(''); setPending(o); return; }
+      if (!(await guestVote(o, on, name))) return;
     }
+    saved(o, on, name);
+  };
+  const guestVote = async (o: Opt, on: boolean, n: string) => {
+    const { error } = await supabase.rpc('guest_vote', { p_token: token, p_option: o.id, p_name: n, p_device: guestDeviceId(), p_on: on });
+    if (error?.message.includes('name_taken')) { setDraft(n); setNameErr(nameTakenMsg(n)); setPending(o); return false; }
+    if (error) { setErr(errorText(error)); return false; }
+    return true;
+  };
+  const saved = (o: Opt, on: boolean, n: string) => {
     const next = on ? [...mine, o.id] : mine.filter((x) => x !== o.id);
     setMine(next);
-    if (!asMember) try { localStorage.setItem(key, JSON.stringify({ name, options: next })); } catch {}
+    if (!asMember) try { localStorage.setItem(key, JSON.stringify({ name: n, options: next })); } catch {}
     load();
+  };
+  const submitName = async () => {
+    const n = draft.trim();
+    if (!n) return setNameErr('Nhập tên của bạn.');
+    if (!pending) return;
+    setSaving(true);
+    const ok = await guestVote(pending, true, n);
+    setSaving(false);
+    if (!ok) return;
+    setName(n); setPending(null); setNameErr('');
+    saved(pending, true, n);
   };
 
   const share = async () => {
@@ -212,20 +231,6 @@ export default function PollPage() {
       )}
       {msg && <p className="px-8 pt-2 text-[15px] text-black/60">{msg}</p>}
 
-      {!asMember && !closed && (
-        <>
-          {!user && (
-            <p className="px-8 mt-3 -mb-4 text-[15px] text-black/60">
-              Đã ở trong team? <Link href={`/login?next=${encodeURIComponent(`/v/${token}`)}`} className="text-primary font-medium">Đăng nhập</Link> để không phải nhập tên.
-            </p>
-          )}
-          <List strong inset>
-            <ListInput name="guest-name" label="Tên của bạn" placeholder="VD: Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
-          </List>
-          <FieldError>{nameErr}</FieldError>
-        </>
-      )}
-
       <SectionTitle>{editing ? 'Các lựa chọn' : closed ? 'Kết quả' : 'Bạn đi được hôm nào?'}</SectionTitle>
       {editing ? (
         <List strong inset className="!mt-0">
@@ -291,6 +296,21 @@ export default function PollPage() {
         ? <button type="button" onClick={openAdd} className="block mx-4 -mt-4 mb-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] font-medium text-primary active:bg-black/5">{host ? '+ Thêm ngày' : '+ Thêm ngày khác'}</button>
         : <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn. Xóa bớt nếu muốn thêm ngày khác.</p>)}
       <FieldError>{err}</FieldError>
+      <AppSheet opened={!!pending} onClose={() => { setPending(null); setNameErr(''); }} title={pending ? label(pending) : ''}>
+        <List strong inset>
+          <ListInput label="Tên của bạn" placeholder="VD: Tuấn" value={draft} autoFocus
+            onChange={(e) => { setDraft(e.target.value); setNameErr(''); }} onKeyDown={(e) => e.key === 'Enter' && submitName()} />
+        </List>
+        <FieldError>{nameErr}</FieldError>
+        <Block className="!mt-0 space-y-1">
+          <Button large rounded disabled={saving} onClick={submitName}>Vote</Button>
+          {!user && (
+            <><Link href={`/login?next=${encodeURIComponent(`/v/${token}`)}`}
+              className="flex h-11 items-center justify-center text-[17px] text-primary active:opacity-50">Đăng nhập bằng Google</Link><GoogleNote /></>
+          )}
+        </Block>
+      </AppSheet>
+
       {canAdd && <AppSheet opened={addOpen} onClose={() => setAddOpen(false)} title={host ? 'Thêm ngày' : 'Thêm ngày khác'}
         action={<SheetAction onClick={addDays} disabled={adding || !addCount || addCount > addLeft || pickBadTime(addPick)}>Thêm</SheetAction>}>
         <p className="px-8 pt-2 pb-3 text-[15px] text-black/60">

@@ -5,7 +5,7 @@ import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, List, ListInput, ListItem, Page, Preloader } from 'konsta/react';
-import { AppSheet, Avatar, Confirm, Count, DangerRow, FieldError, Footnote, SectionTitle } from '@/components/Sections';
+import { AppSheet, GoogleNote, Avatar, Confirm, Count, DangerRow, FieldError, Footnote, SectionTitle } from '@/components/Sections';
 import { supabase, errorText } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 import { balance, courtEstimate, fmt, unclaimed, type Payment } from '@/lib/money';
@@ -197,11 +197,6 @@ export default function GuestSession() {
       {s.status === 'cancelled' && <p className="mt-6 px-8 text-center text-[15px] text-black/60">Buổi này đã hủy.</p>}
       {mine && s.status === 'open' && !lockPassed && <DangerRow onClick={() => setAskCancel(true)}>Hủy đăng ký</DangerRow>}
       {err && <p role="alert" className="mt-3 px-8 text-red-600 text-[15px] text-center">{err}</p>}
-      {!user && (
-        <p className="mt-6 px-8 text-center text-[13px] text-black/60">
-          Đã ở trong team? <Link href={`/login?next=${encodeURIComponent(`/b/${token}`)}`} className="text-primary font-medium">Đăng nhập</Link> để dùng tài khoản.
-        </p>
-      )}
 
       {showSignUp && (
         <div className="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20">
@@ -217,6 +212,10 @@ export default function GuestSession() {
         <Block className="!mt-0 space-y-2">
           <Button large rounded disabled={busy} onClick={register}>Đăng ký</Button>
           <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>
+          {!user && (
+            <><Link href={`/login?next=${encodeURIComponent(`/b/${token}`)}`}
+              className="flex h-11 items-center justify-center text-[17px] text-primary active:opacity-50">Đăng nhập bằng Google</Link><GoogleNote /></>
+          )}
         </Block>
       </AppSheet>
 

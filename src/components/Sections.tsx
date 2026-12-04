@@ -35,6 +35,11 @@ export const Footnote = ({ children, under }: { children: React.ReactNode; under
   <p className={`px-8 text-[13px] leading-snug text-black/60 ${under === 'title' ? 'mb-3' : '-mt-2 mb-4'}`}>{children}</p>
 );
 
+/** Under every "Đăng nhập bằng Google" button. Matches /chinh-sach. */
+export const GoogleNote = ({ className = '' }: { className?: string }) => (
+  <p className={`px-4 text-center text-[13px] leading-snug text-black/60 ${className}`}>CL chỉ lấy tên, email và ảnh đại diện Google, không đọc dữ liệu riêng tư nào khác.</p>
+);
+
 /** Error text right under a field group. */
 export const FieldError = ({ children }: { children?: React.ReactNode }) =>
   children ? <p role="alert" className="px-8 -mt-2 mb-4 text-[15px] text-red-600">{children}</p> : null;
