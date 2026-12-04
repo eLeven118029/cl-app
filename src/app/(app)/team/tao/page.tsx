@@ -34,7 +34,6 @@ export default function CreateTeam() {
       <List strong inset>
         <ListInput label="Tên team" placeholder="Ví dụ: Hội C3" value={name} onChange={(e) => setName(e.target.value)} error={err} />
       </List>
-      <Footnote>Bạn sẽ là quản trị của team này: thêm sân, loại cầu và cấp quyền host cho người khác.</Footnote>
     </Page>
   );
 }

@@ -7,7 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, Dialog, DialogButton, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
 import { AppSheet, Confirm, DangerRow, FieldError, Footnote, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
-import PollDayPicker, { ALLOW_ADD_NOTE, pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
+import PollDayPicker, { pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
 import { IconCheck, IconShare } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
@@ -199,16 +199,14 @@ export default function PollPage() {
           : <h1 className="text-[28px] leading-tight font-bold tracking-tight">{p.poll.title}</h1>}
       </div>
       {editing && <FieldError>{titleErr}</FieldError>}
-      {editing && <p className="px-4 pb-1 text-[15px] text-black/60">Xóa lựa chọn có hiệu lực ngay. Tên vote lưu khi bấm Xong.</p>}
 
       <InviteCard invite={link?.invite} token={token} back={`/v/${token}`} what="vote" />
       {closed && (
-        <p className="mx-4 mt-2 rounded-xl bg-black/5 px-4 py-3 text-[15px] text-black/60">Vote đã đóng. Kết quả bên dưới là chốt cuối.</p>
+        <p className="mx-4 mt-2 rounded-xl bg-black/5 px-4 py-3 text-[15px] text-black/60">Vote đã đóng.</p>
       )}
       {fresh && host && !closed && !editing && (
         <div className="mx-4 mt-2 rounded-2xl bg-white p-4">
           <p className="text-[17px] font-semibold">Đã tạo vote</p>
-          <p className="mt-1 text-[15px] text-black/60">Gửi link vào nhóm chat để mọi người chọn ngày đi được.</p>
           <Button large rounded className="mt-3" onClick={share}>Chia sẻ link vote</Button>
         </div>
       )}
@@ -225,12 +223,10 @@ export default function PollPage() {
             <ListInput name="guest-name" label="Tên của bạn" placeholder="VD: Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
           </List>
           <FieldError>{nameErr}</FieldError>
-          {!user && <p className="px-8 -mt-6 text-[13px] text-black/60">Người gửi link thấy tên bạn, loại máy và giờ bạn mở link.</p>}
         </>
       )}
 
       <SectionTitle>{editing ? 'Các lựa chọn' : closed ? 'Kết quả' : 'Bạn đi được hôm nào?'}</SectionTitle>
-      {!closed && !editing && <Footnote under="title">{host ? 'Chọn được nhiều ngày, bấm là lưu.' : 'Chọn được nhiều ngày, bấm là lưu. Vote chưa phải đăng ký buổi.'}</Footnote>}
       {editing ? (
         <List strong inset className="!mt-0">
           {p.options.map((o) => (
@@ -318,13 +314,11 @@ export default function PollPage() {
             <DialogButton strong onClick={() => setClosed(true)}>Đóng vote</DialogButton>
           </>} />
       </TopLayer>
-      {!closed && !editing && !host && <Footnote>Host tạo buổi từ ngày bạn chọn thì bạn có tên sẵn. Không đi được thì vào buổi bấm Hủy trước hạn.</Footnote>}
       {editing && !closed && (
         <>
           <List strong inset className="!mb-2">
             <ListItem title="Cho thành viên thêm ngày" after={<Toggle checked={!!p.poll.allow_add} onChange={() => setAllowAdd(!p.poll.allow_add)} />} />
           </List>
-          <Footnote>{ALLOW_ADD_NOTE}</Footnote>
         </>
       )}
       {editing && <DangerRow onClick={() => setAskDelete(true)}>Xóa vote</DangerRow>}

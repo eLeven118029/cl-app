@@ -226,12 +226,10 @@ export function NewSession({ editId }: { editId?: string }) {
         <PickerRow label="Hạn hủy" value={lock} onChange={(v) => setLock(v || 'none')}
           options={[...LOCKS]} />
       </List>
-      <Footnote>Sau hạn này ai có tên vẫn chia tiền dù vắng. Mọi người thấy hạn này trước khi đăng ký.</Footnote>
 
       {venueId && !editId && (
         <>
           <SectionTitle>Sân đã đặt</SectionTitle>
-          <Footnote under="title">Chưa đặt sân thì để trống, nhập sau khi chốt danh sách.</Footnote>
           <Block className="!mt-0"><CourtsEditor courts={courts} onChange={setCourts} slots={slots} defaultTime={{ start, end }} /></Block>
         </>
       )}
@@ -252,14 +250,12 @@ export function NewSession({ editId }: { editId?: string }) {
               );
             })}
           </List>
-          <Footnote>Co-host chốt danh sách và tính tiền giúp bạn được. Tiền vẫn chuyển vào tài khoản của bạn.</Footnote>
         </>
       )}
 
       {!profile?.bank_acc && (
         <div className="mx-4 mt-6 rounded-xl bg-white p-4">
           <p className="text-[15px] font-semibold">Chưa có tài khoản nhận tiền</p>
-          <p className="mt-1 text-[15px] text-black/60">Nhập để mọi người quét mã QR trả bạn sau buổi chơi.</p>
           <Link href="/toi/ngan-hang" className="mt-2 inline-flex h-11 items-center text-[17px] text-primary active:opacity-40">Nhập tài khoản</Link>
         </div>
       )}

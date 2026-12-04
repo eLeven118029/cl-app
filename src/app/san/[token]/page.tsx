@@ -192,7 +192,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
       {msg && <p role="alert" className="mx-4 mt-3 rounded-xl bg-red-50 px-4 py-2.5 text-[15px] text-red-700">{msg}</p>}
 
       {!shown && (
-        <p className="mt-16 px-8 text-center text-[17px] text-black/60">Chưa bắt đầu vòng đấu. Khi host bắt đầu, sân và lượt đánh sẽ hiện ở đây.</p>
+        <p className="mt-16 px-8 text-center text-[17px] text-black/60">Chưa bắt đầu vòng đấu.</p>
       )}
 
       {active && !finished && (
@@ -583,7 +583,7 @@ function EditTeamsSheet({ opened, onClose, b, r, onSave }: {
   const list = dropped.map((t) => `Đội ${t.no}`).join(', ');
   return (
     <AppSheet opened={opened} onClose={onClose} title="Sửa đội" action={<SheetAction onClick={() => (dropped.length ? setAsk(true) : save())}>Lưu</SheetAction>}>
-      <p className="px-8 pt-3 pb-2 text-[13px] leading-snug text-black/60">Chạm 1 người rồi chạm đội, hoặc kéo thả. Người về sớm: đưa xuống Chưa vào đội.</p>
+      <p className="px-8 pt-3 pb-2 text-[13px] leading-snug text-black/60">Chạm 1 người rồi chạm đội, hoặc kéo thả.</p>
       {err && <p role="alert" className="px-8 pb-2 text-[15px] text-red-600">{err}</p>}
       <div className="px-4">
         <TeamsEditor people={people} teams={teams} size={teamSize(r.mode)} onChange={setTeams}
@@ -657,7 +657,6 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
 
   return (
     <AppSheet opened={opened} onClose={onClose} title="Thêm người" cancelLabel="" action={<SheetAction onClick={onClose}>Xong</SheetAction>}>
-      <p className="px-8 pt-3 text-[13px] leading-snug text-black/60">Người thêm ở đây được tính vào buổi như người đến thêm.</p>
       {added && (
         <div role="status" className="mx-4 mt-3 rounded-2xl bg-primary/10 p-3">
           <p className="text-[15px]">Đã thêm <b>{added.name}</b>{added.placed ? <> vào <b>{added.placed}</b>.</> : '.'}</p>
@@ -824,7 +823,6 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
               );
             })}
           </div>
-          <p className="px-6 mt-2 text-[13px] text-black/60">Chỉ để xếp đội, không đổi tiền.</p>
           {err && <p role="alert" className="px-6 mt-3 text-[15px] text-red-600">{err}</p>}
           <BottomBar>
             <p className="mb-2 text-center text-[15px] text-black/60 tabular">{here.size} người · {nTeams} đội {mode === 'double' ? 'đôi' : 'đơn'} · {nCourts} sân</p>
@@ -833,7 +831,7 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
         </>
       ) : (
         <div className="px-4 pt-3">
-          <p className="px-2 pb-3 text-[13px] text-black/60">Chạm 1 người rồi chạm đội, hoặc kéo thả. Đội thiếu người vẫn đánh được.</p>
+          <p className="px-2 pb-3 text-[13px] text-black/60">Chạm 1 người rồi chạm đội, hoặc kéo thả.</p>
           <TeamsEditor people={people} teams={teams} size={size} onChange={setTeams} footer={
             <>
               <button type="button" onClick={() => setTeams([...teams, { members: [] }])} className="mt-2 w-full h-11 rounded-xl text-[17px] text-primary active:bg-black/5">+ Thêm đội</button>

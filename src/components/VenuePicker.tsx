@@ -44,7 +44,6 @@ export default function VenuePicker({ teamId, venues, value, onChange, onAdded, 
           <ListInput label="Tên sân" placeholder="VD: Sân Thành Công" value={name} onChange={(e) => { setName(e.target.value); setErr(''); }} error={err} />
           <ListInput label="Địa chỉ" placeholder="Không bắt buộc" value={address} onChange={(e) => setAddress(e.target.value)} />
         </List>
-        <Footnote>Sân được lưu cho cả team, lần sau chỉ cần chọn. Giá sân nhập ở mục Sân đã đặt của buổi.</Footnote>
       </AppSheet>
     </>
   );

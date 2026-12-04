@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { List, ListInput, ListItem, Navbar, Page, Toggle } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
 import { AiNote, FieldError, Footnote, SectionTitle } from '@/components/Sections';
-import PollDayPicker, { ALLOW_ADD_NOTE, next14, pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
+import PollDayPicker, { next14, pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
 import { takeDraft } from '@/lib/ai';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
@@ -52,14 +52,10 @@ export default function NewPoll() {
       </List>
       <FieldError>{err}</FieldError>
       <SectionTitle>Chọn các ngày</SectionTitle>
-      <Footnote under="title">Mỗi ngày vote cả ngày, hoặc chọn buổi, giờ cụ thể.</Footnote>
       <PollDayPicker value={pick} onChange={setPick} />
-      <Footnote>{Object.keys(pick).length ? `Vote sẽ có ${pickOptions(pick).length} lựa chọn.` : 'Chọn ít nhất 1 ngày.'}</Footnote>
       <List strong inset>
         <ListItem title="Cho thành viên thêm ngày" after={<Toggle checked={allowAdd} onChange={() => setAllowAdd(!allowAdd)} />} />
       </List>
-      <Footnote>{ALLOW_ADD_NOTE}</Footnote>
-      <Footnote>Chưa cần chọn sân. Chốt được ngày đông người rồi mới đi đặt sân.</Footnote>
     </Page>
   );
 }

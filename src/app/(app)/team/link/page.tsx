@@ -22,7 +22,6 @@ export default function InviteLinkPage() {
     <Page className="pb-10">
       <Navbar title="Mời vào team" left={<BackButton onClick={() => router.back()} />} />
       <Block className="!mb-0">
-        <p className="text-[15px] text-black/60">Ai có link mời đều vào được team {team!.name}. Hủy link khi lỡ gửi nhầm chỗ; người đã vào team vẫn ở trong team.</p>
       </Block>
       <LinkManager key={old} kind="moi" target={team!.id} mainToken={old} canInvite
         title={`Vào team ${team!.name}`} text={`Vào team ${team!.name} trên CL để đăng ký đánh cầu:`} />

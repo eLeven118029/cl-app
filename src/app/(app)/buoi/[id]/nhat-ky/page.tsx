@@ -19,7 +19,7 @@ export default function SessionLog() {
     <Page>
       <Navbar title="Nhật ký thay đổi" left={<BackButton onClick={() => router.push(`/buoi/${id}`)} />} />
       {loading && !data && <Block className="text-center"><Preloader /></Block>}
-      {data?.length === 0 && <p className="px-4 pt-4 text-center text-[15px] text-black/60">Chưa có thay đổi nào. Mọi lần thêm người, tính tiền, xác nhận trả tiền đều được ghi ở đây.</p>}
+      {data?.length === 0 && <p className="px-4 pt-4 text-center text-[15px] text-black/60">Chưa có thay đổi nào.</p>}
       {!!data?.length && <List strong inset dividers>
         {data?.map((l) => (
 

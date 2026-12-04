@@ -155,7 +155,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         {canEditPeople && <ActionRow onClick={() => setCourtsOpen(true)}>{d.courts.length ? 'Sửa sân' : 'Nhập sân đã đặt'}</ActionRow>}
       </List>
       {d.courts.length > 0 && live && (
-        <Footnote>Tạm tính tiền sân khoảng {fmt(est)}/người với {d.regs.length} người. Tiền cầu tính khi tính tiền buổi.</Footnote>
+        <Footnote>Tạm tính tiền sân khoảng {fmt(est)}/người.</Footnote>
       )}
 
       {/* My money (the host's own share is counted as paid, so the host has nothing to see here) */}
@@ -442,7 +442,7 @@ function MergeSheet({ reg, d, onClose, onDone }: { reg: Registration | null; d: 
   };
   return (
     <AppSheet opened={!!reg} onClose={onClose} title={reg?.guest_name ?? ''}>
-      <p className="px-8 pt-3 text-[15px] text-black/60">Người này là ai trong team? Tiền của buổi sẽ hiện trong mục Của tôi của họ.</p>
+      <p className="px-8 pt-3 text-[15px] text-black/60">Người này là ai trong team?</p>
       <List strong inset dividers>
         {notIn.map((m) => {
           const n = m.nickname || m.profiles.display_name;

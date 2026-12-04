@@ -151,7 +151,6 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
       ) : (
         <div className="px-4 mt-3">
           <button type="button" onClick={() => setMaking(true)} className="w-full h-11 rounded-2xl bg-white text-[17px] text-primary active:bg-black/5">+ Tạo link mới</button>
-          <p className="px-4 mt-2 text-[13px] text-black/60">Mỗi nhóm chat một link để biết nhóm nào bấm nhiều, và hủy riêng khi lỡ gửi nhầm chỗ.</p>
         </div>
       )}
 
@@ -200,9 +199,6 @@ function Row({ label, meta, invite, fresh: isNew, onShare, onCopy, onRevoke, chi
   );
 }
 
-// Day migration 0015 started keeping devices; opens before it only have the count.
-const VIEWS_FROM = '04/12';
-
 /** "Đã mở 12 lần trên 5 máy": which browsers opened the link and when, loaded each time it is opened. */
 function Viewers({ link, open, onToggle }: { link: ShareLink; open: boolean; onToggle: () => void }) {
   const [v, setV] = useState<Awaited<ReturnType<typeof linkViewers>> | undefined>(undefined);
@@ -215,7 +211,6 @@ function Viewers({ link, open, onToggle }: { link: ShareLink; open: boolean; onT
   }, [open, link.id, tries]);
   const rows = v ? viewerRows(v.rows) : [];
   const others = rows.filter((r) => !r.me).length;
-  const older = v ? v.clicks - v.rows.reduce((n, r) => n + r.opens, 0) : 0;
   // The host's own taps are not reach, so the header leaves them out.
   const mine = rows.filter((r) => r.me).reduce((n, r) => n + r.opens, 0);
   const id = `viewers-${link.id}`;
@@ -237,6 +232,7 @@ function Viewers({ link, open, onToggle }: { link: ShareLink; open: boolean; onT
             )
             : (
               <>
+                {!rows.length && <p className="py-3 text-[15px] text-black/60">Chưa có máy nào.</p>}
                 {rows.length > 0 && (
                   <ul className="divide-y divide-black/10">
                     {(all ? rows : rows.slice(0, 5)).map((r, i) => (
@@ -255,10 +251,6 @@ function Viewers({ link, open, onToggle }: { link: ShareLink; open: boolean; onT
                 {!all && rows.length > 5 && (
                   <button type="button" onClick={() => setAll(true)} className="w-full h-11 text-left text-[15px] font-medium text-primary active:opacity-60">Xem thêm {rows.length - 5}</button>
                 )}
-                <p className="py-2 text-[13px] text-black/60">
-                  {older > 0 && `${older} lượt mở trước ${VIEWS_FROM} không rõ máy nào. `}
-                  {rows.length > 0 && 'Mỗi trình duyệt là 1 máy: mở bằng Zalo rồi Safari sẽ thành 2 dòng.'}
-                </p>
               </>
             )}
         </div>

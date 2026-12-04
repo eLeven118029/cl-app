@@ -153,7 +153,7 @@ export default function VenueEdit() {
         ))}
         <button type="button" className="w-full h-11 text-left text-primary text-[17px] active:opacity-40" onClick={() => setRows([...rows, { start: rows.at(-1)?.end ?? '05:00', end: '23:00', price: '' }])}>Thêm khung giờ</button>
       </Block>
-      <Footnote>Gõ giá theo nghìn: 60 = 60.000đ/giờ. Giờ chơi rơi vào khung chưa có giá thì host tự nhập giá sân, quản trị sẽ thấy gợi ý thêm giá vào đây.</Footnote>
+      <Footnote>Gõ giá theo nghìn: 60 = 60.000đ/giờ.</Footnote>
       <FieldError>{err}</FieldError>
       {!isNew && <DangerRow onClick={() => setAskDelete(true)}>Xóa địa điểm</DangerRow>}
       <Confirm opened={askDelete} onClose={() => setAskDelete(false)} danger title={`Xóa ${name || 'địa điểm này'}?`} confirmLabel="Xóa"

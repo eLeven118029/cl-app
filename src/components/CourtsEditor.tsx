@@ -68,7 +68,6 @@ export default function CourtsEditor({ courts, onChange, slots, defaultTime }: {
               </label>
             )}
             {fromTable === null && price !== null && <p className="text-[15px] text-black/60 tabular text-right">= {fmt(price)}</p>}
-            {fromTable === null && price !== null && slots.length > 0 && <p className="text-[13px] text-black/60">Quản trị sẽ thấy gợi ý thêm giá giờ này vào bảng giá sân.</p>}
           </div>
         );
       })}

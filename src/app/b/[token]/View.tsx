@@ -149,7 +149,7 @@ export default function GuestSession() {
             after={<span className="tabular text-black">{fmt(c.actual_price ?? c.est_price)}</span>} />
         ))}
       </List>
-      {est > 0 && !closed && <Footnote>Tạm tính tiền sân khoảng {fmt(est)}/người. Tiền cầu tính khi host tính tiền.</Footnote>}
+      {est > 0 && !closed && <Footnote>Tạm tính tiền sân khoảng {fmt(est)}/người.</Footnote>}
 
       {mine && (
         <div className="mx-4 mt-4 rounded-2xl bg-white p-4">
@@ -210,7 +210,6 @@ export default function GuestSession() {
       )}
 
       <AppSheet opened={signUp} onClose={() => setSignUp(false)} title="Đăng ký chơi">
-        <p className="px-8 pt-2 text-[15px] text-black/60">Xem danh sách trước nhé. Có tên mình rồi thì không cần đăng ký lại.</p>
         <List strong inset>
           <ListInput label="Tên của bạn" placeholder="VD: Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
         </List>
@@ -218,7 +217,6 @@ export default function GuestSession() {
         <Block className="!mt-0 space-y-2">
           <Button large rounded disabled={busy} onClick={register}>Đăng ký</Button>
           <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>
-          <p className="text-[13px] text-center text-black/60">Người gửi link thấy tên bạn, loại máy và giờ bạn mở link.</p>
         </Block>
       </AppSheet>
 

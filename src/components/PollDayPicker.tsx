@@ -29,8 +29,6 @@ export function pickOptions(pick: PollPick) {
   });
 }
 
-export const ALLOW_ADD_NOTE = 'Mỗi thành viên thêm được tối đa 2 lựa chọn, bạn xóa được. Khách chỉ vote.';
-
 const chip = (on: boolean) => `h-11 rounded-xl text-[15px] font-medium active:opacity-60 ${on ? 'bg-primary text-white' : 'bg-black/[0.06] text-black'}`;
 
 /** Next 14 days; each picked day is voted whole, by part (sáng/chiều/tối) or at exact times.

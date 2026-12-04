@@ -39,7 +39,6 @@ export default function Suggestions({ teamId, onAdded }: { teamId: string; onAdd
   return (
     <>
       <SectionTitle action={<Count n={items.length} />}>Gợi ý thêm vào sân và cầu</SectionTitle>
-      <Footnote under="title">Người tạo buổi đã dùng giá hoặc loại cầu team chưa có. Thêm vào để lần sau tự điền.</Footnote>
       <List strong inset dividers className="!mt-0">
         {items.map((s) => (
           <ListItem key={s.id} strongTitle={false}

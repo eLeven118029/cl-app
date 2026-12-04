@@ -21,7 +21,6 @@ export default function InviteCard({ invite, token, back, what = 'đăng ký' }:
           <p className="text-[13px] text-black/60 truncate">{invite.count} thành viên{invite.names.length ? ` · ${invite.names.slice(0, 3).join(', ')}` : ''}</p>
         </div>
       </div>
-      <p className="mt-2 text-[13px] text-black/60">Vào team để thấy các buổi sau. Không vào team vẫn {what} ở đây được.</p>
       <button type="button" onClick={() => router.push(`/moi/${token}?next=${encodeURIComponent(back)}`)}
         className="mt-3 w-full h-11 rounded-full bg-primary/10 text-primary text-[17px] font-semibold active:opacity-60">Vào team</button>
     </div>

@@ -56,7 +56,6 @@ export default function TeamPage() {
       {setupLeft && (
         <>
           <SectionTitle>Chuẩn bị team</SectionTitle>
-          <Footnote under="title">Làm xong 4 việc này thì tạo buổi và thu tiền chỉ mất vài chạm.</Footnote>
           <List strong inset dividers className="!mt-0">
             {steps.map((s) => (
               <ListItem key={s.href} link={!s.done} chevron={!s.done} strongTitle={false} onClick={s.done ? undefined : () => router.push(s.href)}
@@ -191,7 +190,6 @@ function MemberSheet({ member, self, teamId, onClose, onSaved }: {
             ))}
           </Segmented>
         </Block>
-        <Footnote>Tạo buổi: tạo buổi và nhận tiền. Quản trị: thêm cả sửa sân, cầu và quyền của mọi người.</Footnote>
         {member?.user_id !== self && <DangerRow onClick={() => setAskRemove(true)}>Xóa khỏi team</DangerRow>}
       </AppSheet>
       <Confirm opened={askRemove} onClose={() => setAskRemove(false)} danger title={`Xóa ${name} khỏi team?`} confirmLabel="Xóa"

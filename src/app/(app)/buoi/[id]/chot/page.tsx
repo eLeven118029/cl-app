@@ -229,7 +229,6 @@ export default function CloseSession() {
         ))}
         <ActionRow onClick={() => { setNewOpen(true); setNewErr(''); }}>Thêm loại cầu khác</ActionRow>
       </List>
-      {lines.some((l) => l.isNew) && !isAdmin && <Footnote>Loại cầu mới chỉ tính cho buổi này. Quản trị sẽ thấy gợi ý thêm vào cầu quen của team.</Footnote>}
 
       {d.courts.length > 0 && (
         <>
@@ -272,7 +271,6 @@ export default function CloseSession() {
               );
             })}
           </div>
-          <Footnote>Đặt thêm giờ ở sân thì bấm +30 phút hoặc +1 giờ, tiền sân tự cộng theo bảng giá. Chỉ đổi cho buổi này.</Footnote>
         </>
       )}
 
@@ -285,7 +283,6 @@ export default function CloseSession() {
         <ListItem link chevron title="Tiền cầu" onClick={() => openPayers('shuttle')}
           after={<span className={`truncate max-w-[55vw] ${livePayers(shuttlePayers).length ? 'text-primary font-medium' : 'text-black/60'}`}>{payersLabel(shuttlePayers)}</span>} />
       </List>
-      <Footnote>Mọi người trong danh sách và người thêm sau, có mặt hay vắng đều chia như nhau. Có người bao sân hay cầu thì chọn họ ở trên, phần đó chia đều cho những người bao.</Footnote>
 
       {lines.length > 0 && (
         <List strong inset dividers>
@@ -297,7 +294,6 @@ export default function CloseSession() {
           ))}
         </List>
       )}
-      {editPrices && <Footnote>Chỉ đổi cho buổi này, không đổi giá chung của team. Ví dụ buổi này vẫn đánh nốt lốc cũ giá cũ.</Footnote>}
 
       {/* Live summary, pinned at the bottom (the tab bar is hidden on this screen) */}
       <div className="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20 glass rounded-[28px] p-4 space-y-3">
@@ -334,11 +330,9 @@ export default function CloseSession() {
           {isAdmin && <ListItem title="Lưu vào cầu quen của team" after={<Toggle checked={newSave} onChange={() => setNewSave(!newSave)} />} />}
         </List>
         <FieldError>{newErr}</FieldError>
-        <Footnote>{isAdmin ? 'Tắt nếu chỉ dùng loại này một lần.' : 'Chỉ tính cho buổi này. Quản trị sẽ thấy gợi ý thêm vào cầu quen.'}</Footnote>
       </AppSheet>
 
       <AppSheet opened={!!payFor} onClose={() => setPayFor(null)} title={payFor === 'court' ? 'Ai bao tiền sân?' : 'Ai bao tiền cầu?'} action={<SheetAction onClick={donePayers}>Xong</SheetAction>}>
-        <p className="px-8 pt-2 text-[15px] text-black/60">Chọn người bao. {payFor === 'court' ? 'Tiền sân' : 'Tiền cầu'} chia đều cho những người được chọn, người khác không phải trả phần này.</p>
         <List strong inset dividers>
           <ListItem link chevron={false} onClick={() => setPicked([])}
             title={<>Mọi người chia đều<span className="sr-only">{!picked.length ? ', đang chọn' : ''}</span></>}
@@ -362,7 +356,7 @@ export default function CloseSession() {
             onChange={(e) => { setAddText(e.target.value); setAddErr(''); }} inputClassName="!h-20 resize-none" />
         </List>
         <FieldError>{addErr}</FieldError>
-        <Footnote>Nhiều người thì cách nhau bằng dấu phẩy. Số đã nhập ở màn này vẫn giữ nguyên.</Footnote>
+        <Footnote>Nhiều người thì cách nhau bằng dấu phẩy.</Footnote>
         {d.members.some((m) => !d.regs.some((r) => r.user_id === m.user_id)) && (
           <>
             <SectionTitle>Thành viên team</SectionTitle>

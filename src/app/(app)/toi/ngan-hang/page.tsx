@@ -47,7 +47,6 @@ export default function BankAccount() {
         <ListInput label="Tên chủ tài khoản" placeholder="NGUYEN VAN A" value={holder} onChange={(e) => setHolder(e.target.value)} />
       </List>
       <FieldError>{err}</FieldError>
-      <Footnote>Khi bạn làm host, mọi người quét mã QR tạo từ tài khoản này để trả tiền sân và cầu.</Footnote>
     </Page>
   );
 }
