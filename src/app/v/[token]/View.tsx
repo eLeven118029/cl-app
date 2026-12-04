@@ -50,6 +50,10 @@ export default function PollPage() {
   const [pending, setPending] = useState<Opt | null>(null);
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
+  const [rename, setRename] = useState<{ old: string; self: boolean } | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [renameErr, setRenameErr] = useState('');
+  const [dropVoter, setDropVoter] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [fresh, setFresh] = useState(false);
@@ -153,6 +157,28 @@ export default function PollPage() {
     if (!ok) return;
     setName(n); setPending(null); setNameErr('');
     saved(pending, true, n);
+  };
+
+  // Everyone who voted, once each, with how many days they picked.
+  const voters = [...new Map(p.options.flatMap((o) => o.votes).map((v) => [v.name.toLowerCase(), v])).values()]
+    .map((v) => ({ ...v, days: p.options.filter((o) => o.votes.some((x) => x.name.toLowerCase() === v.name.toLowerCase())).length }));
+  const openRename = (old: string, self: boolean) => { setRename({ old, self }); setRenameDraft(old); setRenameErr(''); };
+  const doRename = async () => {
+    if (!rename) return;
+    const n = renameDraft.trim();
+    if (!n) return setRenameErr('Nhập tên.');
+    const { error } = rename.self
+      ? await supabase.rpc('guest_rename', { p_token: token, p_device: guestDeviceId(), p_name: n })
+      : await supabase.rpc('poll_voter_edit', { p_poll: p.poll.id, p_name: rename.old, p_new: n });
+    if (error) return setRenameErr(error.message.includes('name_taken') ? nameTakenMsg(n) : errorText(error));
+    if (rename.self) { setName(n); try { localStorage.setItem(key, JSON.stringify({ name: n, options: mine })); } catch {} }
+    setRename(null);
+    load();
+  };
+  const removeVoter = async (n: string) => {
+    const { error } = await supabase.rpc('poll_voter_edit', { p_poll: p.poll.id, p_name: n });
+    if (error) return setErr(errorText(error));
+    load();
   };
 
   const share = async () => {
@@ -304,6 +330,29 @@ export default function PollPage() {
       </List>
       )}
       {editing && p.options.length === 1 && <Footnote>Vote cần ít nhất 1 lựa chọn.</Footnote>}
+      {editing && voters.length > 0 && (
+        <>
+          <SectionTitle>Người vote</SectionTitle>
+          <List strong inset className="!mt-0">
+            {voters.map((v) => (
+              <li key={v.name} className="pl-4 pr-2 py-1.5 min-h-11 flex items-center gap-1 [&:not(:first-child)]:border-t border-black/10">
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[17px] truncate">{v.name}</span>
+                  <span className="block text-[13px] text-black/60">{v.days} ngày{v.is_guest ? ' · khách' : ''}</span>
+                </span>
+                {v.is_guest && <button type="button" onClick={() => openRename(v.name, false)} className="h-11 px-3 text-[15px] font-medium text-primary active:opacity-60">Đổi tên</button>}
+                <button type="button" onClick={() => setDropVoter(v.name)} className="h-11 px-3 text-[15px] font-medium text-red-700 active:opacity-60">Xóa</button>
+              </li>
+            ))}
+          </List>
+        </>
+      )}
+      {!asMember && !closed && !editing && name && mine.length > 0 && (
+        <div className="mx-4 -mt-4 mb-6 pl-4 pr-2 min-h-11 flex items-center justify-between gap-2 rounded-xl bg-white">
+          <span className="text-[15px] truncate">Bạn: {name}</span>
+          <button type="button" onClick={() => openRename(name, true)} className="shrink-0 h-11 px-3 text-[15px] font-medium text-primary active:opacity-60">Đổi tên</button>
+        </div>
+      )}
       {canAdd && !editing && (addLeft > 0
         ? <button type="button" onClick={openAdd} className="block mx-4 -mt-4 mb-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] font-medium text-primary active:bg-black/5">{host ? '+ Thêm ngày' : '+ Thêm ngày khác'}</button>
         : <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn.</p>)}
@@ -322,6 +371,19 @@ export default function PollPage() {
           )}
         </Block>
       </AppSheet>
+
+      <AppSheet opened={!!rename} onClose={() => setRename(null)} title="Đổi tên"
+        action={<SheetAction onClick={doRename}>Lưu</SheetAction>}>
+        <List strong inset>
+          <ListInput label="Tên" value={renameDraft} autoFocus
+            onChange={(e) => { setRenameDraft(e.target.value); setRenameErr(''); }} onKeyDown={(e) => e.key === 'Enter' && doRename()} />
+        </List>
+        <FieldError>{renameErr}</FieldError>
+      </AppSheet>
+      <Confirm opened={!!dropVoter} onClose={() => setDropVoter(null)} danger confirmLabel="Xóa"
+        title={`Xóa ${dropVoter ?? ''} khỏi vote?`}
+        text={`Các ngày ${dropVoter ?? ''} đã chọn sẽ bị bỏ.`}
+        onConfirm={() => { if (dropVoter) removeVoter(dropVoter); }} />
 
       {canAdd && <AppSheet opened={addOpen} onClose={() => setAddOpen(false)} title={host ? 'Thêm ngày' : 'Thêm ngày khác'}
         action={<SheetAction onClick={addDays} disabled={adding || !addCount || addCount > addLeft || pickBadTime(addPick)}>Thêm</SheetAction>}>
