@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { installCase } from './install';
 import { iosBrowser, iosVersion, pushCase } from './platform';
 
 const base = { inApp: false, ios: false, standalone: false, supported: true, permission: 'default', subscribed: false };
@@ -31,5 +32,17 @@ describe('platform', () => {
     expect(iosVersion('Mozilla/5.0 (Linux; Android 14; K) Chrome/120')).toBeNull();
     expect(iosBrowser(safari)).toBe('safari');
     expect(iosBrowser(chrome)).toBe('chrome');
+  });
+});
+
+describe('installCase', () => {
+  const b = { standalone: false, installed: false, inApp: false, ios: false, android: true, prompt: false };
+  it('picks the install path', () => {
+    expect(installCase({ ...b, prompt: true })).toBe('prompt');
+    expect(installCase(b)).toBe('android');
+    expect(installCase({ ...b, android: false })).toBe('none');
+    expect(installCase({ ...b, android: false, ios: true })).toBe('ios');
+    expect(installCase({ ...b, inApp: true, prompt: true })).toBe('inapp');
+    expect(installCase({ ...b, standalone: true, prompt: true })).toBe('installed');
   });
 });

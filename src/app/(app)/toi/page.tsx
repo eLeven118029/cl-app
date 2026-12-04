@@ -11,7 +11,7 @@ import { myLines, type MyLine } from '@/lib/debts';
 import { fmt } from '@/lib/money';
 import { fmtDate } from '@/lib/format';
 import { BANKS } from '@/lib/vietqr';
-import { PushRow } from '@/components/Push';
+import { AppSection } from '@/components/Push';
 
 export default function Mine() {
   const { user, profile } = useApp();
@@ -87,7 +87,7 @@ export default function Mine() {
         </>
       )}
 
-      <PushRow />
+      <AppSection />
       <SectionTitle>Khi bạn làm host</SectionTitle>
       <List strong inset dividers className="!mt-0">
         <NavListItem href="/toi/ngan-hang" title="Tài khoản nhận tiền"

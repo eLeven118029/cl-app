@@ -37,3 +37,16 @@ export function InstallSteps({ opened, onClose, last }: { opened: boolean; onClo
     </AppSheet>
   );
 }
+
+/** Android browser that gave no install prompt: install from its menu. */
+export function AndroidSteps({ opened, onClose }: { opened: boolean; onClose: () => void }) {
+  return (
+    <AppSheet opened={opened} onClose={onClose} title="Cài app CL" cancelLabel="Đóng">
+      <Steps items={[
+        <>Bấm nút menu <b>⋮</b> (hoặc <b>≡</b>) của trình duyệt</>,
+        <>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b></>,
+        <>Bấm <b>Cài đặt</b> / <b>Thêm</b>, rồi mở <b>CL</b> từ màn hình chính</>,
+      ]} />
+    </AppSheet>
+  );
+}

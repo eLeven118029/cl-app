@@ -6,6 +6,7 @@ import { Block, Page, Preloader } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
 import TabBar from '@/components/TabBar';
 import NoTeam from '@/components/NoTeam';
+import '@/lib/install'; // starts listening for the browser's install prompt as early as possible
 
 /** Signed-in area: requires login, and a team for everything except creating one. */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
