@@ -185,9 +185,12 @@ export function NewSession({ editId }: { editId?: string }) {
     })));
     await suggestPrices(teamId, venueId || null, s.id, courts.map((c) => ({ start_min: fromHHMM(c.start), end_min: fromHHMM(c.end), price: draftPrice(slots, c) ?? 0 })), slots);
     if (cohosts.length) await supabase.from('session_cohosts').insert(cohosts.map((u) => ({ session_id: s.id, user_id: u })));
-    // Voters are registered by default; they can cancel before the list is locked.
+    // Voters are registered by default and follow the poll day until the list is locked (via_vote, 0019).
     const regs = voters.some((v) => v.user_id === user!.id) ? voters : [{ user_id: user!.id, guest_name: null, guest_device: null }, ...voters];
-    await supabase.from('registrations').insert(regs.map((v) => ({ ...v, session_id: s.id, added_by: user!.id })));
+    const rows = regs.map((v) => ({ ...v, session_id: s.id, added_by: user!.id, via_vote: v.user_id !== user!.id }));
+    const { error: regErr } = await supabase.from('registrations').insert(rows);
+    // ponytail: before 0019 runs the column is missing; drop this retry once it has.
+    if (regErr) await supabase.from('registrations').insert(rows.map((r) => ({ ...r, via_vote: undefined })));
     await logAction(teamId, s.id, 'session_create', { title: s.title, by: profile?.display_name, voters: voters.length });
     router.replace(`/buoi/${s.id}`);
   };

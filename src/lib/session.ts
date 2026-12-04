@@ -15,12 +15,14 @@ export type SessionData = {
   venue: Venue | null;
   host: Profile;
   members: Member[];
+  /** The poll this session was created from (its list follows that day's votes until locked). */
+  poll: { title: string; public_token: string } | null;
 };
 
 export async function loadSession(id: string): Promise<SessionData> {
   const { data: session, error } = await supabase.from('sessions').select('*').eq('id', id).single();
   if (error || !session) throw error ?? new Error('not_found');
-  const [courts, regs, cohosts, charges, payments, used, venue, host, members] = await Promise.all([
+  const [courts, regs, cohosts, charges, payments, used, venue, host, members, opt] = await Promise.all([
     supabase.from('session_courts').select('*').eq('session_id', id).order('start_min'),
     supabase.from('registrations').select('*').eq('session_id', id).order('created_at'),
     supabase.from('session_cohosts').select('user_id').eq('session_id', id),
@@ -30,6 +32,7 @@ export async function loadSession(id: string): Promise<SessionData> {
     session.venue_id ? supabase.from('venues').select('*, venue_prices(*)').eq('id', session.venue_id).single() : Promise.resolve({ data: null }),
     supabase.from('profiles').select('*').eq('id', session.host_id).single(),
     supabase.from('team_members').select('*, profiles(*)').eq('team_id', session.team_id),
+    session.from_option ? supabase.from('poll_options').select('polls(title, public_token)').eq('id', session.from_option).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   return {
     session,
@@ -42,6 +45,7 @@ export async function loadSession(id: string): Promise<SessionData> {
     venue: (venue.data as Venue) ?? null,
     host: host.data as Profile,
     members: (members.data as Member[]) ?? [],
+    poll: (opt.data as { polls: SessionData['poll'] } | null)?.polls ?? null,
   };
 }
 
