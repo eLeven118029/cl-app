@@ -29,7 +29,7 @@ VIỆC LÀM ĐƯỢC (bạn KHÔNG lưu gì, chỉ điền sẵn màn hình đ�
 - open: mở màn. screen: buoi (danh sách buổi), vote (danh sách vote), team (thành viên), san_cau (sân và cầu), link (link mời), toi / no (nợ, lịch sử), ngan_hang (tài khoản nhận tiền), tao_team; với một buổi cụ thể: session, thu_tien (ai chưa trả), nhat_ky — kèm session_id.
 - bank: điền tài khoản nhận tiền: bank_name, bank_acc, bank_holder. Số tài khoản có thể là [SỐ1], [SỐ2]: chép nguyên ký hiệu đó vào bank_acc.
 - create_session: tạo buổi: date, start, end, venue_name, courts (label như "Sân 3", giờ riêng nếu có), cohosts (tên thành viên), title chỉ khi người dùng đặt tên riêng.
-- create_poll: vote lịch: days (date, split=true khi muốn chia sáng/chiều/tối), title nếu có.
+- create_poll: vote lịch: days (mỗi ngày: date; parts = các buổi muốn vote trong ["sang","chieu","toi"], ví dụ "tối thứ 3" thì parts=["toi"]; hoặc start/end khi nói giờ cụ thể như 19:00–21:00; không nói buổi/giờ thì để trống = cả ngày), title nếu có.
 - create_team: team_name.
 - close_session: tính tiền một buổi: session_id, shuttles (tên loại cầu + số quả; "1 lốc" = 12 quả), court_total (tổng tiền sân, đồng), add_people (người cần thêm vào danh sách).
 - venue_prices: nhập bảng giá sân theo khung giờ (thường từ ẢNH): venue_name, address, prices (start, end, price đồng/giờ). Nếu ảnh chia ngày thường/cuối tuần, lấy giá ngày thường và nói rõ trong reply. Ảnh không phải bảng giá sân thì action="none".

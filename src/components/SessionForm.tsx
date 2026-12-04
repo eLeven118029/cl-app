@@ -19,6 +19,8 @@ import { takeDraft } from '@/lib/ai';
 import { IconCheck } from '@/components/Icons';
 import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components/CourtsEditor';
 
+type Voter = { user_id: string | null; guest_name: string | null; guest_device: string | null };
+
 const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const today = () => iso(new Date());
 /** A week after the last session, moved forward to today or later: teams play the same evening every week. */
@@ -50,7 +52,7 @@ export function NewSession({ editId }: { editId?: string }) {
   const [cohosts, setCohosts] = useState<string[]>([]);
   const [venues, setVenues] = useState<Venue[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
-  const [voters, setVoters] = useState<{ user_id: string | null; guest_name: string | null; guest_device: string | null }[]>([]);
+  const [voters, setVoters] = useState<Voter[]>([]);
   const [prefilled, setPrefilled] = useState(false);
   const [ai] = useState(() => (editId ? null : takeDraft('session')));
   const [editTeam, setEditTeam] = useState('');
@@ -87,8 +89,20 @@ export function NewSession({ editId }: { editId?: string }) {
       loadVenues(teamId),
       supabase.from('sessions').select('*, session_courts(*), session_cohosts(user_id)').eq('team_id', teamId)
         .neq('status', 'cancelled').order('play_date', { ascending: false }).limit(1).maybeSingle(),
-    ]).then(([v, { data: last }]) => {
+      // Created from a poll option: its date, its exact time if it has one, and the voters carried over.
+      fromOption ? supabase.from('poll_options').select('*, poll_votes(user_id, guest_name, guest_device)').eq('id', fromOption).maybeSingle() : null,
+    ]).then(([v, { data: last }, opt]) => {
       setVenues(v);
+      const o = opt?.data as { day: string; start_min?: number | null; end_min?: number | null; poll_votes: Voter[] } | null | undefined;
+      const applyOption = () => {
+        if (!o) return;
+        setDate(o.day);
+        setVoters(o.poll_votes ?? []);
+        if (o.start_min == null || o.end_min == null) return;
+        const s = toHHMM(o.start_min), e = toHHMM(o.end_min);
+        setStart(s); setEnd(e);
+        setCourts((cs) => cs.map((c) => ({ ...c, start: s, end: e })));
+      };
       // What the assistant heard goes on top of the last session's setup.
       const applyAi = () => {
         if (!ai) return;
@@ -102,7 +116,7 @@ export function NewSession({ editId }: { editId?: string }) {
         if (ai.title) { setTitle(ai.title); setTitleEdited(true); }
         setPrefilled(false);
       };
-      if (!last) { if (v.length === 1) setVenueId(v[0].id); applyAi(); return; }
+      if (!last) { if (v.length === 1) setVenueId(v[0].id); applyOption(); applyAi(); return; }
       const cs = (last.session_courts as { start_min: number; end_min: number }[]);
       const s = last.start_min ?? (cs.length ? Math.min(...cs.map((c) => c.start_min)) : null);
       const e = last.end_min ?? (cs.length ? Math.max(...cs.map((c) => c.end_min)) : null);
@@ -117,19 +131,10 @@ export function NewSession({ editId }: { editId?: string }) {
         if (['60', '180', '1440'].includes(String(before))) setLock(String(before) as '60');
       }
       setPrefilled(true);
+      applyOption();
       applyAi();
     });
   }, [teamId, fromOption, user, ai, editId]);
-
-  // Created from a poll option: use its date and carry the voters over.
-  useEffect(() => {
-    if (!fromOption) return;
-    supabase.from('poll_options').select('day, poll_votes(user_id, guest_name, guest_device)').eq('id', fromOption).single().then(({ data }) => {
-      if (!data) return;
-      setDate(data.day);
-      setVoters(data.poll_votes ?? []);
-    });
-  }, [fromOption]);
 
   useEffect(() => { if (!titleEdited) setTitle(autoTitle(date, fromHHMM(start))); }, [date, start, titleEdited]);
 

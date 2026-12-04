@@ -56,6 +56,10 @@ export const fmtDeadline = (iso: string) => {
 
 export const PARTS: Record<string, string> = { sang: 'Sáng', chieu: 'Chiều', toi: 'Tối' };
 
+/** A poll option's time: "Tối", "19:00–21:00", or '' for the whole day. */
+export const optTime = (o: { part: string | null; start_min?: number | null; end_min?: number | null }) =>
+  o.part ? PARTS[o.part] ?? o.part : o.start_min != null && o.end_min != null ? `${toHHMM(o.start_min)}–${toHHMM(o.end_min)}` : '';
+
 export const isFullName = (s: string) => s.trim().split(/\s+/).length >= 2;
 
 /** "60" -> 60000. People type prices in thousands. */

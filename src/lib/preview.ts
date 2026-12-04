@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Metadata } from 'next';
 import { courtEstimate, fmt } from './money';
-import { fmtDate, fmtWhen, PARTS, sessionTime } from './format';
+import { fmtDate, fmtWhen, optTime, sessionTime } from './format';
 import type { Status } from './types';
 
 /** Link previews (Zalo, Messenger…): what a shared link shows before anyone opens it.
@@ -24,7 +24,7 @@ type Pub = {
   courts: { start_min: number; end_min: number; est_price: number; actual_price: number | null }[];
   regs: { name: string; is_guest: boolean }[];
 };
-type Poll = { poll: { team_id: string; title: string; closed_at?: string | null }; team_name: string; options: { day: string; part: string | null; votes: { name: string }[] }[] };
+type Poll = { poll: { team_id: string; title: string; closed_at?: string | null }; team_name: string; options: { day: string; part: string | null; start_min?: number | null; end_min?: number | null; votes: { name: string }[] }[] };
 
 /** Team photo (migration 0007); none before it runs. */
 async function teamAvatar(sb: ReturnType<typeof db>, teamId: string) {
@@ -57,7 +57,7 @@ export async function loadPreview(kind: Kind, token: string): Promise<Preview | 
     const voters = new Set(p.options.flatMap((o) => o.votes.map((v) => v.name))).size;
     return {
       kind, team: { name: p.team_name, avatar: await teamAvatar(sb, p.poll.team_id) }, title: p.poll.title, closed: !!p.poll.closed_at, voters,
-      options: p.options.map((o) => ({ label: `${fmtDate(o.day)}${o.part ? ` · ${PARTS[o.part]}` : ''}`, count: o.votes.length })),
+      options: p.options.map((o) => ({ label: `${fmtDate(o.day)}${optTime(o) ? ` · ${optTime(o)}` : ''}`, count: o.votes.length })),
     };
   }
   // Invite: invite_preview (migration 0007) adds members; fall back to invite_info before it runs.

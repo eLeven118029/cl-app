@@ -74,7 +74,7 @@ export type TeamSession = {
 };
 export type TeamDetail = {
   name: string; members: { user_id: string; role: string; nickname: string | null; profiles: { display_name: string } | null }[];
-  polls: { title: string; closed_at: string | null; poll_options: { day: string; part: string | null; poll_votes: { user_id: string | null; guest_name: string | null }[] }[] }[];
+  polls: { title: string; closed_at: string | null; poll_options: { day: string; part: string | null; start_min?: number | null; end_min?: number | null; poll_votes: { user_id: string | null; guest_name: string | null }[] }[] }[];
   sessions: TeamSession[];
 };
 const ROLE: Record<string, string> = { admin: 'quản trị', host: 'quyền Tạo buổi (host)', member: 'thành viên' };
@@ -115,7 +115,7 @@ export function formatTeams(teams: TeamDetail[], me: string) {
       return `  - ${head}. ${extra}`;
     });
     const polls = t.polls.map((p) => `  - "${p.title}" (${p.closed_at ? 'đã đóng' : 'đang mở'}): ${[...p.poll_options].sort((a, b) => a.day.localeCompare(b.day)).map((o) =>
-      `${day(o.day)}${o.part ? ' ' + (PART[o.part] ?? o.part) : ''}: ${o.poll_votes.length} người${o.poll_votes.length ? ` (${o.poll_votes.map((v) => (v.user_id ? who(v.user_id) : v.guest_name ?? '?')).join(', ')})` : ''}`).join('; ')}`);
+      `${day(o.day)}${o.part ? ' ' + (PART[o.part] ?? o.part) : o.start_min != null && o.end_min != null ? ` ${hm(o.start_min)}–${hm(o.end_min)}` : ''}: ${o.poll_votes.length} người${o.poll_votes.length ? ` (${o.poll_votes.map((v) => (v.user_id ? who(v.user_id) : v.guest_name ?? '?')).join(', ')})` : ''}`).join('; ')}`);
     return [
       `TEAM ${t.name}:`,
       `- Thành viên (${t.members.length}): ${t.members.map((m) => `${who(m.user_id)} (${ROLE[m.role] ?? m.role})`).join(', ')}`,
@@ -130,7 +130,7 @@ type Sb = any;
 export async function loadMyData(sb: Sb, userId: string, today: string) {
   const from = new Date(Date.parse(today) - 60 * 864e5).toISOString().slice(0, 10);
   const [teams, regs, hosted, profile] = await Promise.all([
-    sb.from('team_members').select('role, teams(id, name, shuttles(name, tube_price, active), venues(name, address, venue_prices(start_min, end_min, price_per_hour)), team_members(user_id, role, nickname, profiles(display_name)), polls(title, created_at, closed_at, poll_options(day, part, poll_votes(user_id, guest_name))))').eq('user_id', userId),
+    sb.from('team_members').select('role, teams(id, name, shuttles(name, tube_price, active), venues(name, address, venue_prices(start_min, end_min, price_per_hour)), team_members(user_id, role, nickname, profiles(display_name)), polls(title, created_at, closed_at, poll_options(*, poll_votes(user_id, guest_name))))').eq('user_id', userId),
     sb.from('registrations')
       .select('sessions!inner(id, title, play_date, status, host_id, teams(name), venues(name), profiles!sessions_host_id_fkey(display_name), session_courts(label, start_min, end_min), session_cohosts(user_id)), charges(total), payments(amount, kind, status, method)')
       .eq('user_id', userId).order('created_at', { ascending: false }).limit(60),

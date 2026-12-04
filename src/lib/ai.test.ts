@@ -21,6 +21,19 @@ describe('AI assistant checks', () => {
     expect(findByName(ctx.venues, 'cau giay')?.id).toBe('v1');
     expect(findByName(ctx.venues, 'Hà Đông')).toBeUndefined();
   });
+  it('poll: picked parts and exact times, split = all three parts, bad values dropped', () => {
+    const host = { ...ctx, role: 'host' as const };
+    const r = toResult({ reply: 'ok', action: 'create_poll', days: [
+      { date: '2026-12-08', parts: ['toi', 'dem'] }, { date: '2026-12-10', start: '19:00', end: '21:00' },
+      { date: '2026-12-12', split: true }, { date: '2026-12-13', start: '21:00', end: '19:00' }] }, host, []);
+    const d = r.nav?.draft;
+    expect(d?.kind === 'poll' && d.days).toEqual([
+      { date: '2026-12-08', parts: ['toi'], times: [] },
+      { date: '2026-12-10', parts: [], times: [{ start: '19:00', end: '21:00' }] },
+      { date: '2026-12-12', parts: ['sang', 'chieu', 'toi'], times: [] },
+      { date: '2026-12-13', parts: [], times: [] },
+    ]);
+  });
   it('members cannot create sessions or edit prices', () => {
     expect(toResult({ reply: 'ok', action: 'create_session', date: '2026-12-10' }, ctx, []).nav).toBeUndefined();
     expect(toResult({ reply: 'ok', action: 'venue_prices', prices: [{ start: '05:00', end: '16:00', price: 60000 }] }, ctx, []).nav).toBeUndefined();

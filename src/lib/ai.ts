@@ -13,7 +13,7 @@ export type AiAnswer = {
   bank_name?: string | null; bank_acc?: string | null; bank_holder?: string | null;
   title?: string | null; date?: string | null; start?: string | null; end?: string | null;
   venue_name?: string | null; courts?: { label: string; start?: string | null; end?: string | null }[] | null; cohosts?: string[] | null;
-  days?: { date: string; split?: boolean | null }[] | null;
+  days?: { date: string; split?: boolean | null; parts?: string[] | null; start?: string | null; end?: string | null }[] | null;
   team_name?: string | null;
   shuttles?: { name: string; qty: number }[] | null; court_total?: number | null; add_people?: string[] | null;
   address?: string | null; prices?: { start: string; end: string; price: number }[] | null;
@@ -33,10 +33,14 @@ export type AiContext = {
 export type Draft =
   | { kind: 'bank'; bin: string; acc: string; holder: string }
   | { kind: 'session'; title?: string; date?: string; start?: string; end?: string; venueId?: string; courts?: { label: string; start: string; end: string }[]; cohosts?: string[] }
-  | { kind: 'poll'; title?: string; days: { date: string; split: boolean }[] }
+  | { kind: 'poll'; title?: string; days: PollDay[] }
   | { kind: 'team'; name: string }
   | { kind: 'close'; qty: Record<string, number>; courtTotal?: number; addPeople?: string[] }
   | { kind: 'venue'; name?: string; address?: string; prices: { start: string; end: string; price: number }[] };
+
+/** One day of a poll: no parts and no times = the whole day. */
+export type PollDay = { date: string; parts: string[]; times: { start: string; end: string }[] };
+const PART_NAME: Record<string, string> = { sang: 'sáng', chieu: 'chiều', toi: 'tối' };
 
 export type Nav = { url: string; draft?: Draft; summary: string[]; label: string };
 export type AiResult = { reply: string; nav?: Nav; left?: number };
@@ -133,11 +137,17 @@ export function toResult(a: AiAnswer, c: AiContext, found: string[]): AiResult {
     case 'create_poll': {
       if (!c.teamName) return no(needTeam);
       if (!canHost(c.role)) return no(notHost);
-      const days = (a.days ?? []).map((x) => ({ date: date(x.date), split: !!x.split })).filter((x): x is { date: string; split: boolean } => !!x.date);
+      const days = (a.days ?? []).flatMap((x): PollDay[] => {
+        const d = date(x.date);
+        if (!d) return [];
+        const parts = x.split ? Object.keys(PART_NAME) : (x.parts ?? []).filter((p) => p in PART_NAME);
+        const start = time(x.start), end = time(x.end);
+        return [{ date: d, parts: [...new Set(parts)], times: start && end && end > start ? [{ start, end }] : [] }];
+      });
       if (!days.length) return no(reply);
       return { reply, nav: {
         url: '/vote/moi', label: 'Mở và kiểm tra', draft: { kind: 'poll', title: a.title?.trim() || undefined, days },
-        summary: days.map((x) => `${showDate(x.date)}${x.split ? ' · sáng / chiều / tối' : ''}`),
+        summary: days.map((x) => [showDate(x.date), [...x.parts.map((p) => PART_NAME[p]), ...x.times.map((t) => `${t.start}–${t.end}`)].join(' / ')].filter(Boolean).join(' · ')),
       } };
     }
     case 'create_team': {

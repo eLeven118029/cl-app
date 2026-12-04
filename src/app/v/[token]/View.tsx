@@ -10,7 +10,7 @@ import { FieldError, Footnote, SectionTitle, TopLayer } from '@/components/Secti
 import { IconCheck, IconShare } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
-import { fmtDate, PARTS } from '@/lib/format';
+import { fmtDate, optTime } from '@/lib/format';
 import { nameTakenMsg } from '@/lib/names';
 import { guestDeviceId } from '@/lib/device';
 import { COPIED_MSG, shareLink } from '@/lib/share';
@@ -19,7 +19,7 @@ import LinkGone from '@/components/LinkGone';
 import InviteCard from '@/components/InviteCard';
 import { ShareSheet } from '@/components/LinkManager';
 
-type Opt = { id: string; day: string; part: string | null; session_token: string | null; votes: { name: string; is_guest: boolean }[] };
+type Opt = { id: string; day: string; part: string | null; start_min?: number | null; end_min?: number | null; session_token: string | null; votes: { name: string; is_guest: boolean }[] };
 type PubPoll = { poll: { id: string; team_id: string; title: string; closed_at: string | null }; team_name: string; options: Opt[] };
 
 /** "Hùng, Lan, Tuấn và 5 người khác"; tap to see everyone. */
@@ -168,7 +168,7 @@ export default function PollPage() {
                   {on && <IconCheck className="w-4 h-4" />}
                 </span>
                 <span className="flex-1 text-[17px]">
-                  {fmtDate(o.day)}{o.part ? ` · ${PARTS[o.part]}` : ''}
+                  {fmtDate(o.day)}{optTime(o) ? ` · ${optTime(o)}` : ''}
                   {top && <span className="ml-2 align-middle inline-block rounded-full bg-primary/12 px-2 py-0.5 text-[13px] font-semibold text-primary">Đông nhất</span>}
                 </span>
                 <span className={`tabular text-[17px] ${top ? 'font-semibold' : 'text-black/60'}`}>{o.votes.length}</span>
