@@ -207,26 +207,34 @@ const VIEWS_FROM = '04/12';
 function Viewers({ link, open, onToggle }: { link: ShareLink; open: boolean; onToggle: () => void }) {
   const [v, setV] = useState<Awaited<ReturnType<typeof linkViewers>> | undefined>(undefined);
   const [all, setAll] = useState(false);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     if (!open) return;
     setV(undefined); setAll(false);
     linkViewers(link.id).then(setV);
-  }, [open, link.id]);
+  }, [open, link.id, tries]);
   const rows = v ? viewerRows(v.rows) : [];
   const others = rows.filter((r) => !r.me).length;
   const older = v ? v.clicks - v.rows.reduce((n, r) => n + r.opens, 0) : 0;
+  // The host's own taps are not reach, so the header leaves them out.
+  const mine = rows.filter((r) => r.me).reduce((n, r) => n + r.opens, 0);
   const id = `viewers-${link.id}`;
   return (
     <div className="mt-2 border-t border-black/10">
       <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={id}
         className="w-full h-11 flex items-center justify-between gap-2 text-[15px] active:opacity-60">
-        <span className="tabular">Đã mở {open && v ? v.clicks : link.clicks} lần{open && v && others ? ` trên ${others} máy` : ''}</span>
+        <span className="tabular">Đã mở {open && v ? v.clicks - mine : link.clicks} lần{open && v && others ? ` trên ${others} máy` : ''}</span>
         <IconChevron className={`w-4 h-4 text-black/40 transition-transform motion-reduce:transition-none ${open ? '-rotate-90' : 'rotate-90'}`} />
       </button>
       {open && (
         <div id={id} className="rounded-xl bg-black/[0.03] px-3 py-1">
-          {v === undefined ? <div className="py-3 text-center"><Preloader /></div>
-            : v === null ? <p className="py-3 text-[15px] text-black/60">Chưa xem được máy nào đã mở. Thử lại sau nhé.</p>
+          {v === undefined ? <div className="py-3 text-center" role="status" aria-label="Đang tải"><Preloader /></div>
+            : v === null ? (
+              <div className="py-1 flex items-center justify-between gap-2">
+                <p className="text-[15px] text-black/60">Chưa xem được máy nào đã mở.</p>
+                <button type="button" onClick={() => setTries(tries + 1)} className="shrink-0 h-11 px-2 text-[15px] font-medium text-primary active:opacity-60">Thử lại</button>
+              </div>
+            )
             : (
               <>
                 {rows.length > 0 && (
@@ -234,9 +242,9 @@ function Viewers({ link, open, onToggle }: { link: ShareLink; open: boolean; onT
                     {(all ? rows : rows.slice(0, 5)).map((r, i) => (
                       <li key={i} className="py-2 flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-[15px] font-semibold truncate">{r.name}</p>
+                          <p className={`text-[15px] truncate ${r.me ? 'text-black/60' : 'font-semibold'}`}>{r.me ? 'Bạn (không tính)' : r.name}</p>
                           <p className="text-[13px] text-black/60">
-                            {r.label || 'Thiết bị khác'} · {r.opens} lần{r.opens > 1 && <> · lần đầu <time dateTime={r.first_at}>{fmtSeen(r.first_at)}</time></>}
+                            {r.label || 'Thiết bị khác'} · {r.opens} lần{r.opens > 1 && <span className="whitespace-nowrap"> · từ <time dateTime={r.first_at}>{fmtSeen(r.first_at)}</time></span>}
                           </p>
                         </div>
                         <time dateTime={r.last_at} className="shrink-0 pt-0.5 text-[13px] text-black/60 tabular">{fmtSeen(r.last_at)}</time>
@@ -245,11 +253,11 @@ function Viewers({ link, open, onToggle }: { link: ShareLink; open: boolean; onT
                   </ul>
                 )}
                 {!all && rows.length > 5 && (
-                  <button type="button" onClick={() => setAll(true)} className="h-11 text-[15px] font-medium text-primary active:opacity-60">Xem tất cả {rows.length} máy</button>
+                  <button type="button" onClick={() => setAll(true)} className="w-full h-11 text-left text-[15px] font-medium text-primary active:opacity-60">Xem thêm {rows.length - 5}</button>
                 )}
                 <p className="py-2 text-[13px] text-black/60">
-                  {older > 0 && `${older} lượt mở trước ${VIEWS_FROM} chỉ có tổng số. `}
-                  {rows.length > 0 && 'Mỗi trình duyệt tính là 1 máy, nên một người có thể hiện 2 dòng.'}
+                  {older > 0 && `${older} lượt mở trước ${VIEWS_FROM} không rõ máy nào. `}
+                  {rows.length > 0 && 'Mỗi trình duyệt là 1 máy: mở bằng Zalo rồi Safari sẽ thành 2 dòng.'}
                 </p>
               </>
             )}

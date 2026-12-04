@@ -225,7 +225,7 @@ export default function PollPage() {
             <ListInput name="guest-name" label="Tên của bạn" placeholder="VD: Tuấn" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} />
           </List>
           <FieldError>{nameErr}</FieldError>
-          {!user && <p className="px-8 -mt-2 text-[13px] text-black/60">Người gửi link thấy được tên bạn và giờ bạn mở link.</p>}
+          {!user && <p className="px-8 -mt-6 text-[13px] text-black/60">Người gửi link thấy tên bạn, loại máy và giờ bạn mở link.</p>}
         </>
       )}
 

@@ -218,7 +218,7 @@ export default function GuestSession() {
         <Block className="!mt-0 space-y-2">
           <Button large rounded disabled={busy} onClick={register}>Đăng ký</Button>
           <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>
-          <p className="text-[13px] text-center text-black/60">Người gửi link thấy được tên bạn và giờ bạn mở link.</p>
+          <p className="text-[13px] text-center text-black/60">Người gửi link thấy tên bạn, loại máy và giờ bạn mở link.</p>
         </Block>
       </AppSheet>
 
