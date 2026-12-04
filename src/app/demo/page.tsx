@@ -6,7 +6,7 @@ import { Block, Button, Page, Preloader } from 'konsta/react';
 import { supabase } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 
-/** Try the app without Google: anonymous sign-in + a private sample team (see 0003_demo.sql). */
+/** Not linked from the app (dev/test only, open /demo directly). Try the app without Google: anonymous sign-in + a private sample team (see 0003_demo.sql). */
 export default function Demo() {
   const { ready, user, setTeamId, reload } = useApp();
   const router = useRouter();
