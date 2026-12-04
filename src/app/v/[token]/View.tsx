@@ -56,6 +56,10 @@ export default function PollPage() {
   const [addErr, setAddErr] = useState('');
   const [adding, setAdding] = useState(false);
   const [delAsk, setDelAsk] = useState<Opt | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
+  const [titleErr, setTitleErr] = useState('');
+  const [askDelete, setAskDelete] = useState(false);
   const link = useLinkOpen(token);
 
   const team = p ? teams.find((t) => t.id === p.poll.team_id) : undefined;
@@ -145,6 +149,24 @@ export default function PollPage() {
     if (error) return setErr(errorText(error));
     load();
   };
+  // Host edit mode: rename the poll and delete any option.
+  const startEdit = () => { setTitleDraft(p.poll.title); setTitleErr(''); setErr(''); setEditing(true); };
+  const finishEdit = async () => {
+    const t = titleDraft.trim();
+    if (!t) return setTitleErr('Nhập tên vote.');
+    if (t !== p.poll.title) {
+      const { error } = await supabase.from('polls').update({ title: t }).eq('id', p.poll.id);
+      if (error) return setTitleErr(errorText(error));
+    }
+    setEditing(false);
+    load();
+  };
+  // Options and votes go with it (cascade); sessions made from it stay. Its links then open "Không tìm thấy trang".
+  const deletePoll = async () => {
+    const { error } = await supabase.from('polls').delete().eq('id', p.poll.id);
+    if (error) return setTitleErr(errorText(error));
+    router.replace('/buoi?tab=polls');
+  };
   const setAllowAdd = async (on: boolean) => {
     const { error } = await supabase.from('polls').update({ allow_add: on }).eq('id', p.poll.id);
     if (error) return setErr(errorText(error));
@@ -155,11 +177,20 @@ export default function PollPage() {
     <Page className="pb-[calc(env(safe-area-inset-bottom)+32px)]">
       <PullToRefresh onRefresh={load} />
       <Navbar left={asMember ? <BackButton onClick={() => router.push('/buoi')} /> : undefined}
-        right={<GlassButton onClick={share} label="Chia sẻ" className="mr-2 !px-0 w-11"><IconShare /></GlassButton>} />
+        right={editing ? <GlassButton prominent onClick={finishEdit} className="mr-2">Xong</GlassButton>
+          : <span className="flex items-center gap-2 mr-2">
+            {host && <GlassButton onClick={startEdit}>Sửa</GlassButton>}
+            <GlassButton onClick={share} label="Chia sẻ" className="!px-0 w-11"><IconShare /></GlassButton>
+          </span>} />
       <div className="px-4 pt-1 pb-2">
         <p className="text-[15px] text-black/60">{p.team_name} · Vote lịch</p>
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight">{p.poll.title}</h1>
+        {editing
+          ? <input aria-label="Tên vote" value={titleDraft} maxLength={80} onChange={(e) => { setTitleDraft(e.target.value); setTitleErr(''); }}
+            className="ios-field mt-1 w-full h-12 text-[22px] font-bold" />
+          : <h1 className="text-[28px] leading-tight font-bold tracking-tight">{p.poll.title}</h1>}
       </div>
+      {editing && <FieldError>{titleErr}</FieldError>}
+      {editing && <p className="px-4 pb-1 text-[15px] text-black/60">Sửa tên hoặc bấm Xóa để bỏ lựa chọn. Bấm Xong khi sửa xong.</p>}
 
       <InviteCard invite={link?.invite} token={token} back={`/v/${token}`} what="vote" />
       {closed && (
@@ -188,8 +219,22 @@ export default function PollPage() {
         </>
       )}
 
-      <SectionTitle>{closed ? 'Kết quả' : 'Bạn đi được hôm nào?'}</SectionTitle>
-      {!closed && <Footnote under="title">Chọn được nhiều ngày.</Footnote>}
+      <SectionTitle>{editing ? 'Các lựa chọn' : closed ? 'Kết quả' : 'Bạn đi được hôm nào?'}</SectionTitle>
+      {!closed && !editing && <Footnote under="title">Chọn được nhiều ngày.</Footnote>}
+      {editing ? (
+        <List strong inset className="!mt-0">
+          {p.options.map((o) => (
+            <li key={o.id} className="px-4 py-1.5 min-h-11 flex items-center gap-3 [&:not(:first-child)]:border-t border-black/10">
+              <span className="flex-1 min-w-0">
+                <span className="block text-[17px]">{label(o)}</span>
+                <span className="block text-[13px] text-black/60">{o.votes.length} người chọn{o.session_token ? ' · đã tạo buổi' : ''}{o.added_name ? ` · ${o.added_name} thêm` : ''}</span>
+              </span>
+              <button type="button" disabled={p.options.length === 1} onClick={() => setDelAsk(o)}
+                className="h-11 px-3 text-[15px] font-medium text-red-700 active:opacity-60 disabled:opacity-30">Xóa</button>
+            </li>
+          ))}
+        </List>
+      ) : (
       <List strong inset className="!mt-0">
         {p.options.map((o) => {
           const on = mine.includes(o.id);
@@ -229,7 +274,9 @@ export default function PollPage() {
           );
         })}
       </List>
-      {canAdd && (addLeft > 0
+      )}
+      {editing && p.options.length === 1 && <Footnote>Vote cần ít nhất 1 lựa chọn.</Footnote>}
+      {canAdd && !editing && (addLeft > 0
         ? <button type="button" onClick={openAdd} className="block mx-4 -mt-4 mb-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] font-medium text-primary active:bg-black/5">{host ? '+ Thêm ngày' : '+ Thêm ngày khác'}</button>
         : <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn. Xóa bớt nếu muốn thêm ngày khác.</p>)}
       <FieldError>{err}</FieldError>
@@ -243,7 +290,7 @@ export default function PollPage() {
       </AppSheet>}
       <Confirm opened={!!delAsk} onClose={() => setDelAsk(null)} danger confirmLabel="Xóa"
         title="Xóa lựa chọn này?"
-        text={delAsk ? `${label(delAsk)}.${delAsk.votes.length ? ` ${delAsk.votes.length} người đã chọn sẽ mất lựa chọn này.` : ''}` : ''}
+        text={delAsk ? `${label(delAsk)}.${delAsk.votes.length ? ` ${delAsk.votes.length} người đã chọn sẽ mất lựa chọn này.` : ''}${delAsk.session_token ? ' Buổi đã tạo từ ngày này vẫn giữ nguyên.' : ''}` : ''}
         onConfirm={() => { if (delAsk) removeOption(delAsk); }} />
       <TopLayer>
         <Dialog opened={askClose} onBackdropClick={() => setAskClose(false)} title="Đóng vote?"
@@ -253,8 +300,8 @@ export default function PollPage() {
             <DialogButton strong onClick={() => setClosed(true)}>Đóng vote</DialogButton>
           </>} />
       </TopLayer>
-      {!closed && <Footnote>Vote chưa phải đăng ký. Host tạo buổi từ ngày bạn chọn thì bạn có tên sẵn; không đi được thì vào buổi bấm Hủy trước hạn.</Footnote>}
-      {host && !closed && (
+      {!closed && !editing && <Footnote>Vote chưa phải đăng ký. Host tạo buổi từ ngày bạn chọn thì bạn có tên sẵn; không đi được thì vào buổi bấm Hủy trước hạn.</Footnote>}
+      {host && !closed && !editing && (
         <>
           <List strong inset className="!mb-2">
             <ListItem title="Cho thành viên thêm ngày" after={<Toggle checked={!!p.poll.allow_add} onChange={() => setAllowAdd(!p.poll.allow_add)} />} />
@@ -262,7 +309,15 @@ export default function PollPage() {
           <Footnote>Mỗi thành viên thêm tối đa 2 lựa chọn, bạn xóa được. Khách chỉ vote.</Footnote>
         </>
       )}
-      {host && (
+      {editing && (
+        <button type="button" onClick={() => setAskDelete(true)}
+          className="block mx-4 mt-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-red-700 active:bg-black/5">Xóa vote</button>
+      )}
+      <Confirm opened={askDelete} onClose={() => setAskDelete(false)} danger confirmLabel="Xóa vote"
+        title="Xóa vote này?"
+        text={`Mọi lựa chọn và lượt vote sẽ mất, link vote không mở được nữa.${p.options.some((o) => o.session_token) ? ' Buổi đã tạo từ vote vẫn giữ nguyên.' : ''} Không hoàn tác được.`}
+        onConfirm={deletePoll} />
+      {host && !editing && (
         <button type="button" onClick={() => (closed ? setClosed(false) : setAskClose(true))}
           className="block mx-4 mt-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] text-primary active:bg-black/5">{closed ? 'Mở lại vote' : 'Đóng vote'}</button>
       )}
