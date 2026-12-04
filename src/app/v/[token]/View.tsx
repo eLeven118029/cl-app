@@ -8,7 +8,7 @@ import { Block, Button, Dialog, DialogButton, List, ListInput, ListItem, Navbar,
 import { BackButton, GlassButton } from '@/components/Glass';
 import { AppSheet, GoogleNote, Confirm, DangerRow, FieldError, Footnote, IconButton, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
 import PollDayPicker, { pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
-import { IconCheck, IconPencil, IconPlus, IconShare } from '@/components/Icons';
+import { IconCheck, IconPencil, IconPlus, IconShare, IconTrash } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
 import { fmtDate, optTime } from '@/lib/format';
@@ -353,8 +353,10 @@ export default function PollPage() {
                   <span className="block text-[17px] truncate">{v.name}</span>
                   <span className="block text-[13px] text-black/60">{v.days} ngày{v.is_guest ? ' · khách' : ''}</span>
                 </span>
-                {v.is_guest && <button type="button" onClick={() => openRename(v.name, false)} className="h-11 px-3 text-[15px] font-medium text-primary active:opacity-60">Đổi tên</button>}
-                <button type="button" onClick={() => setDropVoter(v.name)} className="h-11 px-3 text-[15px] font-medium text-red-700 active:opacity-60">Xóa</button>
+                <span className="flex items-center gap-2 pr-2">
+                  {v.is_guest && <IconButton label={`Đổi tên ${v.name}`} onClick={() => openRename(v.name, false)}><IconPencil /></IconButton>}
+                  <IconButton danger label={`Xóa ${v.name}`} onClick={() => setDropVoter(v.name)}><IconTrash /></IconButton>
+                </span>
               </li>
             ))}
           </List>
@@ -363,7 +365,7 @@ export default function PollPage() {
       {!asMember && !closed && !editing && name && mine.length > 0 && (
         <div className="mx-4 -mt-4 mb-6 pl-4 pr-2 min-h-11 flex items-center justify-between gap-2 rounded-xl bg-white">
           <span className="text-[17px] truncate">Bạn: <span className="font-medium">{name}</span></span>
-          <button type="button" onClick={() => openRename(name, true)} className="shrink-0 h-11 px-3 text-[15px] font-medium text-primary active:opacity-60">Đổi tên</button>
+          <span className="pr-2"><IconButton label="Đổi tên" onClick={() => openRename(name, true)}><IconPencil /></IconButton></span>
         </div>
       )}
       {canAdd && !editing && addLeft <= 0 && <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn.</p>}

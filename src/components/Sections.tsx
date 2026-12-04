@@ -19,10 +19,10 @@ export function SectionTitle({ children, action }: { children: React.ReactNode; 
 }
 
 /** Icon-only action (edit, add): 44px tap target, tinted, named for screen readers. Negative margin keeps the row height. */
-export function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+export function IconButton({ label, onClick, children, danger }: { label: string; onClick: () => void; children: React.ReactNode; danger?: boolean }) {
   return (
     <button type="button" aria-label={label} title={label} onClick={onClick}
-      className="shrink-0 w-11 h-11 -my-2 -mr-2 grid place-items-center text-primary active:opacity-40 [&>svg]:w-[22px] [&>svg]:h-[22px]">{children}</button>
+      className={`shrink-0 w-11 h-11 -my-2 -mr-2 grid place-items-center ${danger ? 'text-red-600' : 'text-primary'} active:opacity-40 [&>svg]:w-[22px] [&>svg]:h-[22px]`}>{children}</button>
   );
 }
 

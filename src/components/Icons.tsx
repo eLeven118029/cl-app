@@ -56,3 +56,5 @@ export const IconLinkOff = svg(<><path d="M9 15l-2 2a3.5 3.5 0 0 1-5-5l2-2M15 9l
 export const IconPencil = svg(<><path d="M3.5 20.5l1.2-4.8L16.2 4.2a2.3 2.3 0 0 1 3.3 3.3L8 19z" /><path d="M14 6.4l3.4 3.4" /></>);
 /** SF Symbols "person.badge.plus". */
 export const IconPersonPlus = svg(<><circle cx="9.5" cy="8" r="3.5" /><path d="M3 19.5c.6-3.3 3.2-5.5 6.5-5.5s5.9 2.2 6.5 5.5" /><path d="M19 7v6M16 10h6" /></>);
+/** SF Symbols "ellipsis". */
+export const IconEllipsis = filled(<><circle cx="5.5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="18.5" cy="12" r="1.7" /></>);

@@ -8,8 +8,8 @@ import { isLive, linkViewers, listLinks, linkUrl, type LinkKind, type ShareLink 
 import { fmtSeen, viewerRows } from '@/lib/device';
 import { fmtDate, fmtDeadline } from '@/lib/format';
 import { vnToday } from '@/lib/play';
-import { AppSheet, Confirm, Footnote, SectionTitle } from './Sections';
-import { IconChevron } from './Icons';
+import { AppSheet, Confirm, Footnote, IconButton, SectionTitle } from './Sections';
+import { IconChevron, IconPlus } from './Icons';
 
 // How long a new link works. "Tự nhập" takes a number of hours or days.
 const EXPIRY = [{ label: 'Không hết hạn', min: null }, { label: '1 ngày', min: 1440 }, { label: '7 ngày', min: 10080 }, { label: '30 ngày', min: 43200 }] as const;
@@ -106,7 +106,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
   return (
     <>
       {msg && <p role="status" className="mx-4 mt-3 rounded-xl bg-primary/10 px-4 py-2 text-[15px]">{msg}</p>}
-      <SectionTitle>Đang dùng</SectionTitle>
+      <SectionTitle action={!making && <IconButton label="Tạo link mới" onClick={() => setMaking(true)}><IconPlus /></IconButton>}>Đang dùng</SectionTitle>
       <div className="px-4 space-y-2">
         {live.map((l) => (
           <Row key={l.id} label={l.label} meta={meta(l)} invite={!team && l.with_invite} fresh={l.id === newId}
@@ -148,11 +148,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
             <button type="button" disabled={busy} onClick={create} className="flex-1 h-11 rounded-full bg-primary text-white text-[17px] font-semibold active:opacity-70 disabled:opacity-50">Tạo link</button>
           </div>
         </>
-      ) : (
-        <div className="px-4 mt-3">
-          <button type="button" onClick={() => setMaking(true)} className="w-full h-11 rounded-2xl bg-white text-[17px] text-primary active:bg-black/5">+ Tạo link mới</button>
-        </div>
-      )}
+      ) : null}
 
       {old.length > 0 && (
         <>

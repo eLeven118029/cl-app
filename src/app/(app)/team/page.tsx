@@ -15,6 +15,7 @@ import { toHHMM } from '@/lib/format';
 import { logAction } from '@/lib/share';
 import type { Member, Role, Shuttle } from '@/lib/types';
 import TeamSwitcher from '@/components/TeamSwitcher';
+import TeamEdit from '@/components/TeamEdit';
 import TeamExit from '@/components/TeamExit';
 import Suggestions from '@/components/Suggestions';
 import { IconCheck, IconMap, IconPencil, IconPlus } from '@/components/Icons';
@@ -36,6 +37,7 @@ export default function TeamPage() {
   const shuttles = useLoad(async () => must<Shuttle[]>(await supabase
     .from('shuttles').select('*').eq('team_id', teamId).eq('active', true).order('name')), [teamId]);
   const [edit, setEdit] = useState<Member | null>(null);
+  const [editTeam, setEditTeam] = useState(false);
 
   const list = [...(members.data ?? [])].sort((a, b) => Number(b.user_id === user!.id) - Number(a.user_id === user!.id));
   const steps = [
@@ -50,7 +52,11 @@ export default function TeamPage() {
   return (
     <Page className="pb-28">
       <PullToRefresh onRefresh={() => Promise.all([members.reload(), venues.reload(), shuttles.reload()])} />
-      <Navbar large transparent title="Team" titleClassName="!hidden" left={<TeamSwitcher />} right={canHost(team?.role) ? <GlassButton href="/team/link" className="mr-2">Mời</GlassButton> : undefined} />
+      <Navbar large transparent title="Team" titleClassName="!hidden" left={<TeamSwitcher />} right={<span className="flex items-center gap-2 mr-2">
+          {isAdmin && <GlassButton onClick={() => setEditTeam(true)} label="Sửa team" className="!px-0 w-11"><IconPencil /></GlassButton>}
+          {canHost(team?.role) && <GlassButton href="/team/link">Mời</GlassButton>}
+        </span>} />
+      <TeamEdit opened={editTeam} onClose={() => setEditTeam(false)} />
 
       {setupLeft && (
         <>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Confirm } from '@/components/Sections';
+import { IconEllipsis } from '@/components/Icons';
 import { setWinner } from '@/lib/play';
 
 /** Full-screen landscape scoreboard for one court. Tap anywhere on a team's half for +1; each change
@@ -85,7 +86,7 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
         </div>
         {canScore ? (
           <button type="button" aria-label="Thêm tuỳ chọn" aria-expanded={more} onClick={() => setMore(!more)}
-            className="justify-self-end w-11 h-11 rounded-full text-[22px] leading-none active:bg-white/15">⋯</button>
+            className="justify-self-end w-11 h-11 rounded-full grid place-items-center active:bg-white/15"><IconEllipsis /></button>
         ) : <span />}
         {more && <button type="button" aria-label="Đóng tuỳ chọn" onClick={() => setMore(false)} className="fixed inset-0 z-10 cursor-default" />}
         {more && (

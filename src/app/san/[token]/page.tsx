@@ -8,7 +8,7 @@ import { nameTakenMsg, parseNames } from '@/lib/names';
 import LinkGone from '@/components/LinkGone';
 import TeamsEditor, { type DraftTeam } from '@/components/play/TeamsEditor';
 import Scoreboard from '@/components/play/Scoreboard';
-import { IconCheck, IconChevron, IconClose } from '@/components/Icons';
+import { IconCheck, IconChevron, IconClose, IconEllipsis, IconPlus } from '@/components/Icons';
 import { supabase } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 import { logAction } from '@/lib/share';
@@ -295,7 +295,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
           <div className="flex gap-2">
             <button type="button" onClick={() => setEditTeams(true)} className={`flex-1 bg-primary/10 text-primary ${btn}`}>Sửa đội</button>
             <button type="button" onClick={() => setAddOpen(true)} className={`flex-1 bg-primary/10 text-primary ${btn}`}>Thêm người</button>
-            <button type="button" onClick={() => setMenu(true)} aria-label="Thêm tuỳ chọn" className={`w-12 bg-black/5 text-[22px] leading-none ${btn}`}>⋯</button>
+            <button type="button" onClick={() => setMenu(true)} aria-label="Thêm tuỳ chọn" className={`w-12 grid place-items-center bg-black/5 ${btn}`}><IconEllipsis /></button>
           </div>
         </BottomBar>
       )}
@@ -652,7 +652,7 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
   };
   const row = (key: string, who: string, onAdd: () => void, guestRow?: boolean) => (
     <ListItem key={key} link chevron={false} strongTitle={false} media={<Avatar name={who} guest={guestRow} />} title={who}
-      after={<span className="text-[17px] text-primary">Thêm</span>} onClick={onAdd} />
+      after={<IconPlus className="w-[22px] h-[22px] text-primary" />} onClick={onAdd} />
   );
 
   return (
