@@ -143,10 +143,6 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
           after={d.venue
             ? <span className="flex items-center gap-1 text-primary min-w-0"><IconMap className="w-4 h-4 shrink-0" /><span className="truncate max-w-[45vw]">{d.venue.name}</span></span>
             : <span className="text-black/60">Chưa chốt</span>} />
-        <ListItem title="Host" after={<span className="truncate max-w-[50vw]">{hostName}</span>} />
-        {d.cohosts.length > 0 && (
-          <ListItem title="Co-host" after={<span className="truncate max-w-[50vw]">{d.cohosts.map((c) => memberName(d.members, c)).join(', ')}</span>} />
-        )}
         {d.poll && canManage && (
           <ListItem title="Vote lịch" link onClick={() => router.push(`/v/${d.poll!.public_token}`)}
             after={<span className="truncate max-w-[60vw] text-black/60">{d.poll.title}</span>} />
@@ -236,7 +232,8 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
               media={<Avatar name={name} guest={!r.user_id} src={photo} />}
               title={name}
               subtitle={r.user_id
-                ? (r.user_id === s.host_id ? <span className="text-black/60">Host</span> : undefined)
+                ? (r.user_id === s.host_id ? <span className="text-black/60">Host</span>
+                  : d.cohosts.includes(r.user_id) ? <span className="text-black/60">Co-host</span> : undefined)
                 : <span className="text-black/60">Khách · {fmtTime(r.created_at)}</span>}
               after={s.status === 'closed' ? <PayBadge d={d} r={r} /> : undefined} />
           );
