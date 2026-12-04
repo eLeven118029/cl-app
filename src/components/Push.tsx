@@ -2,15 +2,24 @@
 
 import { useEffect, useState } from 'react';
 import { Block, Button, List, ListItem, Toggle } from 'konsta/react';
-import { AppSheet, FieldError } from './Sections';
+import { AppSheet, FieldError, SectionTitle } from './Sections';
+import { InstallSteps, Steps } from './InstallSteps';
 import { disablePush, enablePush, pushState, type PushState } from '@/lib/push';
+import { isIos } from '@/lib/platform';
 import { errorText } from '@/lib/supabase';
+import { useApp } from '@/lib/app-context';
 
 function usePush() {
   const [state, setState] = useState<PushState | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  useEffect(() => { pushState().then(setState).catch(() => setState('none')); }, []);
+  useEffect(() => {
+    pushState().then((s) => {
+      setState(s);
+      // Already on in this browser: make sure it belongs to whoever is signed in now.
+      if (s === 'on') enablePush().catch(() => {});
+    }).catch(() => setState('none'));
+  }, []);
   const set = async (on: boolean) => {
     setBusy(true);
     setErr('');
@@ -25,76 +34,82 @@ function usePush() {
   return { state, busy, err, set };
 }
 
-/** iPhone: notifications only reach CL opened from the home screen. */
-function IosSteps({ opened, onClose }: { opened: boolean; onClose: () => void }) {
+/** Notifications were blocked: how to allow them again. */
+function UnblockSteps({ opened, onClose }: { opened: boolean; onClose: () => void }) {
   return (
-    <AppSheet opened={opened} onClose={onClose} title="Thêm vào màn hình chính" cancelLabel="Đóng">
-      <ol className="mx-4 mb-6 rounded-xl bg-white">
-        {[
-          <>Mở CL bằng <b>Safari</b>, bấm nút <b>Chia sẻ</b> <ShareIcon /> ở thanh dưới</>,
-          <>Chọn <b>Thêm vào MH chính</b>, rồi <b>Thêm</b></>,
-          <>Mở <b>CL</b> từ màn hình chính, vào <b>Của tôi</b> và bật <b>Thông báo</b></>,
-        ].map((t, i) => (
-          <li key={i} className="flex gap-3 px-4 py-3 [&:not(:first-child)]:border-t border-black/10 text-[17px]">
-            <span className="shrink-0 w-7 h-7 rounded-full bg-primary/12 text-primary text-[15px] font-semibold grid place-items-center">{i + 1}</span>
-            <span className="pt-0.5">{t}</span>
-          </li>
-        ))}
-      </ol>
+    <AppSheet opened={opened} onClose={onClose} title="Mở lại thông báo" cancelLabel="Đóng">
+      <Steps items={isIos()
+        ? [<>Mở <b>Cài đặt</b> của iPhone, chọn <b>Thông báo</b></>, <>Chọn <b>CL</b>, bật <b>Cho phép thông báo</b></>]
+        : [<>Bấm biểu tượng <b>ổ khóa</b> hoặc <b>cài đặt trang</b> cạnh địa chỉ web</>, <>Chọn <b>Quyền</b> → <b>Thông báo</b> → <b>Cho phép</b></>, <>Quay lại đây và bật <b>Thông báo</b></>]} />
     </AppSheet>
   );
 }
 
-const ShareIcon = () => (
-  <svg viewBox="0 0 24 24" className="inline w-5 h-5 -mt-1 text-primary" fill="none" stroke="currentColor" strokeWidth="2" aria-label="Chia sẻ">
-    <path d="M12 3v12M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const LAST_STEP = <>vào <b>Của tôi</b> và bật <b>Thông báo</b></>;
 
-/** "Thông báo" row on the Của tôi tab. */
+/** "Ứng dụng" section on the Của tôi tab with the Thông báo row. */
 export function PushRow() {
   const { state, busy, err, set } = usePush();
-  const [steps, setSteps] = useState(false);
+  const [sheet, setSheet] = useState<'ios' | 'denied' | null>(null);
+  const [copied, setCopied] = useState(false);
   if (!state || state === 'none') return null;
-  const after = state === 'on' || state === 'off'
-    ? <Toggle checked={state === 'on'} disabled={busy} onChange={() => set(state !== 'on')} />
-    : state === 'ios' ? <span className="text-primary">Cách bật</span> : null;
-  const sub = state === 'inapp' ? 'Mở CL bằng Chrome hoặc Safari để bật'
-    : state === 'denied' ? 'Đã chặn trong cài đặt trình duyệt' : undefined;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(location.origin); setCopied(true); } catch { prompt('Chép link này:', location.origin); }
+  };
+  const link = (label: string, onClick: () => void) =>
+    <button type="button" onClick={onClick} className="h-11 -my-2 px-1 text-[17px] text-primary active:opacity-60">{label}</button>;
   return (
     <>
-      <List strong inset dividers>
-        <ListItem title="Thông báo" after={after} link={state === 'ios'} onClick={state === 'ios' ? () => setSteps(true) : undefined}
-          subtitle={sub && <span className={state === 'denied' ? 'text-red-700' : 'text-black/60'}>{sub}</span>} />
+      <SectionTitle>Ứng dụng</SectionTitle>
+      <List strong inset dividers className="!mt-0">
+        {state === 'on' || state === 'off'
+          ? <ListItem label title="Thông báo" after={<Toggle checked={state === 'on'} disabled={busy} onChange={() => set(state !== 'on')} />} />
+          : <ListItem title="Thông báo"
+              subtitle={state === 'inapp' ? <span className="text-black/60">Mở CL bằng Chrome hoặc Safari để bật</span>
+                : state === 'denied' ? <span className="text-black/60">Đã chặn trong cài đặt</span> : undefined}
+              after={state === 'ios' ? link('Cách bật', () => setSheet('ios'))
+                : state === 'denied' ? link('Cách mở', () => setSheet('denied'))
+                : link(copied ? 'Đã chép' : 'Chép link', copy)} />}
       </List>
       <FieldError>{err}</FieldError>
-      <IosSteps opened={steps} onClose={() => setSteps(false)} />
+      <InstallSteps opened={sheet === 'ios'} onClose={() => setSheet(null)} last={LAST_STEP} />
+      <UnblockSteps opened={sheet === 'denied'} onClose={() => setSheet(null)} />
     </>
   );
 }
 
+// "Để sau" brings the card back after a week, twice at most.
 const ASKED = 'cl.pushAsked';
+const WEEK = 7 * 864e5;
 
-/** One-time card on the Buổi tab. */
+/** Card on the Buổi tab asking to turn notifications on. */
 export function PushCard() {
+  const { team } = useApp();
   const { state, busy, err, set } = usePush();
-  const [hidden, setHidden] = useState(true);
+  const [asked, setAsked] = useState<{ n: number; at: number } | null>(null);
   const [steps, setSteps] = useState(false);
-  useEffect(() => { try { setHidden(!!localStorage.getItem(ASKED)); } catch {} }, []);
-  const dismiss = () => { try { localStorage.setItem(ASKED, '1'); } catch {} setHidden(true); };
-  if (hidden || (state !== 'off' && state !== 'ios') || (state === 'off' && Notification.permission !== 'default')) return null;
+  useEffect(() => {
+    try { setAsked(JSON.parse(localStorage.getItem(ASKED) ?? '{"n":0,"at":0}')); } catch { setAsked({ n: 0, at: 0 }); }
+  }, []);
+  const later = (done = false) => {
+    const v = { n: done ? 9 : (asked?.n ?? 0) + 1, at: Date.now() };
+    try { localStorage.setItem(ASKED, JSON.stringify(v)); } catch {}
+    setAsked(v);
+  };
+  const due = asked && asked.n < 2 && Date.now() - asked.at > WEEK;
+  if (!team || !due || (state !== 'off' && state !== 'ios') || (state === 'off' && Notification.permission !== 'default')) return null;
   return (
     <Block strong inset className="space-y-3">
       <p className="text-[17px] font-semibold">Nhận thông báo khi có buổi mới và khi cần trả tiền</p>
       <div className="flex gap-2">
-        <Button rounded tonal className="flex-1" onClick={dismiss}>Để sau</Button>
+        <Button rounded tonal className="flex-1" onClick={() => later()}>Để sau</Button>
         <Button rounded className="flex-1" disabled={busy}
-          onClick={state === 'ios' ? () => setSteps(true) : async () => { const s = await set(true); if (s === 'on' || s === 'denied') dismiss(); }}>
+          onClick={state === 'ios' ? () => setSteps(true) : async () => { const s = await set(true); if (s === 'on' || s === 'denied') later(true); }}>
           {state === 'ios' ? 'Cách bật' : 'Bật'}
         </Button>
       </div>
       <FieldError>{err}</FieldError>
-      <IosSteps opened={steps} onClose={() => { setSteps(false); dismiss(); }} />
+      <InstallSteps opened={steps} onClose={() => setSteps(false)} last={LAST_STEP} />
     </Block>
   );
 }

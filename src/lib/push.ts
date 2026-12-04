@@ -1,23 +1,8 @@
 // Phone notifications (Web Push). The private half of this key lives only in Vercel (VAPID_PRIVATE_KEY).
-import { isInAppBrowser } from './device';
+import { iosVersion, isInAppBrowser, isIos, isStandalone, pushCase, type PushState } from './platform';
+export type { PushState } from './platform';
 import { supabase } from './supabase';
 import { VAPID_PUBLIC_KEY } from './vapid';
-
-/** on/off: can toggle. ios: iPhone not opened from the home screen. inapp: Zalo/Messenger browser.
- *  denied: blocked in the browser settings. none: this browser has no push. */
-export type PushState = 'on' | 'off' | 'ios' | 'inapp' | 'denied' | 'none';
-
-export const isIos = (ua = navigator.userAgent) => /iPhone|iPad|iPod/.test(ua);
-const standalone = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-
-/** Which case applies, from what the browser says. Pure so it can be tested. */
-export function pushCase(o: { inApp: boolean; ios: boolean; standalone: boolean; supported: boolean; permission: string; subscribed: boolean }): PushState {
-  if (o.inApp) return 'inapp';
-  if (o.ios && !o.standalone) return 'ios';
-  if (!o.supported) return 'none';
-  if (o.permission === 'denied') return 'denied';
-  return o.subscribed && o.permission === 'granted' ? 'on' : 'off';
-}
 
 const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const registration = () => navigator.serviceWorker.register('/sw.js');
@@ -25,7 +10,7 @@ const registration = () => navigator.serviceWorker.register('/sw.js');
 export async function pushState(): Promise<PushState> {
   const ok = supported();
   const sub = ok ? await (await registration()).pushManager.getSubscription() : null;
-  return pushCase({ inApp: isInAppBrowser(), ios: isIos(), standalone: standalone(), supported: ok,
+  return pushCase({ inApp: isInAppBrowser(), ios: isIos(), iosVer: iosVersion(), standalone: isStandalone(), supported: ok,
     permission: ok ? Notification.permission : 'default', subscribed: !!sub });
 }
 

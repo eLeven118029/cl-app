@@ -1,0 +1,39 @@
+'use client';
+
+import { AppSheet } from './Sections';
+import { iosBrowser } from '@/lib/platform';
+
+export const ShareIcon = () => (
+  <svg viewBox="0 0 24 24" className="inline w-5 h-5 -mt-1 text-primary" fill="none" stroke="currentColor" strokeWidth="2" aria-label="Chia sẻ">
+    <path d="M12 3v12M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+export function Steps({ items }: { items: React.ReactNode[] }) {
+  return (
+    <ol className="mx-4 mb-6 rounded-xl bg-white">
+      {items.map((t, i) => (
+        <li key={i} className="flex gap-3 px-4 py-3 [&:not(:first-child)]:border-t border-black/10 text-[17px]">
+          <span className="shrink-0 w-7 h-7 rounded-full bg-primary/12 text-primary text-[15px] font-semibold grid place-items-center">{i + 1}</span>
+          <span className="pt-0.5">{t}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** iPhone: add CL to the home screen. `last` is an extra step after opening it (e.g. turn on notifications). */
+export function InstallSteps({ opened, onClose, last }: { opened: boolean; onClose: () => void; last?: React.ReactNode }) {
+  const share = iosBrowser() === 'chrome'
+    ? <>Bấm nút <b>Chia sẻ</b> <ShareIcon /> ở góc trên bên phải</>
+    : <>Bấm nút <b>Chia sẻ</b> <ShareIcon /> ở thanh dưới (không thấy thì bấm <b>•••</b> trước)</>;
+  return (
+    <AppSheet opened={opened} onClose={onClose} title="Thêm vào màn hình chính" cancelLabel="Đóng">
+      <Steps items={[
+        share,
+        <>Kéo xuống, chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b></>,
+        ...(last ? [<>Mở <b>CL</b> từ màn hình chính, {last}</>] : []),
+      ]} />
+    </AppSheet>
+  );
+}
