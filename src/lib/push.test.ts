@@ -41,6 +41,7 @@ describe('installCase', () => {
     expect(installCase({ ...b, prompt: true })).toBe('prompt');
     expect(installCase(b)).toBe('android');
     expect(installCase({ ...b, android: false })).toBe('none');
+    expect(installCase({ ...b, android: false, prompt: true })).toBe('none');
     expect(installCase({ ...b, android: false, ios: true })).toBe('ios');
     expect(installCase({ ...b, inApp: true, prompt: true })).toBe('inapp');
     expect(installCase({ ...b, standalone: true, prompt: true })).toBe('installed');

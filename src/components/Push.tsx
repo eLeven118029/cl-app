@@ -64,8 +64,7 @@ function UnblockSteps({ opened, onClose }: { opened: boolean; onClose: () => voi
   );
 }
 
-const PUSH_LAST = <>vào <b>Của tôi</b> và bật <b>Thông báo</b></>;
-const INSTALL_LAST = <>đăng nhập lại</>;
+const INSTALL_LAST = <>đăng nhập lại, rồi bật <b>Thông báo</b> ở <b>Của tôi</b></>;
 
 const Link = ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) =>
   <button type="button" onClick={onClick} className="h-11 -my-2 px-1 text-[17px] text-primary active:opacity-60">{children}</button>;
@@ -74,10 +73,11 @@ const Link = ({ children, onClick }: { children: React.ReactNode; onClick: () =>
 export function AppSection() {
   const { state, busy, err, set } = usePush();
   const kind = useInstall();
-  const [sheet, setSheet] = useState<'ios-install' | 'ios-push' | 'android' | 'denied' | null>(null);
+  const [sheet, setSheet] = useState<'ios-install' | 'android' | 'denied' | null>(null);
   const [copied, setCopied] = useState(false);
   const showInstall = kind && kind !== 'installed' && kind !== 'none';
-  const showPush = state && state !== 'none';
+  // iPhone before install: the install steps end with turning notifications on, so no second row.
+  const showPush = state && state !== 'none' && state !== 'ios';
   if (!showInstall && !showPush) return null;
   const copy = async () => {
     try { await navigator.clipboard.writeText(location.origin); setCopied(true); } catch { prompt('Chép link này:', location.origin); }
@@ -97,13 +97,11 @@ export function AppSection() {
           : <ListItem title="Thông báo"
               subtitle={state === 'inapp' ? (kind === 'inapp' ? undefined : inApp('bật'))
                 : state === 'denied' ? <span className="text-black/60">Đã chặn trong cài đặt</span> : undefined}
-              after={state === 'ios' ? <Link onClick={() => setSheet('ios-push')}>Cách bật</Link>
-                : state === 'denied' ? <Link onClick={() => setSheet('denied')}>Cách mở</Link>
+              after={state === 'denied' ? <Link onClick={() => setSheet('denied')}>Cách mở</Link>
                 : kind === 'inapp' ? <span className="text-black/60">Mở bằng trình duyệt</span> : copyLink} />)}
       </List>
       <FieldError>{err}</FieldError>
       <InstallSteps opened={sheet === 'ios-install'} onClose={() => setSheet(null)} last={INSTALL_LAST} />
-      <InstallSteps opened={sheet === 'ios-push'} onClose={() => setSheet(null)} last={PUSH_LAST} />
       <AndroidSteps opened={sheet === 'android'} onClose={() => setSheet(null)} />
       <UnblockSteps opened={sheet === 'denied'} onClose={() => setSheet(null)} />
     </>
@@ -117,7 +115,7 @@ function Card({ text, later, action, actionLabel, busy, err, children }: {
     <Block strong inset className="space-y-3">
       <p className="text-[17px] font-semibold">{text}</p>
       <div className="flex gap-2">
-        <Button rounded tonal className="flex-1" onClick={later}>Để sau</Button>
+        <Button rounded clear className="flex-1" onClick={later}>Để sau</Button>
         <Button rounded className="flex-1" disabled={busy} onClick={action}>{actionLabel}</Button>
       </div>
       <FieldError>{err}</FieldError>
@@ -140,7 +138,8 @@ export function HomeCard() {
     return (
       <Card text="Cài CL ra màn hình chính để mở nhanh và nhận thông báo" later={() => inst.later()}
         actionLabel={kind === 'ios' ? 'Xem cách cài' : 'Cài'}
-        action={kind === 'ios' ? () => setSteps(true) : async () => { if (await promptInstall()) inst.later(true); }}>
+        // Safari can't tell when CL was added, so opening the steps counts as one "Để sau".
+        action={kind === 'ios' ? () => { setSteps(true); inst.later(); } : async () => { if (await promptInstall()) inst.later(true); }}>
         <InstallSteps opened={steps} onClose={() => setSteps(false)} last={INSTALL_LAST} />
       </Card>
     );

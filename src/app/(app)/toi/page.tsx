@@ -73,6 +73,7 @@ export default function Mine() {
             </>
           )}
 
+          <AppSection />
           <SectionTitle>Lịch sử</SectionTitle>
           {all.length === 0 && <p className="px-4 text-[15px] text-black/60">Chưa có buổi nào.</p>}
           {all.length > 0 && (
@@ -87,7 +88,6 @@ export default function Mine() {
         </>
       )}
 
-      <AppSection />
       <SectionTitle>Khi bạn làm host</SectionTitle>
       <List strong inset dividers className="!mt-0">
         <NavListItem href="/toi/ngan-hang" title="Tài khoản nhận tiền"

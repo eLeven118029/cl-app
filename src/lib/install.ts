@@ -1,4 +1,4 @@
-// Installing CL to the home screen. Android/desktop Chromium browsers hand us an install prompt
+// Installing CL to the home screen (phones only). Android Chromium browsers hand us an install prompt
 // (beforeinstallprompt) that we keep for a button; iPhone has none, so it gets written steps.
 import { isAndroid, isInAppBrowser, isIos, isStandalone } from './platform';
 
@@ -17,15 +17,16 @@ if (typeof window !== 'undefined') {
 export const onInstallChange = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
 /** prompt: one-tap install. ios / android: written steps. inapp: open in a real browser first.
- *  installed: running from the home screen (or just installed). none: nothing to offer (desktop without prompt). */
+ *  installed: running from the home screen (or just installed). none: nothing to offer (a computer). */
 export type InstallKind = 'prompt' | 'ios' | 'android' | 'inapp' | 'installed' | 'none';
 
 export function installCase(o: { standalone: boolean; installed: boolean; inApp: boolean; ios: boolean; android: boolean; prompt: boolean }): InstallKind {
   if (o.standalone || o.installed) return 'installed';
   if (o.inApp) return 'inapp';
   if (o.ios) return 'ios';
-  if (o.prompt) return 'prompt';
-  return o.android ? 'android' : 'none';
+  // CL is a phone app: nothing to offer on a computer, even when its browser could install it.
+  if (!o.android) return 'none';
+  return o.prompt ? 'prompt' : 'android';
 }
 
 export const installKind = (): InstallKind => installCase({

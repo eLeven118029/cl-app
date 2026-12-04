@@ -4,7 +4,7 @@ import { AppSheet } from './Sections';
 import { iosBrowser } from '@/lib/platform';
 
 export const ShareIcon = () => (
-  <svg viewBox="0 0 24 24" className="inline w-5 h-5 -mt-1 text-primary" fill="none" stroke="currentColor" strokeWidth="2" aria-label="Chia sẻ">
+  <svg viewBox="0 0 24 24" className="inline w-5 h-5 -mt-1 text-primary" fill="none" stroke="currentColor" strokeWidth="2" role="img" aria-label="Chia sẻ">
     <path d="M12 3v12M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
@@ -26,12 +26,12 @@ export function Steps({ items }: { items: React.ReactNode[] }) {
 export function InstallSteps({ opened, onClose, last }: { opened: boolean; onClose: () => void; last?: React.ReactNode }) {
   const share = iosBrowser() === 'chrome'
     ? <>Bấm nút <b>Chia sẻ</b> <ShareIcon /> ở góc trên bên phải</>
-    : <>Bấm nút <b>Chia sẻ</b> <ShareIcon /> ở thanh dưới (không thấy thì bấm <b>•••</b> trước)</>;
+    : <>Bấm <b>•••</b> ở thanh dưới, chọn <b>Chia sẻ</b> <ShareIcon /> (thấy sẵn <ShareIcon /> thì bấm luôn)</>;
   return (
-    <AppSheet opened={opened} onClose={onClose} title="Thêm vào màn hình chính" cancelLabel="Đóng">
+    <AppSheet opened={opened} onClose={onClose} title="Cài app CL" cancelLabel="Đóng">
       <Steps items={[
         share,
-        <>Kéo xuống, chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b></>,
+        <>Kéo xuống (hoặc bấm <b>Xem thêm</b>), chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b></>,
         ...(last ? [<>Mở <b>CL</b> từ màn hình chính, {last}</>] : []),
       ]} />
     </AppSheet>
@@ -43,7 +43,7 @@ export function AndroidSteps({ opened, onClose }: { opened: boolean; onClose: ()
   return (
     <AppSheet opened={opened} onClose={onClose} title="Cài app CL" cancelLabel="Đóng">
       <Steps items={[
-        <>Bấm nút menu <b>⋮</b> (hoặc <b>≡</b>) của trình duyệt</>,
+        <>Bấm <b>⋮</b> ở góc trên bên phải (trình duyệt Samsung: <b className="text-[20px] leading-none">≡</b> ở thanh dưới)</>,
         <>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b></>,
         <>Bấm <b>Cài đặt</b> / <b>Thêm</b>, rồi mở <b>CL</b> từ màn hình chính</>,
       ]} />
