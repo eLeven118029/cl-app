@@ -196,7 +196,7 @@ export default function PollPage() {
       {closed && (
         <p className="mx-4 mt-2 rounded-xl bg-black/5 px-4 py-3 text-[15px] text-black/60">Vote đã đóng. Kết quả bên dưới là chốt cuối.</p>
       )}
-      {fresh && host && !closed && (
+      {fresh && host && !closed && !editing && (
         <div className="mx-4 mt-2 rounded-2xl bg-white p-4">
           <p className="text-[17px] font-semibold">Đã tạo vote</p>
           <p className="mt-1 text-[15px] text-black/60">Gửi link vào nhóm chat để mọi người chọn ngày đi được.</p>
