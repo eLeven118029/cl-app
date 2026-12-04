@@ -18,6 +18,14 @@ export function SectionTitle({ children, action }: { children: React.ReactNode; 
   );
 }
 
+/** Icon-only action (edit, add): 44px tap target, tinted, named for screen readers. Negative margin keeps the row height. */
+export function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" aria-label={label} title={label} onClick={onClick}
+      className="shrink-0 w-11 h-11 -my-2 -mr-2 grid place-items-center text-primary active:opacity-40">{children}</button>
+  );
+}
+
 /** Count shown next to a section title. */
 export const Count = ({ n }: { n: number }) => <span className="text-[17px] text-black/60 tabular">{n}</span>;
 

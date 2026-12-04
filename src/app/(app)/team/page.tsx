@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Block, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
-import { ActionRow, AppSheet, Avatar, Confirm, DangerRow, SectionTitle, SheetAction } from '@/components/Sections';
+import { AppSheet, Avatar, Confirm, DangerRow, IconButton, SectionTitle, SheetAction } from '@/components/Sections';
 import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';
@@ -18,7 +17,7 @@ import type { Member, Role, Shuttle } from '@/lib/types';
 import TeamSwitcher from '@/components/TeamSwitcher';
 import TeamExit from '@/components/TeamExit';
 import Suggestions from '@/components/Suggestions';
-import { IconCheck, IconMap } from '@/components/Icons';
+import { IconCheck, IconMap, IconPencil, IconPlus } from '@/components/Icons';
 
 const ROLE: Record<Role, string> = { admin: 'Quản trị', host: 'Tạo buổi', member: 'Thành viên' };
 
@@ -102,11 +101,14 @@ export default function TeamPage() {
 
       {tab === 'courts' && (
         <>
-          <SectionTitle>Địa điểm</SectionTitle>
+          <SectionTitle action={isAdmin && <IconButton label="Thêm địa điểm" onClick={() => router.push('/team/san/moi')}><IconPlus /></IconButton>}>Địa điểm</SectionTitle>
           {venues.data?.length === 0 && <p className="px-4 text-[15px] text-black/60">{isAdmin ? 'Thêm sân quen của team để tạo buổi nhanh.' : 'Quản trị chưa thêm sân nào.'}</p>}
           {venues.data?.map((v) => (
             <div key={v.id} className="mx-4 mb-3 rounded-xl bg-white px-4 pt-3">
-              <p className="text-[17px] font-semibold">{v.name}</p>
+              <div className="flex items-start gap-2">
+                <p className="flex-1 min-w-0 text-[17px] font-semibold">{v.name}</p>
+                {isAdmin && <IconButton label={`Sửa ${v.name}`} onClick={() => router.push(`/team/san/${v.id}`)}><IconPencil className="w-5 h-5" /></IconButton>}
+              </div>
               {v.address && <p className="text-[15px] text-black/60">{v.address}</p>}
               <table className="mt-2 w-full text-[15px] tabular">
                 <tbody>
@@ -119,15 +121,13 @@ export default function TeamPage() {
                 <a href={mapsLink(v)} target="_blank" rel="noreferrer" className="h-11 px-2 inline-flex items-center gap-1 text-primary text-[15px] font-medium active:opacity-40">
                   <IconMap className="w-4 h-4" /> Chỉ đường
                 </a>
-                {isAdmin && <Link href={`/team/san/${v.id}`} className="ml-auto h-11 px-2 inline-flex items-center text-primary text-[15px] font-medium active:opacity-40">Sửa</Link>}
               </div>
             </div>
           ))}
-          {isAdmin && <List strong inset className="!mt-0"><ActionRow onClick={() => router.push('/team/san/moi')}>Thêm địa điểm</ActionRow></List>}
 
-          <SectionTitle>Loại cầu</SectionTitle>
+          <SectionTitle action={isAdmin && <IconButton label="Thêm loại cầu" onClick={() => router.push('/team/cau/moi')}><IconPlus /></IconButton>}>Loại cầu</SectionTitle>
           {shuttles.data?.length === 0 && <p className="px-4 text-[15px] text-black/60">{isAdmin ? 'Thêm các loại cầu team hay dùng.' : 'Quản trị chưa thêm loại cầu nào.'}</p>}
-          <List strong inset dividers className="!mt-0">
+          {!!shuttles.data?.length && <List strong inset dividers className="!mt-0">
             {shuttles.data?.map((s) => {
               const img = shuttleImg(s.image_path);
               return (
@@ -143,8 +143,7 @@ export default function TeamPage() {
                 />
               );
             })}
-            {isAdmin && <ActionRow onClick={() => router.push('/team/cau/moi')}>Thêm loại cầu</ActionRow>}
-          </List>
+          </List>}
         </>
       )}
 

@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
-import { ActionRow, AiNote, AppSheet, Confirm, FieldError, Footnote, SectionTitle, SheetAction, TimeSelect } from '@/components/Sections';
-import { IconCheck } from '@/components/Icons';
+import { ActionRow, AiNote, AppSheet, Confirm, FieldError, Footnote, IconButton, SectionTitle, SheetAction, TimeSelect } from '@/components/Sections';
+import { IconCheck, IconPlus } from '@/components/Icons';
 import { nameTakenMsg, parseNames } from '@/lib/names';
 import { takeDraft } from '@/lib/ai';
 import { useApp } from '@/lib/app-context';
@@ -213,7 +213,7 @@ export default function CloseSession() {
         </List>
       )}
 
-      <SectionTitle>Số quả đã dùng</SectionTitle>
+      <SectionTitle action={<IconButton label="Thêm loại cầu khác" onClick={() => { setNewOpen(true); setNewErr(''); }}><IconPlus /></IconButton>}>Số quả đã dùng</SectionTitle>
       <List strong inset dividers className="!mt-0">
         {lines.map((l, i) => (
           <ListItem key={l.name} strongTitle={false}
@@ -227,7 +227,6 @@ export default function CloseSession() {
                 className="h-11 -my-3 px-1 text-[15px] font-semibold text-primary active:opacity-60">+1 lốc</button></span>}
             after={<Stepper label={l.name} value={l.qty} onChange={(qty) => setLine(i, { qty })} />} />
         ))}
-        <ActionRow onClick={() => { setNewOpen(true); setNewErr(''); }}>Thêm loại cầu khác</ActionRow>
       </List>
 
       {d.courts.length > 0 && (
@@ -276,8 +275,8 @@ export default function CloseSession() {
 
       <SectionTitle>Ai trả</SectionTitle>
       <List strong inset dividers className="!mt-0">
-        <ListItem title={`${d.regs.length} người chia tiền`} />
-        <ActionRow onClick={() => { setAddOpen(true); setAddErr(''); }}>Thêm người</ActionRow>
+        <ListItem title={`${d.regs.length} người chia tiền`}
+          after={<IconButton label="Thêm người" onClick={() => { setAddOpen(true); setAddErr(''); }}><IconPlus /></IconButton>} />
         <ListItem link chevron title="Tiền sân" onClick={() => openPayers('court')}
           after={<span className={`truncate max-w-[55vw] ${livePayers(courtPayers).length ? 'text-primary font-medium' : 'text-black/60'}`}>{payersLabel(courtPayers)}</span>} />
         <ListItem link chevron title="Tiền cầu" onClick={() => openPayers('shuttle')}

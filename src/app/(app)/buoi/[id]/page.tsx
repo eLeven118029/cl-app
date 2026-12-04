@@ -8,7 +8,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Actions, ActionsButton, ActionsGroup, ActionsLabel, Block, Button, List, ListInput, ListItem, Navbar, Page, Preloader } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
 import {
-  ActionRow, AppSheet, Avatar, Confirm, Count, DangerRow, FieldError, Footnote, SectionTitle, SheetAction,
+  ActionRow, AppSheet, Avatar, Confirm, Count, DangerRow, FieldError, Footnote, IconButton, SectionTitle, SheetAction,
 } from '@/components/Sections';
 import VenuePicker from '@/components/VenuePicker';
 import { canHost, useApp } from '@/lib/app-context';
@@ -27,7 +27,7 @@ import type { Registration, Venue } from '@/lib/types';
 import StatusChip from '@/components/StatusChip';
 import QrSheet from '@/components/QrSheet';
 import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components/CourtsEditor';
-import { IconCheck, IconMap, IconPlus, IconShare } from '@/components/Icons';
+import { IconCheck, IconMap, IconPencil, IconPlus, IconShare } from '@/components/Icons';
 import { vnToday } from '@/lib/play';
 import { nameTakenMsg, parseNames } from '@/lib/names';
 
@@ -134,7 +134,10 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
 
       <div className="px-4 pt-1 pb-2">
         <StatusChip status={s.status} />
-        <h1 className="mt-2 text-[28px] leading-tight font-bold tracking-tight">{s.title}</h1>
+        <div className="mt-2 flex items-start gap-2">
+          <h1 className="flex-1 min-w-0 text-[28px] leading-tight font-bold tracking-tight">{s.title}</h1>
+          {canManage && <span className="pt-0.5"><IconButton label="Sửa thông tin buổi" onClick={() => router.push(`/buoi/${s.id}/sua`)}><IconPencil /></IconButton></span>}
+        </div>
         <p className="text-[17px] text-black/60 tabular">{fmtWhen(s.play_date, time)}</p>
       </div>
 
@@ -147,12 +150,15 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
           <ListItem title="Vote lịch" link onClick={() => router.push(`/v/${d.poll!.public_token}`)}
             after={<span className="truncate max-w-[60vw] text-black/60">{d.poll.title}</span>} />
         )}
+        {canEditPeople && (
+          <ListItem title="Sân" after={d.courts.length
+            ? <IconButton label="Sửa sân" onClick={() => setCourtsOpen(true)}><IconPencil /></IconButton>
+            : <span className="flex items-center gap-1"><span className="text-black/60">Chưa nhập</span><IconButton label="Nhập sân đã đặt" onClick={() => setCourtsOpen(true)}><IconPlus /></IconButton></span>} />
+        )}
         {d.courts.map((c) => (
           <ListItem key={c.id} strongTitle={false} title={c.label} subtitle={<span className="text-black/60 tabular">{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>}
             after={<span className="tabular">{fmt(c.actual_price ?? c.est_price)}</span>} />
         ))}
-        {canManage && <ActionRow onClick={() => router.push(`/buoi/${s.id}/sua`)}>Sửa thông tin buổi</ActionRow>}
-        {canEditPeople && <ActionRow onClick={() => setCourtsOpen(true)}>{d.courts.length ? 'Sửa sân' : 'Nhập sân đã đặt'}</ActionRow>}
       </List>
       {d.courts.length > 0 && live && (
         <Footnote>Tạm tính tiền sân khoảng {fmt(est)}/người.</Footnote>
@@ -221,7 +227,8 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         {s.status === 'locked' && mine && <p className="text-[13px] text-center text-black/60">Danh sách đã chốt. Ai có tên vẫn chia tiền dù vắng.</p>}
       </Block>
 
-      <SectionTitle action={<Count n={d.regs.length} />}>Danh sách</SectionTitle>
+      <SectionTitle action={<span className="flex items-center gap-3"><Count n={d.regs.length} />
+        {canEditPeople && <IconButton label="Thêm người" onClick={() => setAddOpen(true)}><IconPlus /></IconButton>}</span>}>Danh sách</SectionTitle>
       <List strong inset dividers className="!mt-0">
         {regs.map((r) => {
           const name = regName(r, d.members);
@@ -241,7 +248,6 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
       </List>
 
       <List strong inset dividers>
-        {canEditPeople && <ActionRow onClick={() => setAddOpen(true)}>Thêm người</ActionRow>}
         {s.status === 'open' && mine && !isHost && (
           <ListItem link chevron={false} title={<span className="text-red-600">Hủy đăng ký</span>} onClick={() => setAsk('leave')} />
         )}

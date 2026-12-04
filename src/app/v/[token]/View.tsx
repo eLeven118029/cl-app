@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, Dialog, DialogButton, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { AppSheet, GoogleNote, Confirm, DangerRow, FieldError, Footnote, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
+import { AppSheet, GoogleNote, Confirm, DangerRow, FieldError, Footnote, IconButton, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
 import PollDayPicker, { pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
-import { IconCheck, IconShare } from '@/components/Icons';
+import { IconCheck, IconPencil, IconPlus, IconShare } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
 import { canHost, useApp } from '@/lib/app-context';
 import { fmtDate, optTime } from '@/lib/format';
@@ -255,7 +255,7 @@ export default function PollPage() {
       <Navbar left={editing ? <GlassButton onClick={cancelEdit} className="ml-2">Hủy</GlassButton> : asMember ? <BackButton onClick={() => router.push('/buoi')} /> : undefined}
         right={editing ? <GlassButton prominent onClick={finishEdit} className="mr-2">Xong</GlassButton>
           : <span className="flex items-center gap-2 mr-2">
-            {host && <GlassButton onClick={startEdit}>Sửa</GlassButton>}
+            {host && <GlassButton onClick={startEdit} label="Sửa vote" className="!px-0 w-11"><IconPencil /></GlassButton>}
             <GlassButton onClick={share} label="Chia sẻ" className="!px-0 w-11"><IconShare /></GlassButton>
           </span>} />
       <div className="px-4 pt-1 pb-2">
@@ -279,7 +279,8 @@ export default function PollPage() {
       )}
       {msg && <p className="px-8 pt-2 text-[15px] text-black/60">{msg}</p>}
 
-      <SectionTitle>{editing ? 'Các lựa chọn' : closed ? 'Kết quả' : 'Bạn đi được hôm nào?'}</SectionTitle>
+      <SectionTitle action={canAdd && !editing && addLeft > 0 && <IconButton label={host ? 'Thêm ngày' : 'Thêm ngày khác'} onClick={openAdd}><IconPlus /></IconButton>}>
+        {editing ? 'Các lựa chọn' : closed ? 'Kết quả' : 'Bạn đi được hôm nào?'}</SectionTitle>
       {editing ? (
         <List strong inset className="!mt-0">
           {p.options.map((o) => (
@@ -363,9 +364,7 @@ export default function PollPage() {
           <button type="button" onClick={() => openRename(name, true)} className="shrink-0 h-11 px-3 text-[15px] font-medium text-primary active:opacity-60">Đổi tên</button>
         </div>
       )}
-      {canAdd && !editing && (addLeft > 0
-        ? <button type="button" onClick={openAdd} className="block mx-4 -mt-4 mb-6 w-[calc(100%-32px)] h-11 rounded-xl bg-white text-[17px] font-medium text-primary active:bg-black/5">{host ? '+ Thêm ngày' : '+ Thêm ngày khác'}</button>
-        : <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn.</p>)}
+      {canAdd && !editing && addLeft <= 0 && <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn.</p>}
       <FieldError>{err}</FieldError>
       <AppSheet opened={!!pending} onClose={() => { setPending(null); setNameErr(''); }} title={pending ? label(pending) : ''}>
         <List strong inset>

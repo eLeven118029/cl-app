@@ -52,3 +52,5 @@ export const IconPhoto = svg(<><rect x="3" y="5" width="18" height="14" rx="2" /
 export const IconArrowUp = svg(<path d="M12 19V5M6 11l6-6 6 6" />);
 export const IconClose = svg(<path d="M6 6l12 12M18 6 6 18" />);
 export const IconLinkOff = svg(<><path d="M9 15l-2 2a3.5 3.5 0 0 1-5-5l2-2M15 9l2-2a3.5 3.5 0 0 1 5 5l-2 2" /><path d="M4 4l16 16" /></>);
+/** SF Symbols "pencil". */
+export const IconPencil = svg(<><path d="M4.5 19.5l1-4.2L16 4.8a2.1 2.1 0 0 1 3 3L8.5 18.4z" /><path d="M14 6.8l3.1 3.1" /></>);
