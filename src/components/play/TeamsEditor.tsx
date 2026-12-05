@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { DndContext, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
-import { Badge, Chip, Link } from 'konsta/react';
+import { Badge, Chip, Glass, Link } from 'konsta/react';
 import { IconClose } from '@/components/Icons';
 import { place } from '@/lib/play';
 
@@ -75,7 +75,7 @@ export default function TeamsEditor({ people, teams, size, onChange, footer }: {
         })}
       </div>
       {/* Tray: stays at the bottom while scrolling, with whatever the screen puts under it (its main button). */}
-      <div className="sticky bottom-0 z-10 -mx-4 mt-3 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] bg-[#f2f2f7]/95 backdrop-blur border-t border-black/10">
+      <Glass highlight={false} className="sticky bottom-[calc(env(safe-area-inset-bottom)+12px)] z-10 mt-3 rounded-[28px] p-3">
         <Zone id="pool" onTap={() => tapTarget(null)} active={!!sel && placed.has(sel)} label="Chưa vào đội" className="bg-white flex-col !items-stretch">
           <p className="text-[13px] font-semibold text-black/60">Chưa vào đội ({pool.length})</p>
           <div className="flex flex-wrap gap-2">
@@ -84,7 +84,7 @@ export default function TeamsEditor({ people, teams, size, onChange, footer }: {
           </div>
         </Zone>
         {footer}
-      </div>
+      </Glass>
     </DndContext>
   );
 }

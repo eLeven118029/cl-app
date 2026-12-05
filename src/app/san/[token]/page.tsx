@@ -580,11 +580,10 @@ function EditTeamsSheet({ opened, onClose, b, r, onSave }: {
   const list = dropped.map((t) => `Đội ${t.no}`).join(', ');
   return (
     <AppSheet opened={opened} onClose={onClose} title="Sửa đội" action={<SheetAction onClick={() => (dropped.length ? setAsk(true) : save())}>Lưu</SheetAction>}>
-      <p className="px-8 pt-3 pb-2 text-[13px] leading-snug text-black/60">Chạm 1 người rồi chạm đội, hoặc kéo thả.</p>
       {err && <p role="alert" className="px-8 pb-2 text-[15px] text-red-600">{err}</p>}
-      <div className="px-4">
+      <div className="px-4 pt-3">
         <TeamsEditor people={people} teams={teams} size={teamSize(r.mode)} onChange={setTeams}
-          footer={<List strong inset className="!mx-0 !mt-3 !mb-0"><ListButton onClick={() => setTeams([...teams, { no: nextNo, members: [] }])}>+ Thêm đội</ListButton></List>} />
+          footer={<List strong inset className="!mx-0 !mt-3 !mb-0"><ListButton onClick={() => setTeams([...teams, { no: nextNo, members: [] }])}>Thêm đội</ListButton></List>} />
       </div>
       <Confirm opened={ask} onClose={() => setAsk(false)} danger title={`Bỏ ${list} khỏi lịch?`} confirmLabel={`Bỏ ${list}`}
         text="Các trận đã đánh vẫn giữ. Các trận chưa đánh của đội này bị bỏ." onConfirm={save} />
@@ -826,7 +825,7 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
         <div className="px-4 pt-3">
           <TeamsEditor people={people} teams={teams} size={size} onChange={setTeams} footer={
             <>
-              <Button large rounded clear className="mt-2" onClick={() => setTeams([...teams, { members: [] }])}>+ Thêm đội</Button>
+              <List strong inset className="!mx-0 !mt-3 !mb-3"><ListButton onClick={() => setTeams([...teams, { members: [] }])}>Thêm đội</ListButton></List>
               {(blocked || err) && <p role="alert" className={`mb-2 text-center text-[15px] ${err ? 'text-red-600' : 'text-black/60'}`}>{err || blocked}</p>}
               <Button large rounded disabled={busy || !!blocked} onClick={() => (left.length ? setAsk(true) : start())}>
                 {busy ? 'Đang bắt đầu…' : 'Chốt đội và bắt đầu vòng đấu'}
