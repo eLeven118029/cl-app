@@ -40,9 +40,9 @@ export function DangerRow({ children, onClick }: { children: React.ReactNode; on
   );
 }
 
-/** Small helper text: under a group (default) or right under a SectionTitle (under="title"). */
+/** Small helper text: under a group (default; Konsta pulls it up under a list, else it sits 8px below) or right under a SectionTitle (under="title"). */
 export const Footnote = ({ children, under }: { children: React.ReactNode; under?: 'title' }) => (
-  under === 'title' ? <BlockHeader inset className="!mt-2">{children}</BlockHeader> : <BlockFooter inset>{children}</BlockFooter>
+  under === 'title' ? <BlockHeader inset className="!mt-2">{children}</BlockHeader> : <BlockFooter inset className="[:not(.k-list)+&]:mt-2 [:not(.k-list)+&]:mb-4">{children}</BlockFooter>
 );
 
 /** Under every "Đăng nhập bằng Google" button. Matches /chinh-sach. */
@@ -86,7 +86,7 @@ export function AppSheet({ opened, onClose, title, cancelLabel, action, children
   const [root, setRoot] = useState<HTMLElement | null>(null);
   useEffect(() => setRoot(document.getElementById('app-root')), []);
   const sheet = (
-    <Sheet opened={opened} onBackdropClick={onClose} className={`pb-safe w-full ${className} overflow-auto overscroll-contain`}>
+    <Sheet opened={opened} onBackdropClick={onClose} colors={{ bgIos: 'bg-ios-light-surface' }} className={`pb-safe w-full ${className} overflow-auto overscroll-contain`}>
       <SheetHeader title={title} onCancel={onClose} cancelLabel={cancelLabel} action={action} />
       {children}
       <div className="h-4" />
