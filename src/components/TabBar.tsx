@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Icon as KIcon, Link as KLink, Tabbar, TabbarLink, ToolbarPane } from 'konsta/react';
+import { Glass, Icon as KIcon, Link as KLink, Tabbar, TabbarLink, ToolbarPane } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { myLines } from '@/lib/debts';
@@ -72,9 +72,11 @@ export default function TabBar() {
           {!ios && <TabbarLink active={aiOpen} onClick={() => setAiOpen(true)} icon={<IconSparkle />} label="Trợ lý" />}
         </ToolbarPane>
         {ios && (
-          <ToolbarPane className="!w-16 shrink-0 justify-center">
+          // Plain Konsta Glass, not a ToolbarPane: a pane with no active tab draws Konsta's selection
+          // pill one slot to its left (translateX(-100%)), which showed as a grey smudge on "Của tôi".
+          <Glass className="h-full w-16 shrink-0 rounded-full flex items-center justify-center">
             <KLink iconOnly onClick={() => setAiOpen(true)} aria-label="Trợ lý" className="h-full text-primary"><IconSparkle className="w-7 h-7" /></KLink>
-          </ToolbarPane>
+          </Glass>
         )}
       </Tabbar>
       {assistant}

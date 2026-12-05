@@ -80,7 +80,7 @@ export default function SessionsPage() {
         transparent
         title="Buổi"
         titleClassName="!hidden"
-        left={<TeamSwitcher />}
+        leftClassName="min-w-0" left={<TeamSwitcher />}
         right={host ? <GlassButton onClick={() => setNewOpen(true)} label="Tạo mới"><IconPlus /></GlassButton> : undefined}
       />
       <Block>

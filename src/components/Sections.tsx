@@ -83,7 +83,7 @@ export function SheetHeader({ title, onCancel, cancelLabel, action }: {
 /** Confirm button for the right side of SheetHeader: same accent-tinted glass capsule as the navbar's Lưu/Tạo. */
 export const SheetAction = ({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) => (
   <Link component="button" type="button" onClick={onClick} {...{ disabled }}
-    colors={{ textIos: disabled ? 'text-black/30' : 'text-white', textMaterial: 'text-white' }} className="nav-prominent px-4 font-semibold">{children}</Link>
+    colors={{ textIos: disabled ? 'text-black/30' : 'text-white', navbarTextIos: disabled ? 'text-black/30' : 'text-white', textMaterial: 'text-white' }} className="nav-prominent px-4 font-semibold">{children}</Link>
 );
 
 /** The one bottom sheet of the app: grey grouped background, header with grabber, rendered at app

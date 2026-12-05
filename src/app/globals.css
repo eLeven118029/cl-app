@@ -53,6 +53,8 @@ html.scoreboard #app-root {
 
 /* Inline number/time field inside a row (Konsta's ListInput is a whole row): iOS filled grey. */
 .ios-field {
+  /* typed values are black even inside a list row's grey "after" slot */
+  color: #000;
   background: rgb(118 118 128 / 0.12);
   border: 0;
   border-radius: 10px;
@@ -82,7 +84,7 @@ body {
    colour. Konsta wraps every navbar button in a white Glass, so the Glass itself takes the tint
    (a filled button inside it showed as two layers). */
 .k-glass:has(> .nav-prominent) {
-  @apply bg-primary;
+  @apply bg-primary shadow-none;
 }
 .k-glass:has(> .nav-prominent:disabled) {
   @apply bg-black/10;
