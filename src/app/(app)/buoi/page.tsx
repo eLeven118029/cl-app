@@ -135,7 +135,7 @@ export default function SessionsPage() {
                 <>
                   <Block className="!my-0">
                     <Segmented strong>
-                      {([['week', '7 ngày qua'], ['month', '30 ngày qua'], ['day', 'Theo ngày'], ['all', 'Tất cả']] as const).map(([k, label]) => (
+                      {([['week', '7 ngày'], ['month', '30 ngày'], ['day', 'Theo ngày'], ['all', 'Tất cả']] as const).map(([k, label]) => (
                         <SegmentedButton key={k} active={range === k} onClick={() => setRange(k)}>{label}</SegmentedButton>
                       ))}
                     </Segmented>
