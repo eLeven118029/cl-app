@@ -62,7 +62,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
   const canEditPeople = canManage && live;
   const time = sessionTime(s, d.courts);
 
-  const [qr, setQr] = useState<null | { amount: number; kind: 'prepay' | 'pay' }>(null);
+  const [qr, setQr] = useState<null | { amount: number; kind: 'pay' }>(null);
   const [ask, setAsk] = useState<null | 'lock' | 'cancel' | 'leave' | 'reopen'>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [courtsOpen, setCourtsOpen] = useState(false);
@@ -101,7 +101,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
     await supabase.from('registrations').delete().eq('id', r.id);
     await logAction(s.team_id, s.id, 'remove_person', { name: regName(r, d.members) });
   });
-  const claim = (amount: number, kind: 'prepay' | 'pay') => act(async () => {
+  const claim = (amount: number, kind: 'pay') => act(async () => {
     await supabase.from('payments').insert({ session_id: s.id, registration_id: mine!.id, amount, kind, method: 'transfer' });
     await logAction(s.team_id, s.id, 'claim_paid', { amount, kind });
     setQr(null);
@@ -123,7 +123,6 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
   const claimedSum = myPays.filter((p) => p.status === 'claimed').reduce((t, p) => t + p.amount, 0);
   const last = myPays.at(-1);
   const rejected = last?.status === 'rejected' ? last : null;
-  const prepaid = myPays.some((p) => p.status !== 'rejected');
 
   return (
     <Page className="pb-28">
@@ -201,25 +200,13 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
             <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>
           </>
         )}
-        {canManage && s.status === 'open' && (d.regs.length <= 1
-          ? <>
-              <Button large rounded onClick={share}>Chia sẻ để mọi người đăng ký</Button>
-              <Button large rounded tonal onClick={() => setAsk('lock')}>Chốt danh sách</Button>
-            </>
-          : <>
-              <Button large rounded onClick={() => setAsk('lock')}>Chốt danh sách</Button>
-              <Button large rounded tonal onClick={share}>Chia sẻ link đăng ký</Button>
-            </>)}
+        {canManage && s.status === 'open' && <Button large rounded tonal={d.regs.length <= 1} onClick={() => setAsk('lock')}>Chốt danh sách</Button>}
         {canManage && s.status === 'locked' && (
           d.courts.length
             ? <Button large rounded tonal={s.play_date === vnToday()} onClick={() => router.push(`/buoi/${s.id}/chot`)}>Tính tiền</Button>
             : <Button large rounded onClick={() => setCourtsOpen(true)}>Nhập sân đã đặt để tính tiền</Button>
         )}
         {runner && s.status === 'closed' && <Button large rounded tonal={!isHost} onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền</Button>}
-        {mine && live && est > 0 && !isHost && !prepaid && (
-          <Button large rounded tonal onClick={() => setQr({ amount: est, kind: 'prepay' })}>Trả trước tiền sân ~{fmt(est)}</Button>
-        )}
-        {mine && live && claimedSum > 0 && <p className="text-[15px] text-center text-amber-800">Đã báo trả trước {fmt(claimedSum)}, chờ host xác nhận</p>}
         {s.status === 'open' && mine && !isHost && <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>}
         {s.status === 'locked' && mine && <p className="text-[13px] text-center text-black/60">Danh sách đã chốt. Ai có tên vẫn chia tiền dù vắng.</p>}
       </Block>

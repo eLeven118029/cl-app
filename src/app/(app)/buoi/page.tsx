@@ -13,11 +13,12 @@ import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';
 import { unclaimed, balance } from '@/lib/money';
-import { fmtDate, toHHMM } from '@/lib/format';
+import { fmtDate, inRange, toHHMM, type PastRange } from '@/lib/format';
+import { vnToday } from '@/lib/play';
 import type { Poll, Session, Status } from '@/lib/types';
 import TeamSwitcher from '@/components/TeamSwitcher';
 import StatusChip from '@/components/StatusChip';
-import { IconCalendarFill, IconPlus } from '@/components/Icons';
+import { IconCalendarFill, IconChevron, IconPlus } from '@/components/Icons';
 
 type Pay = { registration_id: string; amount: number; kind: 'prepay' | 'pay' | 'refund'; status: 'claimed' | 'confirmed' | 'rejected' };
 type Row = Session & {
@@ -46,6 +47,11 @@ export default function SessionsPage() {
   // The assistant links here with ?tab=polls.
   useEffect(() => { if (new URLSearchParams(location.search).get('tab') === 'polls') setTab('polls'); }, []);
   const [newOpen, setNewOpen] = useState(false);
+  // Past sessions stay folded: most people only look ahead.
+  const [showPast, setShowPast] = useState(false);
+  const [range, setRange] = useState<PastRange>('week');
+  const today = vnToday();
+  const [day, setDay] = useState(today);
   const host = canHost(team?.role);
   const teamId = team!.id;
 
@@ -59,6 +65,7 @@ export default function SessionsPage() {
   const all = sessions.data ?? [];
   const upcoming = all.filter((s) => s.status === 'open' || s.status === 'locked').reverse();
   const past = all.filter((s) => s.status === 'closed' || s.status === 'cancelled');
+  const shown = past.filter((s) => inRange(s.play_date, range, today, day));
   const collect = all
     .filter((s) => s.status === 'closed' && (s.host_id === user!.id || s.session_cohosts.some((c) => c.user_id === user!.id)))
     .map((s) => ({ s, ...toCollect(s) }))
@@ -118,8 +125,35 @@ export default function SessionsPage() {
           )}
           {past.length > 0 && (
             <>
-              <SectionTitle>Đã chơi</SectionTitle>
-              <List strong inset dividers className="!mt-0">{past.map((s) => <SessionItem key={s.id} s={s} />)}</List>
+              <button type="button" onClick={() => setShowPast(!showPast)} aria-expanded={showPast}
+                className="mt-7 mb-2 mx-4 h-11 flex items-center gap-1.5 active:opacity-50">
+                <span className="text-[20px] font-bold tracking-tight">Đã chơi</span>
+                <span className="text-[17px] text-black/60 tabular">{past.length}</span>
+                <IconChevron className={`w-5 h-5 text-black/60 transition-transform ${showPast ? 'rotate-90' : ''}`} />
+              </button>
+              {showPast && (
+                <>
+                  <Block className="!my-0">
+                    <Segmented strong>
+                      {([['week', 'Tuần này'], ['month', 'Tháng này'], ['day', 'Theo ngày'], ['all', 'Tất cả']] as const).map(([k, label]) => (
+                        <SegmentedButton key={k} active={range === k} onClick={() => setRange(k)}>{label}</SegmentedButton>
+                      ))}
+                    </Segmented>
+                  </Block>
+                  {range === 'day' && (
+                    <div className="mx-4 mt-2 flex items-center justify-between rounded-2xl bg-white px-4 h-12">
+                      <span className="text-[17px]">Ngày</span>
+                      <input type="date" aria-label="Chọn ngày" value={day} max={today} onChange={(e) => setDay(e.target.value || today)}
+                        className="text-[17px] text-primary bg-transparent tabular" />
+                    </div>
+                  )}
+                  {shown.length
+                    ? <List strong inset dividers className="!mt-2">{shown.map((s) => <SessionItem key={s.id} s={s} />)}</List>
+                    : <p className="px-4 pt-3 text-[15px] text-black/60">
+                        {range === 'week' ? 'Tuần này chưa có buổi nào đã chơi.' : range === 'month' ? 'Tháng này chưa có buổi nào đã chơi.' : `Không có buổi nào ngày ${fmtDate(day)}.`}
+                      </p>}
+                </>
+              )}
             </>
           )}
         </>

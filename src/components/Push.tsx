@@ -77,7 +77,8 @@ export function AppSection() {
   const [copied, setCopied] = useState(false);
   const showInstall = kind && kind !== 'installed' && kind !== 'none';
   // iPhone before install: the install steps end with turning notifications on, so no second row.
-  const showPush = state && state !== 'none' && state !== 'ios';
+  // Already on: nothing to do here (turning it off is in the phone's settings).
+  const showPush = state && state !== 'none' && state !== 'ios' && state !== 'on';
   if (!showInstall && !showPush) return null;
   const copy = async () => {
     try { await navigator.clipboard.writeText(location.origin); setCopied(true); } catch { prompt('Chép link này:', location.origin); }
@@ -92,8 +93,8 @@ export function AppSection() {
           ? <ListItem title="Cài app CL" subtitle={inApp('cài')} after={copyLink} />
           : <ListItem title="Cài app CL" link chevron
               onClick={kind === 'prompt' ? () => promptInstall() : () => setSheet(kind === 'ios' ? 'ios-install' : 'android')} />)}
-        {showPush && (state === 'on' || state === 'off'
-          ? <ListItem label title="Thông báo" after={<Toggle checked={state === 'on'} disabled={busy} onChange={() => set(state !== 'on')} />} />
+        {showPush && (state === 'off'
+          ? <ListItem label title="Thông báo" after={<Toggle checked={false} disabled={busy} onChange={() => set(true)} />} />
           : <ListItem title="Thông báo"
               subtitle={state === 'inapp' ? (kind === 'inapp' ? undefined : inApp('bật'))
                 : state === 'denied' ? <span className="text-black/60">Đã chặn trong cài đặt</span> : undefined}

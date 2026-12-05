@@ -94,10 +94,8 @@ export default function GuestSession() {
   const claimedSum = myPays.filter((x) => x.status === 'claimed').reduce((t, x) => t + x.amount, 0);
   const last = myPays[myPays.length - 1];
   const rejected = last?.status === 'rejected' ? last : null;
-  const prepaid = myPays.some((x) => x.status !== 'rejected');
   const lockPassed = !!s.lock_at && new Date(s.lock_at) < new Date();
   const time = sessionTime(s, p.courts);
-  const qrAmount = closed ? myRest : est;
 
   const register = async () => {
     if (!name.trim()) return setNameErr('Nhập tên của bạn.');
@@ -116,7 +114,7 @@ export default function GuestSession() {
     try { localStorage.removeItem(key); } catch {}
     await load();
   };
-  const claim = async (amount: number, kind: 'pay' | 'prepay') => {
+  const claim = async (amount: number, kind: 'pay') => {
     const { error } = await supabase.rpc('claim_for_reg', { p_token: token, p_reg: mine!.id, p_amount: amount, p_kind: kind });
     if (error) return setErr(errorText(error));
     setQr(false);
@@ -174,9 +172,6 @@ export default function GuestSession() {
               <Button large rounded tonal onClick={() => claim(myRest, 'pay')}>Tôi đã chuyển khoản</Button>
             </div>
           )}
-          {!closed && s.status !== 'cancelled' && est > 0 && !prepaid && (
-            <Button large rounded tonal className="!mt-3" onClick={() => setQr(true)}>Trả trước tiền sân ~{fmt(est)}</Button>
-          )}
           {closed && !p.me && (
             <button type="button" onClick={() => { try { localStorage.removeItem(key); } catch {} setMyRegId(null); }}
               className="mt-2 h-11 text-[15px] text-primary active:opacity-40">Không phải bạn? Chọn lại tên</button>
@@ -232,9 +227,9 @@ export default function GuestSession() {
         text="Máy này sẽ nhớ tên bạn để mở mã QR và báo đã chuyển." onConfirm={() => pick && pickMe(pick)} />
 
       {mine && (
-        <QrSheet opened={qr} onClose={() => setQr(false)} amount={qrAmount} note={`${mine.name} ${s.title}`}
+        <QrSheet opened={qr} onClose={() => setQr(false)} amount={myRest} note={`${mine.name} ${s.title}`}
           bank={{ bin: p.host.bank_bin, acc: p.host.bank_acc, holder: p.host.bank_holder, hostName: p.host.name }}
-          onClaim={() => claim(qrAmount, closed ? 'pay' : 'prepay')} />
+          onClaim={() => claim(myRest, 'pay')} />
       )}
     </Page>
   );

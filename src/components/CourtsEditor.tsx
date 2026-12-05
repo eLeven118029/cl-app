@@ -10,10 +10,10 @@ export type CourtDraft = { id?: string; label: string; start: string; end: strin
 
 /** Price of a draft court: the venue's slot table, else what the host typed; null = unknown. */
 export const draftPrice = (slots: PriceSlot[], c: CourtDraft) =>
-  courtPrice(slots, fromHHMM(c.start), fromHHMM(c.end)) ?? (c.price && parseK(c.price) ? parseK(c.price) : null);
+  courtPrice(slots, fromHHMM(c.start), fromHHMM(c.end)) ?? (c.price ? parseK(c.price) : null);
 
 export const toDraft = (c: { id?: string; label: string; start_min: number; end_min: number; est_price?: number }): CourtDraft =>
-  ({ id: c.id, label: c.label, start: toHHMM(c.start_min), end: toHHMM(c.end_min), price: c.est_price ? String(c.est_price / 1000) : '' });
+  ({ id: c.id, label: c.label, start: toHHMM(c.start_min), end: toHHMM(c.end_min), price: c.est_price != null ? String(c.est_price / 1000) : '' });
 
 const QUICK = ['17:00', '18:00', '19:00', '20:00', '21:00'];
 

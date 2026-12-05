@@ -57,7 +57,6 @@ export default function PollPage() {
   const [dropVoter, setDropVoter] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
-  const [fresh, setFresh] = useState(false);
   const [askClose, setAskClose] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -81,7 +80,6 @@ export default function PollPage() {
     setP((data as PubPoll) ?? null);
   }, [token]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => setFresh(new URLSearchParams(location.search).has('new')), []);
 
   useEffect(() => {
     if (!p || !ready) return;
@@ -270,12 +268,6 @@ export default function PollPage() {
       <InviteCard invite={link?.invite} token={token} back={`/v/${token}`} />
       {closed && (
         <p className="mx-4 mt-2 rounded-xl bg-black/5 px-4 py-3 text-[15px] text-black/60">Vote đã đóng.</p>
-      )}
-      {fresh && host && !closed && !editing && (
-        <div className="mx-4 mt-2 rounded-2xl bg-white p-4">
-          <p className="text-[17px] font-semibold">Đã tạo vote</p>
-          <Button large rounded className="mt-3" onClick={share}>Chia sẻ link vote</Button>
-        </div>
       )}
       {msg && <p className="px-8 pt-2 text-[15px] text-black/60">{msg}</p>}
 
