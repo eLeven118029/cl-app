@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { List, ListItem } from 'konsta/react';
-import { Count, SectionTitle } from '@/components/Sections';
+import { ChoiceButton, Count, SectionTitle } from '@/components/Sections';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { openSuggestions, type Suggestion } from '@/lib/suggest';
@@ -34,7 +34,6 @@ export default function Suggestions({ teamId, onAdded }: { teamId: string; onAdd
     dispatchEvent(new Event('cl:suggestions')); // tab bar badge
     if (add) onAdded();
   };
-  const btn = 'h-11 rounded-xl text-[15px] font-semibold active:opacity-60 disabled:opacity-30';
 
   return (
     <>
@@ -47,8 +46,8 @@ export default function Suggestions({ teamId, onAdded }: { teamId: string; onAdd
               : <span className="tabular">Cầu {s.name} · {fmt(s.tube_price ?? 0)}/lốc</span>}
             subtitle={<span className="text-black/60">{[s.profiles?.display_name, s.sessions?.title, fmtDay(s.created_at.slice(0, 10))].filter(Boolean).join(' · ')}</span>}
             text={<span className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" disabled={!!busy} onClick={() => finish(s, false)} className={`${btn} bg-black/[0.06] text-black`}>Bỏ qua</button>
-              <button type="button" disabled={!!busy} onClick={() => finish(s, true)} className={`${btn} bg-primary text-white`}>Thêm</button>
+              <ChoiceButton disabled={!!busy} onClick={() => finish(s, false)}>Bỏ qua</ChoiceButton>
+              <ChoiceButton on disabled={!!busy} onClick={() => finish(s, true)}>Thêm</ChoiceButton>
             </span>} />
         ))}
       </List>

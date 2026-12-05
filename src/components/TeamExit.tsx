@@ -2,14 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Dialog, DialogButton, List, ListItem } from 'konsta/react';
+import { Dialog, DialogButton, List, ListButton, ListItem } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { teamOpenMoney, type OpenMoney } from '@/lib/debts';
 import { fmt } from '@/lib/money';
 import { fmtDay } from '@/lib/format';
 import type { Member } from '@/lib/types';
-import { AppSheet, Avatar, Confirm, TopLayer } from './Sections';
+import { AppSheet, Avatar, Confirm, Footnote, TopLayer } from './Sections';
+
+const RED = { textIos: 'text-red-600', textMaterial: 'text-red-600' };
 
 type Notice = { title: string; text: React.ReactNode; action?: { label: string; run: () => void } };
 
@@ -77,13 +79,11 @@ export default function TeamExit({ members }: { members: Member[] }) {
   const teamName = team!.name;
   return (
     <>
-      <div className={`mx-4 mt-8 rounded-xl bg-white overflow-hidden divide-y divide-black/10`}>
-        <button type="button" onClick={() => !busy && startLeave()} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">Rời team</button>
-        {team!.role === 'admin' && (
-          <button type="button" onClick={startDissolve} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">Giải tán team</button>
-        )}
-      </div>
-      {team!.role === 'admin' && <p className="px-8 mt-2 text-[13px] leading-snug text-black/60">Giải tán xóa vĩnh viễn mọi dữ liệu của team, kể cả các khoản nợ chưa trả.</p>}
+      <List strong inset dividers>
+        <ListButton onClick={() => !busy && startLeave()} colors={RED}>Rời team</ListButton>
+        {team!.role === 'admin' && <ListButton onClick={startDissolve} colors={RED}>Giải tán team</ListButton>}
+      </List>
+      {team!.role === 'admin' && <Footnote>Giải tán xóa vĩnh viễn mọi dữ liệu của team, kể cả các khoản nợ chưa trả.</Footnote>}
 
       <TopLayer>
       <Dialog opened={!!notice} onBackdropClick={() => setNotice(null)} title={notice?.title} content={notice?.text}

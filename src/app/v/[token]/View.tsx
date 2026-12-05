@@ -250,11 +250,11 @@ export default function PollPage() {
   return (
     <Page className="pb-[calc(env(safe-area-inset-bottom)+32px)]">
       <PullToRefresh onRefresh={load} />
-      <Navbar left={editing ? <GlassButton onClick={cancelEdit} className="ml-2">Hủy</GlassButton> : asMember ? <BackButton onClick={() => router.push('/buoi')} /> : undefined}
-        right={editing ? <GlassButton prominent onClick={finishEdit} className="mr-2">Xong</GlassButton>
+      <Navbar left={editing ? <GlassButton onClick={cancelEdit}>Hủy</GlassButton> : asMember ? <BackButton onClick={() => router.push('/buoi')} /> : undefined}
+        right={editing ? <GlassButton prominent onClick={finishEdit}>Xong</GlassButton>
           : <span className="flex items-center gap-2 mr-2">
-            {host && <GlassButton onClick={startEdit} label="Sửa vote" className="!px-0 w-11"><IconPencil /></GlassButton>}
-            <GlassButton onClick={share} label="Chia sẻ" className="!px-0 w-11"><IconShare /></GlassButton>
+            {host && <GlassButton onClick={startEdit} label="Sửa vote"><IconPencil /></GlassButton>}
+            <GlassButton onClick={share} label="Chia sẻ"><IconShare /></GlassButton>
           </span>} />
       <div className="px-4 pt-1 pb-2">
         <p className="text-[15px] text-black/60">{p.team_name} · Vote lịch</p>

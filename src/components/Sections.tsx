@@ -1,29 +1,31 @@
 'use client';
 
-// iOS-style building blocks that Konsta doesn't ship. Two text tones only: primary (black) and
-// secondary (text-black/60, 4.5:1 or better on white and on the grey page).
+// App-level names for Konsta parts (BlockTitle, BlockFooter, Link, ListButton, Navbar, Sheet, Dialog), plus the few
+// pieces Konsta doesn't ship (avatar, empty state, time select, AI note).
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Dialog, DialogButton, ListItem, Sheet } from 'konsta/react';
+import { BlockFooter, BlockHeader, BlockTitle, Button, Dialog, DialogButton, Link, List, ListButton, ListItem, Navbar, Sheet } from 'konsta/react';
 import { TIME_OPTIONS } from '@/lib/format';
 
-/** Bold section header like "Gần đây" in iOS 27 apps. The one header style in the app. */
+/** Section header: Konsta's medium BlockTitle, with an optional action on the right. */
 export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
-  return (
-    <div className="flex items-end justify-between px-4 mt-7 mb-2">
-      <h2 className="text-[20px] font-bold tracking-tight">{children}</h2>
-      {action}
-    </div>
-  );
+  return <BlockTitle medium component="h2">{children}{action}</BlockTitle>;
 }
 
 /** Icon-only action (edit, add): 44px tap target, tinted, named for screen readers. Negative margin keeps the row height. */
 export function IconButton({ label, onClick, children, danger, disabled }: { label: string; onClick: () => void; children: React.ReactNode; danger?: boolean; disabled?: boolean }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled}
-      className={`shrink-0 w-11 h-11 -my-2 -mr-2 grid place-items-center ${danger ? 'text-red-600' : 'text-primary'} active:opacity-40 disabled:opacity-30 [&>svg]:w-[22px] [&>svg]:h-[22px]`}>{children}</button>
+    <Link iconOnly component="button" type="button" aria-label={label} title={label} onClick={onClick} {...{ disabled }}
+      colors={danger ? { textIos: 'text-red-600', textMaterial: 'text-red-600' } : undefined}
+      className="shrink-0 w-11 h-11 -my-2 -mr-2 disabled:opacity-30 [&>svg]:w-[22px] [&>svg]:h-[22px]">{children}</Link>
   );
+}
+
+/** Selectable pill (chips, radios): Konsta Button, filled when on, neutral tonal when off. 44px tall. */
+export function ChoiceButton({ on, className = '', ...rest }: React.ComponentProps<typeof Button> & { on?: boolean }) {
+  return <Button rounded tonal={!on} colors={{ tonalBgIos: 'bg-black/[0.06] active:bg-black/10', tonalTextIos: 'text-black' }}
+    className={`!h-11 text-[15px] ${className}`} {...rest} />;
 }
 
 /** Count shown next to a section title. */
@@ -32,15 +34,15 @@ export const Count = ({ n }: { n: number }) => <span className="text-[17px] text
 /** Destructive action as its own grouped row with centered red text (iOS "Delete Contact" style). */
 export function DangerRow({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
-    <div className="mx-4 mt-8 rounded-xl bg-white overflow-hidden">
-      <button type="button" onClick={onClick} className="w-full h-11 text-[17px] text-red-600 active:bg-black/5">{children}</button>
-    </div>
+    <List strong inset>
+      <ListButton onClick={onClick} colors={{ textIos: 'text-red-600', textMaterial: 'text-red-600' }}>{children}</ListButton>
+    </List>
   );
 }
 
 /** Small helper text: under a group (default) or right under a SectionTitle (under="title"). */
 export const Footnote = ({ children, under }: { children: React.ReactNode; under?: 'title' }) => (
-  <p className={`px-8 text-[13px] leading-snug text-black/60 ${under === 'title' ? 'mb-3' : '-mt-2 mb-4'}`}>{children}</p>
+  under === 'title' ? <BlockHeader inset className="!mt-2">{children}</BlockHeader> : <BlockFooter inset>{children}</BlockFooter>
 );
 
 /** Under every "Đăng nhập bằng Google" button. Matches /chinh-sach. */
@@ -58,27 +60,20 @@ export function ActionRow({ children, onClick, disabled }: { children: React.Rea
     title={<span className={disabled ? 'text-black/30' : 'text-primary'}>{children}</span>} />;
 }
 
-/** iOS sheet top bar: grabber, Hủy on the left, title, confirm action on the right. 44px tap targets. */
+/** Sheet top bar: Konsta Navbar with Hủy on the left, title, confirm action on the right. */
 export function SheetHeader({ title, onCancel, cancelLabel = 'Hủy', action }: {
   title: string; onCancel: () => void; cancelLabel?: string; action?: React.ReactNode;
 }) {
   return (
-    <div className="sticky top-0 z-20 bg-[#f2f2f7]/90 backdrop-blur-xl px-2 pt-2">
-      <div className="mx-auto mb-1 h-[5px] w-9 rounded-full bg-black/15" />
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center h-11">
-        {cancelLabel ? <button type="button" onClick={onCancel} className="justify-self-start h-11 min-w-11 px-2 text-[17px] text-primary active:opacity-40">{cancelLabel}</button> : <span />}
-        <h2 className="text-[17px] font-semibold truncate">{title}</h2>
-        <div className="justify-self-end">{action}</div>
-      </div>
-    </div>
+    <Navbar className="sticky top-0 z-20" title={title}
+      left={cancelLabel ? <Link component="button" type="button" onClick={onCancel}>{cancelLabel}</Link> : undefined}
+      right={action} />
   );
 }
 
-/** Confirm button for the right side of SheetHeader: the same green capsule as the navbar's Lưu/Tạo. */
+/** Confirm button for the right side of SheetHeader: Konsta's filled button, like the navbar's Lưu/Tạo. */
 export const SheetAction = ({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) => (
-  <button type="button" onClick={onClick} disabled={disabled} className="group h-11 px-1 flex items-center disabled:opacity-40">
-    <span className="h-8 px-4 rounded-full bg-primary text-white text-[15px] font-semibold grid place-items-center group-active:opacity-70">{children}</span>
-  </button>
+  <Button rounded inline onClick={onClick} disabled={disabled} className="px-4">{children}</Button>
 );
 
 /** The one bottom sheet of the app: grey grouped background, header with grabber, rendered at app
@@ -91,7 +86,7 @@ export function AppSheet({ opened, onClose, title, cancelLabel, action, children
   const [root, setRoot] = useState<HTMLElement | null>(null);
   useEffect(() => setRoot(document.getElementById('app-root')), []);
   const sheet = (
-    <Sheet opened={opened} onBackdropClick={onClose} className={`pb-safe w-full ${className} overflow-auto overscroll-contain !bg-[#f2f2f7] rounded-t-[14px]`}>
+    <Sheet opened={opened} onBackdropClick={onClose} className={`pb-safe w-full ${className} overflow-auto overscroll-contain`}>
       <SheetHeader title={title} onCancel={onClose} cancelLabel={cancelLabel} action={action} />
       {children}
       <div className="h-4" />
@@ -119,7 +114,7 @@ export function Confirm({ opened, title, text, confirmLabel, danger, onConfirm, 
     <Dialog opened={opened} onBackdropClick={onClose} title={title} content={text}
       buttons={<>
         <DialogButton onClick={onClose}>{cancelLabel}</DialogButton>
-        <DialogButton strong className={danger ? '!bg-red-600 !text-white' : ''} onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
+        <DialogButton strong className={danger ? '!text-red-600' : ''} onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
       </>} />
     </TopLayer>
   );

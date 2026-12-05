@@ -64,7 +64,7 @@ export default function ShuttleEdit() {
   return (
     <Page className="pb-10">
       <Navbar title={isNew ? 'Thêm loại cầu' : 'Sửa loại cầu'} left={<BackButton onClick={() => router.back()} />}
-        right={<GlassButton prominent className="mr-2" disabled={busy} onClick={save}>Lưu</GlassButton>} />
+        right={<GlassButton prominent disabled={busy} onClick={save}>Lưu</GlassButton>} />
       <Block className="text-center">
         <label className="inline-block cursor-pointer">
           {preview

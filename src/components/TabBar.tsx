@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Tabbar, TabbarLink } from 'konsta/react';
+import { Icon as KIcon, Link as KLink, Tabbar, TabbarLink, ToolbarPane } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { myLines } from '@/lib/debts';
@@ -24,8 +24,7 @@ const TABS = [
 const FORMS = [/^\/buoi\/moi/, /^\/vote\/moi/, /\/chot$/, /\/sua$/, /^\/team\/(san|cau|tao|link)/, /^\/toi\/ngan-hang/];
 export const hidesTabBar = (path: string) => FORMS.some((r) => r.test(path));
 
-/** iOS: floating glass capsule with the assistant as a separate round button on the right (iOS 26+ "3 + 1").
- *  Android: standard Material tab bar with the assistant as a 4th item. "Của tôi" shows how many sessions you still owe. */
+/** Konsta Tabbar. "Của tôi" shows how many sessions you still owe; "Team" shows open suggestions for admins. */
 export default function TabBar() {
   const [aiOpen, setAiOpen] = useState(false);
   const [chat, setChatState] = useState<ChatMsg[]>(() => kept);
@@ -51,54 +50,34 @@ export default function TabBar() {
 
   if (hidesTabBar(path)) return assistant;
 
-  const dot = (n: number, label: string, color: string) => (
-    <span className={`absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full ${color} text-white text-[11px] font-semibold leading-[18px] text-center tabular`}>
-      <span aria-hidden>{n}</span><span className="sr-only">{label}</span>
-    </span>
-  );
-  const badge = (href: string) => (href === '/toi' && owe > 0 ? dot(owe, `, ${owe} buổi cần trả`, 'bg-red-600')
-    : href === '/team' && hints > 0 ? dot(hints, `, ${hints} gợi ý thêm vào sân và cầu`, 'bg-primary') : null);
+  // Badge: Konsta's Icon badge; the count is also in the link's accessible name.
+  const badge = (href: string): [number, string, string] | null => (href === '/toi' && owe > 0 ? [owe, `${owe} buổi cần trả`, 'bg-red-600']
+    : href === '/team' && hints > 0 ? [hints, `${hints} gợi ý thêm vào sân và cầu`, 'bg-primary'] : null);
 
-  if (!ios) {
-    return (
-      <>
-        <Tabbar labels icons className="left-0 bottom-0 fixed">
-          {TABS.map(({ href, label, Icon }) => (
-            <TabbarLink key={href} active={path.startsWith(href)} component={Link} linkProps={{ href }}
-              icon={<span className="relative inline-block"><Icon />{badge(href)}</span>} label={label} />
-          ))}
-          <TabbarLink active={aiOpen} onClick={() => setAiOpen(true)} icon={<IconSparkle />} label="Trợ lý" />
-        </Tabbar>
-        {assistant}
-      </>
-    );
-  }
-
+  // iOS 26 "3 + 1": tabs in one glass pane, the assistant in its own round pane. Android: Material bar, assistant as 4th tab.
   return (
     <>
-    <nav aria-label="Điều hướng chính" className="fixed z-30 left-4 right-4 bottom-[calc(env(safe-area-inset-bottom)+8px)] flex items-center gap-3">
-      <div className="glass flex flex-1 h-16 rounded-full p-1">
-        {TABS.map(({ href, label, Icon }) => {
-          const active = path.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? 'page' : undefined}
-              className={`flex-1 flex flex-col items-center justify-center gap-0.5 rounded-full transition-colors ${active ? 'bg-black/[0.06] text-primary' : 'text-black'}`}
-            >
-              <span className="relative"><Icon className="w-7 h-7" />{badge(href)}</span>
-              <span className="text-[11px] font-medium leading-none tracking-tight">{label}</span>
-            </Link>
-          );
-        })}
-      </div>
-      <button type="button" aria-label="Trợ lý" onClick={() => setAiOpen(true)}
-        className="glass shrink-0 w-16 h-16 rounded-full grid place-items-center text-primary active:scale-95 transition-transform">
-        <IconSparkle className="w-7 h-7" />
-      </button>
-    </nav>
-    {assistant}
+      <Tabbar labels icons className="left-0 bottom-0 fixed" aria-label="Điều hướng chính">
+        <ToolbarPane>
+          {TABS.map(({ href, label, Icon }) => {
+            const b = badge(href);
+            return (
+              <TabbarLink key={href} active={path.startsWith(href)} component={Link} linkProps={{ href }}
+                aria-label={b ? `${label}, ${b[1]}` : undefined}
+                icon={<KIcon ios={<Icon className="w-7 h-7" />} material={<Icon className="w-6 h-6" />}
+                  badge={b ? b[0] : undefined} badgeColors={b ? { bg: b[2] } : undefined} />}
+                label={label} />
+            );
+          })}
+          {!ios && <TabbarLink active={aiOpen} onClick={() => setAiOpen(true)} icon={<IconSparkle />} label="Trợ lý" />}
+        </ToolbarPane>
+        {ios && (
+          <ToolbarPane>
+            <KLink iconOnly onClick={() => setAiOpen(true)} aria-label="Trợ lý" className="h-full text-primary"><IconSparkle className="w-7 h-7" /></KLink>
+          </ToolbarPane>
+        )}
+      </Tabbar>
+      {assistant}
     </>
   );
 }

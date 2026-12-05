@@ -53,8 +53,8 @@ export default function TeamPage() {
     <Page className="pb-28">
       <PullToRefresh onRefresh={() => Promise.all([members.reload(), venues.reload(), shuttles.reload()])} />
       <Navbar large transparent title="Team" titleClassName="!hidden" left={<TeamSwitcher />} right={<span className="flex items-center gap-2 mr-2">
-          {isAdmin && <GlassButton onClick={() => setEditTeam(true)} label="Sửa team" className="!px-0 w-11"><IconPencil /></GlassButton>}
-          {canHost(team?.role) && <GlassButton href="/team/link" label="Mời vào team" className="!px-0 w-11"><IconPersonPlus /></GlassButton>}
+          {isAdmin && <GlassButton onClick={() => setEditTeam(true)} label="Sửa team"><IconPencil /></GlassButton>}
+          {canHost(team?.role) && <GlassButton href="/team/link" label="Mời vào team"><IconPersonPlus /></GlassButton>}
         </span>} />
       <TeamEdit opened={editTeam} onClose={() => setEditTeam(false)} />
 

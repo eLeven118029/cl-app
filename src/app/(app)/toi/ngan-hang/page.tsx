@@ -38,7 +38,7 @@ export default function BankAccount() {
   return (
     <Page>
       <Navbar title="Tài khoản nhận tiền" left={<BackButton onClick={() => router.back()} />}
-        right={<GlassButton prominent className="mr-2" disabled={busy} onClick={save}>Lưu</GlassButton>} />
+        right={<GlassButton prominent disabled={busy} onClick={save}>Lưu</GlassButton>} />
       {ai && <AiNote verb="Lưu" />}
       <List strong inset dividers>
         <PickerRow label="Ngân hàng" value={bin} placeholder="Chọn" onChange={setBin}

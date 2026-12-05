@@ -28,7 +28,7 @@ export default function TeamSwitcher() {
     <>
       {/* Like the account switcher at the top-left of iOS 27 apps: tile + up/down chevrons. */}
       <button onClick={() => setOpen(true)} aria-label={`Đổi team, đang xem ${team?.name ?? ''}`}
-        className="glass ml-2 inline-flex items-center gap-2 h-11 rounded-full pl-1.5 pr-2.5 max-w-[60vw]">
+        className="inline-flex items-center gap-2 h-11 pl-1.5 pr-3 max-w-[60vw] active:opacity-50">
         <TeamTile team={team} />
         <span className="font-semibold text-[15px] truncate">{team?.name ?? 'Chọn team'}</span>
         <IconUpDown className="w-4 h-4 shrink-0 text-black/60" />

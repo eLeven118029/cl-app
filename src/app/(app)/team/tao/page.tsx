@@ -29,7 +29,7 @@ export default function CreateTeam() {
   return (
     <Page>
       <Navbar title="Tạo team" left={<BackButton onClick={() => router.back()} />}
-        right={<GlassButton prominent className="mr-2" disabled={!name.trim() || busy} onClick={create}>Tạo</GlassButton>} />
+        right={<GlassButton prominent disabled={!name.trim() || busy} onClick={create}>Tạo</GlassButton>} />
       {ai && <AiNote verb="Tạo" />}
       <List strong inset>
         <ListInput label="Tên team" placeholder="Ví dụ: Hội C3" value={name} onChange={(e) => setName(e.target.value)} error={err} />

@@ -116,7 +116,7 @@ export default function VenueEdit() {
   return (
     <Page className="pb-10">
       <Navbar title={isNew ? 'Thêm địa điểm' : 'Sửa địa điểm'} left={<BackButton onClick={() => router.back()} />}
-        right={<GlassButton prominent className="mr-2" disabled={busy} onClick={save}>Lưu</GlassButton>} />
+        right={<GlassButton prominent disabled={busy} onClick={save}>Lưu</GlassButton>} />
       {ai && <AiNote verb="Lưu" />}
       <List strong inset>
         <ListInput label="Tên sân" placeholder="Sân cầu lông Hoàng Mai" value={name} onChange={(e) => setName(e.target.value)} />

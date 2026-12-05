@@ -1,14 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { List, ListInput, ListItem, Preloader, Toggle } from 'konsta/react';
+import { Button, List, ListInput, ListItem, Preloader, Toggle } from 'konsta/react';
 import { supabase, errorText } from '@/lib/supabase';
 import { COPIED_MSG, copyText, fresh, shareLink } from '@/lib/share';
 import { isLive, linkViewers, listLinks, linkUrl, type LinkKind, type ShareLink } from '@/lib/links';
 import { fmtSeen, viewerRows } from '@/lib/device';
 import { fmtDate, fmtDeadline } from '@/lib/format';
 import { vnToday } from '@/lib/play';
-import { AppSheet, Confirm, Footnote, IconButton, SectionTitle } from './Sections';
+import { AppSheet, ChoiceButton, Confirm, Footnote, IconButton, SectionTitle } from './Sections';
 import { IconChevron, IconPlus } from './Icons';
 
 // How long a new link works. "Tự nhập" takes a number of hours or days.
@@ -127,8 +127,8 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
           <p className="px-8 mt-4 mb-2 text-[13px] text-black/60">Dùng được trong</p>
           <div className="px-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Thời hạn link">
             {[...EXPIRY.map((e) => ({ label: e.label, v: e.min as number | null | 'custom' })), { label: 'Tự nhập', v: 'custom' as const }].map((e) => (
-              <button key={e.label} type="button" role="radio" aria-checked={expiry === e.v} onClick={() => { setExpiry(e.v); setErr(''); }}
-                className={`h-11 px-4 rounded-full text-[15px] font-medium ${expiry === e.v ? 'bg-primary text-white' : 'bg-white text-black active:bg-black/5'}`}>{e.label}</button>
+              <ChoiceButton key={e.label} inline role="radio" aria-checked={expiry === e.v} on={expiry === e.v} className="px-4"
+                onClick={() => { setExpiry(e.v); setErr(''); }}>{e.label}</ChoiceButton>
             ))}
           </div>
           {expiry === 'custom' && (
@@ -136,16 +136,15 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
               <input inputMode="numeric" aria-label="Số giờ hoặc số ngày" placeholder="3" value={customN} autoFocus
                 onChange={(e) => { setCustomN(e.target.value.replace(/\D/g, '').slice(0, 4)); setErr(''); }} className="ios-field w-20 text-right tabular bg-white" />
               {([[60, 'giờ'], [1440, 'ngày']] as const).map(([u, t]) => (
-                <button key={u} type="button" role="radio" aria-checked={customUnit === u} onClick={() => setCustomUnit(u)}
-                  className={`h-11 px-4 rounded-full text-[15px] font-medium ${customUnit === u ? 'bg-primary/15 text-primary' : 'bg-white text-black/70'}`}>{t}</button>
+                <ChoiceButton key={u} inline role="radio" aria-checked={customUnit === u} on={customUnit === u} className="px-4" onClick={() => setCustomUnit(u)}>{t}</ChoiceButton>
               ))}
             </div>
           )}
           {err.startsWith('Nhập số') && <p role="alert" className="px-8 mt-2 text-[15px] text-red-600">{err}</p>}
           {(team || invite) && <Footnote>Ai có link này đều vào được team.</Footnote>}
           <div className="px-4 mt-3 flex gap-2">
-            <button type="button" onClick={() => { setMaking(false); setErr(''); }} className="flex-1 h-11 rounded-full bg-white text-[17px] active:bg-black/5">Thôi</button>
-            <button type="button" disabled={busy} onClick={create} className="flex-1 h-11 rounded-full bg-primary text-white text-[17px] font-semibold active:opacity-70 disabled:opacity-50">Tạo link</button>
+            <Button large rounded tonal className="flex-1" onClick={() => { setMaking(false); setErr(''); }}>Thôi</Button>
+            <Button large rounded className="flex-1" disabled={busy} onClick={create}>Tạo link</Button>
           </div>
         </>
       ) : null}
@@ -186,9 +185,9 @@ function Row({ label, meta, invite, fresh: isNew, onShare, onCopy, onRevoke, chi
       </div>
       {meta && <p className="text-[13px] text-black/60 tabular truncate">{meta}</p>}
       <div className="mt-2 flex gap-2">
-        <button type="button" onClick={onShare} className="flex-1 h-11 rounded-full bg-primary text-white text-[15px] font-semibold active:opacity-70">Chia sẻ</button>
-        <button type="button" onClick={onCopy} className="flex-1 h-11 rounded-full bg-primary/10 text-primary text-[15px] font-semibold active:opacity-60">Chép link</button>
-        {onRevoke && <button type="button" onClick={onRevoke} className="h-11 px-4 rounded-full text-red-600 text-[15px] font-semibold active:bg-red-50">Hủy link</button>}
+        <Button rounded className="flex-1 !h-11" onClick={onShare}>Chia sẻ</Button>
+        <Button rounded tonal className="flex-1 !h-11" onClick={onCopy}>Chép link</Button>
+        {onRevoke && <Button rounded clear inline className="!h-11 px-4" colors={{ textIos: 'text-red-600', textMaterial: 'text-red-600', clearBgIos: 'active:bg-red-50' }} onClick={onRevoke}>Hủy link</Button>}
       </div>
       {children}
     </div>

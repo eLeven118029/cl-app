@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, Button, List, ListInput, ListItem, Navbar, Page, Preloader, Toggle } from 'konsta/react';
+import { Block, Button, Glass, List, ListInput, ListItem, Navbar, Page, Preloader, Stepper, Toggle } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
-import { ActionRow, AiNote, AppSheet, Confirm, FieldError, Footnote, IconButton, SectionTitle, SheetAction, TimeSelect } from '@/components/Sections';
+import { ActionRow, AiNote, AppSheet, ChoiceButton, Confirm, FieldError, Footnote, IconButton, SectionTitle, SheetAction, TimeSelect } from '@/components/Sections';
 import { IconCheck, IconClose, IconPersonPlus, IconPlus } from '@/components/Icons';
 import { nameTakenMsg, parseNames } from '@/lib/names';
 import { takeDraft } from '@/lib/ai';
@@ -21,22 +21,18 @@ import type { Shuttle } from '@/lib/types';
 /** isNew: typed here, not one of the team's shuttle types (admin may save it to the team, else admins get a suggestion). */
 type Line = { shuttle_id: string | null; name: string; tube_price: number; qty: string; image: string | null; isNew?: boolean };
 const field = 'ios-field tabular text-right';
-const chip = 'h-11 px-2 rounded-xl bg-black/[0.06] text-[15px] font-medium whitespace-nowrap active:bg-black/10';
+const chip = 'h-11 px-2 rounded-full bg-black/[0.06] text-[15px] font-medium whitespace-nowrap active:bg-black/10';
 /** 90 → "1 giờ 30 phút" */
 const dur = (m: number) => [Math.floor(m / 60) && `${Math.floor(m / 60)} giờ`, m % 60 && `${m % 60} phút`].filter(Boolean).join(' ');
 
-/** − 12 + : iOS stepper with a typeable number in the middle. */
-function Stepper({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+/** − 12 + : Konsta's large Stepper with a typeable number in the middle. */
+function QtyStepper({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   const n = Number(value) || 0;
-  const btn = 'w-11 h-11 grid place-items-center text-[22px] leading-none text-black/70 active:bg-black/10 disabled:opacity-30';
   return (
-    <span className="inline-flex items-center rounded-xl bg-[rgb(118_118_128/0.12)] overflow-hidden">
-      <button type="button" aria-label={`Bớt ${label}`} className={btn} disabled={n === 0} onClick={() => onChange(String(Math.max(0, n - 1)))}>−</button>
-      <input inputMode="numeric" aria-label={`Số quả ${label}`} placeholder="0" value={value}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
-        className="w-12 h-11 bg-transparent text-center text-[17px] font-semibold tabular outline-none border-x border-black/10" />
-      <button type="button" aria-label={`Thêm ${label}`} className={btn} onClick={() => onChange(String(n + 1))}>+</button>
-    </span>
+    <Stepper large rounded outline input inputType="text" inputPlaceholder="0" value={value === '' ? undefined : n}
+      aria-label={`Số quả ${label}`}
+      onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value.replace(/\D/g, ''))}
+      onMinus={() => onChange(String(Math.max(0, n - 1)))} onPlus={() => onChange(String(n + 1))} />
   );
 }
 
@@ -225,7 +221,7 @@ export default function CloseSession() {
             subtitle={<span className="flex items-center gap-3 tabular text-black/60">{fmt(l.tube_price)}/lốc
               <button type="button" aria-label={`Thêm một lốc ${l.name}`} onClick={() => setLine(i, { qty: String((Number(l.qty) || 0) + 12) })}
                 className="h-11 -my-3 px-1 text-[15px] font-semibold text-primary active:opacity-60">+1 lốc</button></span>}
-            after={<Stepper label={l.name} value={l.qty} onChange={(qty) => setLine(i, { qty })} />} />
+            after={<QtyStepper label={l.name} value={l.qty} onChange={(qty) => setLine(i, { qty })} />} />
         ))}
       </List>
 
@@ -251,8 +247,8 @@ export default function CloseSession() {
                     </label>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
-                    <button type="button" className={chip} onClick={() => setEnd(c, end + 30)}>+30 phút</button>
-                    <button type="button" className={chip} onClick={() => setEnd(c, end + 60)}>+1 giờ</button>
+                    <ChoiceButton onClick={() => setEnd(c, end + 30)}>+30 phút</ChoiceButton>
+                    <ChoiceButton onClick={() => setEnd(c, end + 60)}>+1 giờ</ChoiceButton>
                     {/* Native time wheel under a chip that reads "Đến 21:30" */}
                     <span className={`${chip} relative grid place-items-center tabular`}>
                       Đến {toHHMM(end)}
@@ -262,7 +258,7 @@ export default function CloseSession() {
                   {delta !== 0 && (
                     <div className="flex items-center justify-between gap-2 -mt-1">
                       <p className="text-[15px] font-medium text-primary">{delta > 0 ? 'Đặt thêm' : 'Bớt'} {dur(Math.abs(delta))}</p>
-                      <button type="button" onClick={() => setEnd(c, c.end_min)} className="h-11 -mr-2 px-2 text-[15px] text-black/60 active:opacity-60">Về giờ cũ</button>
+                      <Button clear inline rounded className="!h-11 -mr-2 px-2" onClick={() => setEnd(c, c.end_min)}>Về giờ cũ</Button>
                     </div>
                   )}
                   {noPrice[c.id!] && <p className="rounded-xl bg-amber-100 px-3 py-2 text-[15px] text-amber-900">Bảng giá sân chưa có giờ này nên tiền sân chưa tự cộng. Sửa ở ô tiền bên trên nhé.</p>}
@@ -295,7 +291,7 @@ export default function CloseSession() {
       )}
 
       {/* Live summary, pinned at the bottom (the tab bar is hidden on this screen) */}
-      <div className="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20 glass rounded-[28px] p-4 space-y-3">
+      <Glass highlight={false} className="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20 rounded-[28px] p-4 space-y-3">
         {one ? (
           <div>
             <div className="flex items-baseline justify-between gap-3">
@@ -317,7 +313,7 @@ export default function CloseSession() {
         )}
         {saveErr && <p role="alert" className="text-[15px] text-red-700">{saveErr}</p>}
         <Button large rounded disabled={busy || !d.regs.length} onClick={() => (totalQty === 0 && lines.length ? setAskZero(true) : save())}>{busy ? 'Đang tính…' : 'Tính tiền'}</Button>
-      </div>
+      </Glass>
 
       <Confirm opened={askZero} onClose={() => setAskZero(false)} title="Chưa có quả cầu nào" cancelLabel="Nhập số quả" confirmLabel="Vẫn tính"
         text="Buổi này không dùng quả nào? Tính tiền bây giờ thì mọi người chỉ trả tiền sân." onConfirm={save} />

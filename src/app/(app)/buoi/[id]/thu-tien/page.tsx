@@ -5,7 +5,7 @@ import PullToRefresh from '@/components/PullToRefresh';
 import { useParams, useRouter } from 'next/navigation';
 import { Actions, ActionsButton, ActionsGroup, ActionsLabel, Block, Button, List, ListItem, Navbar, Page, Preloader } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
-import { Avatar, Confirm, Count, SectionTitle } from '@/components/Sections';
+import { Avatar, ChoiceButton, Confirm, Count, SectionTitle } from '@/components/Sections';
 import QrSheet from '@/components/QrSheet';
 import { IconCheck } from '@/components/Icons';
 import { canHost, useApp } from '@/lib/app-context';
@@ -111,8 +111,8 @@ export default function Collect() {
                 </div>
                 {canManage && (
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button type="button" className="h-11 rounded-xl bg-black/6 text-[15px] font-medium active:bg-black/10" onClick={() => setRejectAsk({ p, r })}>Chưa nhận</button>
-                    <button type="button" className="h-11 rounded-xl bg-primary text-[15px] font-semibold text-white active:opacity-80" onClick={() => confirm(p, r)}>Đã nhận</button>
+                    <ChoiceButton onClick={() => setRejectAsk({ p, r })}>Chưa nhận</ChoiceButton>
+                    <ChoiceButton on onClick={() => confirm(p, r)}>Đã nhận</ChoiceButton>
                   </div>
                 )}
               </li>

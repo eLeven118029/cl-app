@@ -201,7 +201,7 @@ export function NewSession({ editId }: { editId?: string }) {
   return (
     <Page className="pb-10">
       <Navbar title={editId ? 'Sửa buổi' : 'Tạo buổi'} left={<BackButton onClick={() => router.back()} />}
-        right={<GlassButton prominent className="mr-2" disabled={busy || !title.trim()} onClick={save}>{editId ? 'Lưu' : 'Tạo'}</GlassButton>} />
+        right={<GlassButton prominent disabled={busy || !title.trim()} onClick={save}>{editId ? 'Lưu' : 'Tạo'}</GlassButton>} />
 
       {ai && <AiNote verb="Tạo" />}
       {voters.length > 0 && <p className="px-8 pt-3 text-[15px] text-black/60">{voters.length} người đã vote sẽ có sẵn trong danh sách.</p>}

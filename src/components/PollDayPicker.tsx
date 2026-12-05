@@ -1,7 +1,7 @@
 'use client';
 
-import { List } from 'konsta/react';
-import { TimeSelect } from '@/components/Sections';
+import { Button, List } from 'konsta/react';
+import { ChoiceButton, TimeSelect } from '@/components/Sections';
 import { IconCheck, IconTrash } from '@/components/Icons';
 import { fmtDate, fromHHMM, PARTS, toHHMM } from '@/lib/format';
 
@@ -29,7 +29,6 @@ export function pickOptions(pick: PollPick) {
   });
 }
 
-const chip = (on: boolean) => `h-11 rounded-xl text-[15px] font-medium active:opacity-60 ${on ? 'bg-primary text-white' : 'bg-black/[0.06] text-black'}`;
 
 /** Next 14 days; each picked day is voted whole, by part (sáng/chiều/tối) or at exact times.
  *  `taken`: what a day already has in the poll ("Cả ngày", "Tối", "19:00–21:00"), shown under its date. */
@@ -66,10 +65,10 @@ export default function PollDayPicker({ value, onChange, taken }: { value: PollP
             {s && (
               <div className="pb-3 space-y-2">
                 <div role="group" aria-label={`Buổi vote ${fmtDate(d)}`} className="grid grid-cols-4 gap-2">
-                  <button type="button" aria-pressed={whole} onClick={() => set(d, { parts: [], times: [] })} className={chip(whole)}>Cả ngày</button>
+                  <ChoiceButton aria-pressed={whole} on={whole} onClick={() => set(d, { parts: [], times: [] })}>Cả ngày</ChoiceButton>
                   {Object.entries(PARTS).map(([k, label]) => {
                     const on = s.parts.includes(k);
-                    return <button key={k} type="button" aria-pressed={on} onClick={() => set(d, { ...s, parts: on ? s.parts.filter((x) => x !== k) : [...s.parts, k] })} className={chip(on)}>{label}</button>;
+                    return <ChoiceButton key={k} aria-pressed={on} on={on} onClick={() => set(d, { ...s, parts: on ? s.parts.filter((x) => x !== k) : [...s.parts, k] })}>{label}</ChoiceButton>;
                   })}
                 </div>
                 {s.times.map((t, i) => {
@@ -87,7 +86,7 @@ export default function PollDayPicker({ value, onChange, taken }: { value: PollP
                     </div>
                   );
                 })}
-                <button type="button" onClick={() => addTime(d, s)} className="h-11 text-[15px] font-medium text-primary active:opacity-60">+ Giờ cụ thể</button>
+                <Button clear inline rounded className="!h-11 -ml-2 px-2" onClick={() => addTime(d, s)}>+ Giờ cụ thể</Button>
               </div>
             )}
           </li>

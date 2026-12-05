@@ -45,7 +45,7 @@ export default function NewPoll() {
   return (
     <Page className="pb-10">
       <Navbar title="Vote lịch" left={<BackButton onClick={() => router.back()} />}
-        right={<GlassButton prominent className="mr-2" disabled={busy || !Object.keys(pick).length || !title.trim() || pickBadTime(pick)} onClick={create}>Tạo</GlassButton>} />
+        right={<GlassButton prominent disabled={busy || !Object.keys(pick).length || !title.trim() || pickBadTime(pick)} onClick={create}>Tạo</GlassButton>} />
       {ai && <AiNote verb="Tạo" />}
       <List strong inset>
         <ListInput label="Câu hỏi" value={title} onChange={(e) => setTitle(e.target.value)} />

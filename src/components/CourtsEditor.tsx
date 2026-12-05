@@ -3,6 +3,7 @@
 import { courtPrice, fmt, type PriceSlot } from '@/lib/money';
 import { fromHHMM, parseK, toHHMM } from '@/lib/format';
 import { IconTrash } from './Icons';
+import { List, ListButton } from 'konsta/react';
 import { TimeSelect } from './Sections';
 
 /** price: typed by the host (in thousands) when the venue's table has no price for that time, or no venue is set. */
@@ -71,7 +72,7 @@ export default function CourtsEditor({ courts, onChange, slots, defaultTime }: {
           </div>
         );
       })}
-      <button type="button" onClick={add} className="w-full h-11 rounded-2xl bg-white text-[17px] text-primary active:bg-black/5">Thêm sân</button>
+      <List strong inset className="!m-0"><ListButton onClick={add}>Thêm sân</ListButton></List>
     </div>
   );
 }
