@@ -1,7 +1,7 @@
 'use client';
 
 import NextLink from 'next/link';
-import { Button, Link, NavbarBackLink } from 'konsta/react';
+import { Link, NavbarBackLink } from 'konsta/react';
 
 // Navbar buttons, all Konsta: the Navbar wraps its left/right content in Konsta's Liquid Glass.
 
@@ -17,7 +17,9 @@ type BtnProps = {
 };
 
 export function GlassButton({ children, onClick, href, label, prominent, disabled }: BtnProps) {
-  if (prominent) return <Button rounded inline onClick={onClick} disabled={disabled} className="px-4">{children}</Button>;
+  // The navbar's own glass capsule takes the accent tint (globals.css .nav-prominent).
+  if (prominent) return <Link component="button" type="button" onClick={onClick} {...{ disabled }}
+    colors={{ textIos: disabled ? 'text-black/30' : 'text-white', textMaterial: 'text-white' }} className="nav-prominent px-4 font-semibold">{children}</Link>;
   const extra = { 'aria-label': label, title: label, onClick, ...(disabled ? { 'aria-disabled': true, className: 'opacity-40 pointer-events-none' } : {}) };
   return href
     ? <Link iconOnly={!!label} component={NextLink} href={href} {...extra}>{children}</Link>

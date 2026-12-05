@@ -80,9 +80,10 @@ export function SheetHeader({ title, onCancel, cancelLabel, action }: {
   return <Navbar className="sticky top-0 z-20" title={title} left={left} right={action} />;
 }
 
-/** Confirm button for the right side of SheetHeader: Konsta's filled button, like the navbar's Lưu/Tạo. */
+/** Confirm button for the right side of SheetHeader: same accent-tinted glass capsule as the navbar's Lưu/Tạo. */
 export const SheetAction = ({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) => (
-  <Button rounded inline onClick={onClick} disabled={disabled} className="px-4">{children}</Button>
+  <Link component="button" type="button" onClick={onClick} {...{ disabled }}
+    colors={{ textIos: disabled ? 'text-black/30' : 'text-white', textMaterial: 'text-white' }} className="nav-prominent px-4 font-semibold">{children}</Link>
 );
 
 /** The one bottom sheet of the app: grey grouped background, header with grabber, rendered at app

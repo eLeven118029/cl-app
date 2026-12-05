@@ -77,3 +77,13 @@ body {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Navbar confirm action (Lưu, Tạo, Xong, Thêm): iOS 26 tints the whole glass capsule with the accent
+   colour. Konsta wraps every navbar button in a white Glass, so the Glass itself takes the tint
+   (a filled button inside it showed as two layers). */
+.k-glass:has(> .nav-prominent) {
+  @apply bg-primary;
+}
+.k-glass:has(> .nav-prominent:disabled) {
+  @apply bg-black/10;
+}
