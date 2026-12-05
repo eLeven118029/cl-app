@@ -62,11 +62,11 @@ export default function PollDayPicker({ value, onChange, taken, className = '!mt
             </button>
             {s && (
               <div className="pb-3 space-y-2">
-                <div role="group" aria-label={`Buổi vote ${fmtDate(d)}`} className="grid grid-cols-4 gap-2">
-                  <ChoiceButton aria-pressed={whole} on={whole} onClick={() => set(d, { parts: [], times: [] })}>Cả ngày</ChoiceButton>
+                <div role="group" aria-label={`Buổi vote ${fmtDate(d)}`} className="grid grid-cols-[auto_1fr_1fr_1fr] gap-2">
+                  <ChoiceButton aria-pressed={whole} on={whole} className="!px-3 whitespace-nowrap" onClick={() => set(d, { parts: [], times: [] })}>Cả ngày</ChoiceButton>
                   {Object.entries(PARTS).map(([k, label]) => {
                     const on = s.parts.includes(k);
-                    return <ChoiceButton key={k} aria-pressed={on} on={on} onClick={() => set(d, { ...s, parts: on ? s.parts.filter((x) => x !== k) : [...s.parts, k] })}>{label}</ChoiceButton>;
+                    return <ChoiceButton key={k} aria-pressed={on} on={on} className="!px-2 whitespace-nowrap" onClick={() => set(d, { ...s, parts: on ? s.parts.filter((x) => x !== k) : [...s.parts, k] })}>{label}</ChoiceButton>;
                   })}
                 </div>
                 {s.times.map((t, i) => {
