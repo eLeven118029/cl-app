@@ -10,7 +10,7 @@ import { TIME_OPTIONS } from '@/lib/format';
 
 /** Section header: Konsta's medium BlockTitle, with an optional action on the right. */
 export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
-  return <BlockTitle medium component="h2">{children}{action}</BlockTitle>;
+  return <BlockTitle medium component="h2" className="!mb-2 !mt-7">{children}{action}</BlockTitle>;
 }
 
 /** Icon-only action (edit, add): 44px tap target, tinted, named for screen readers. Negative margin keeps the row height. */

@@ -58,7 +58,7 @@ export default function TabBar() {
   return (
     <>
       <Tabbar labels icons className="left-0 bottom-0 fixed" aria-label="Điều hướng chính">
-        <ToolbarPane>
+        <ToolbarPane className="flex-1">
           {TABS.map(({ href, label, Icon }) => {
             const b = badge(href);
             return (
@@ -72,7 +72,7 @@ export default function TabBar() {
           {!ios && <TabbarLink active={aiOpen} onClick={() => setAiOpen(true)} icon={<IconSparkle />} label="Trợ lý" />}
         </ToolbarPane>
         {ios && (
-          <ToolbarPane>
+          <ToolbarPane className="!w-16 shrink-0 justify-center">
             <KLink iconOnly onClick={() => setAiOpen(true)} aria-label="Trợ lý" className="h-full text-primary"><IconSparkle className="w-7 h-7" /></KLink>
           </ToolbarPane>
         )}
