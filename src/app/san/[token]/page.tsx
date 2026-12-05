@@ -2,13 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Actions, ActionsButton, ActionsGroup, ActionsLabel, List, ListInput, ListItem, Preloader } from 'konsta/react';
-import { AppSheet, Avatar, Confirm, Footnote, SectionTitle, SheetAction } from '@/components/Sections';
+import {
+  Actions, ActionsButton, ActionsGroup, ActionsLabel, Badge, Block, Button, Card, Chip, Link, List, ListButton, ListInput, ListItem,
+  Preloader, Segmented, SegmentedButton, Stepper,
+} from 'konsta/react';
+import { AppSheet, Avatar, ChoiceButton, Confirm, Footnote, IconButton, SectionTitle, SheetAction } from '@/components/Sections';
 import { nameTakenMsg, parseNames } from '@/lib/names';
 import LinkGone from '@/components/LinkGone';
 import TeamsEditor, { type DraftTeam } from '@/components/play/TeamsEditor';
 import Scoreboard from '@/components/play/Scoreboard';
-import { IconCheck, IconChevron, IconClose, IconEllipsis, IconPlus } from '@/components/Icons';
+import { IconCheck, IconChevron, IconClose, IconEllipsis, IconPlus, IconTrophy } from '@/components/Icons';
 import { supabase } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 import { logAction } from '@/lib/share';
@@ -94,15 +97,14 @@ function Header({ left, title, sub }: { left: React.ReactNode; title: string; su
   );
 }
 
-/** Two-option switch, 44px tall. */
+/** Two-option switch: Konsta's strong segmented control, 44px tall. */
 function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-2 p-0.5 rounded-xl bg-black/[0.07]">
+    <Segmented strong rounded role="radiogroup" aria-label={label}>
       {options.map(([v, text]) => (
-        <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}
-          className={`h-11 rounded-[10px] text-[15px] font-semibold ${value === v ? 'bg-white shadow-sm' : 'text-black/60'}`}>{text}</button>
+        <SegmentedButton key={v} role="radio" aria-checked={value === v} active={value === v} onClick={() => onChange(v)} className="!h-11">{text}</SegmentedButton>
       ))}
-    </div>
+    </Segmented>
   );
 }
 
@@ -118,7 +120,10 @@ function BottomBar({ children }: { children: React.ReactNode }) {
   );
 }
 
-const btn = 'h-12 rounded-full text-[17px] font-semibold active:opacity-70 disabled:opacity-40';
+/** Text and icons on the dark green court colour. */
+const WHITE = { textIos: 'text-white', textMaterial: 'text-white' };
+/** Konsta's badge grown to a 28px circle: order and rank numbers at the start of a row. */
+const NUM = '!min-w-7 !min-h-7 !text-[15px] tabular';
 
 function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<void>; exit: () => void; userId: string | null }) {
   const [now, setNow] = useState(() => Date.now());
@@ -187,7 +192,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
     <Shell>
       <Header title="Sân đấu"
         sub={`${b.session.title}${shown ? ` · Vòng ${shown.no} · ${shown.mode === 'double' ? 'Đôi' : 'Đơn'}` : ''}`}
-        left={<button type="button" onClick={exit} aria-label="Đóng sân đấu" className="h-11 w-11 shrink-0 grid place-items-center rounded-full active:bg-white/15"><IconClose className="w-6 h-6" /></button>} />
+        left={<Link iconOnly component="button" type="button" colors={WHITE} onClick={exit} aria-label="Đóng sân đấu" className="h-11 w-11 shrink-0"><IconClose className="w-6 h-6" /></Link>} />
 
       {msg && <p role="alert" className="mx-4 mt-3 rounded-xl bg-red-50 px-4 py-2.5 text-[15px] text-red-700">{msg}</p>}
 
@@ -200,37 +205,37 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
           <YouCard b={b} r={active} myTeam={myTeam} playing={playing} next={next} waitFor={waitFor} />
 
           <SectionTitle>Trên sân</SectionTitle>
-          <div className="px-4 space-y-3">
+          <div className="flex flex-col gap-3">
             {courtLabels.map((label) => {
               const m = playing.find((x) => x.court === label);
               const span = spans.find((c) => c.label === label);
               const over = !!span && today && nowMin >= span.end_min;
               const open = active.courts.includes(label);
-              const drop = b.can_manage && open && over && (
-                <button type="button" aria-label={`Bỏ ${label}`} onClick={() => run(() => supabase.rpc('play_courts', { p_round: active.id, p_courts: active.courts.filter((c) => c !== label) }))}
-                  className={`h-11 w-11 -mr-2 shrink-0 grid place-items-center rounded-full ${m ? 'bg-white/15 active:bg-white/30' : 'bg-black/5 active:bg-black/10'}`}><IconClose className="w-5 h-5" /></button>
-              );
+              const canDrop = b.can_manage && open && over;
+              const dropCourt = () => run(() => supabase.rpc('play_courts', { p_round: active.id, p_courts: active.courts.filter((c) => c !== label) }));
               if (!m) return (
-                <div key={label} className="rounded-2xl bg-white px-4 py-3 flex items-center gap-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[17px] font-semibold">{label} <span className="font-normal text-black/60">· trống</span></p>
-                    <p className="text-[15px] text-black/60 truncate">
+                <List key={label} strong inset className="!my-0">
+                  <ListItem title={<>{label} <span className="font-normal text-black/60">· trống</span></>}
+                    subtitle={<span className="block truncate text-black/60">
                       {over ? `Hết giờ ${toHHMM(span!.end_min)}` : next[0] ? `Kế tiếp: Đội ${team(active, next[0].team_a).no} – Đội ${team(active, next[0].team_b).no} · ${waitFor(next[0], active)}` : 'Không còn trận chờ'}
-                    </p>
-                  </div>
-                  {drop}
-                </div>
+                    </span>}
+                    after={canDrop && <IconButton label={`Bỏ ${label}`} onClick={dropCourt}><IconClose /></IconButton>} />
+                </List>
               );
               const a = team(active, m.team_a), z = team(active, m.team_b);
               return (
-                <div key={label} className="rounded-2xl bg-[#11553f] text-white p-3">
+                <Card key={label} className="!my-0" contentWrapPadding="p-3" colors={{ bgIos: 'bg-[#11553f]', textIos: 'text-white' }}>
                   <div className="flex items-center gap-2 h-11 px-1">
                     <p className="flex-1 text-[17px] font-semibold">
                       {label}
                       {m.started_at && <span className="font-normal text-white/75"> · {Math.max(Math.floor((now - Date.parse(m.started_at)) / 60000), 0)} phút</span>}
                     </p>
                     {over && <span className="text-[13px] text-amber-300">Hết giờ {toHHMM(span!.end_min)}</span>}
-                    {drop}
+                    {canDrop && (
+                      <Link iconOnly component="button" type="button" colors={WHITE} aria-label={`Bỏ ${label}`} onClick={dropCourt} className="h-11 w-11 -mr-2 shrink-0">
+                        <IconClose className="w-[22px] h-[22px]" />
+                      </Link>
+                    )}
                   </div>
                   <button type="button" onClick={() => setWatch(m.id)} aria-label={`Theo dõi ${label}`} className="block w-full text-left">
                     <CourtLines>
@@ -242,21 +247,20 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
                     </CourtLines>
                   </button>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => setWatch(m.id)} className="flex-1 h-11 rounded-full bg-white/15 text-[15px] font-semibold active:opacity-60">Theo dõi</button>
+                    <Button large rounded className="flex-1" colors={{ fillBgIos: 'bg-white/15 active:bg-white/25', fillTextIos: 'text-white' }} onClick={() => setWatch(m.id)}>Theo dõi</Button>
                     {canAct(m, active) && (
-                      <button type="button" onClick={() => setScoreFor(m)} className="flex-1 h-11 rounded-full bg-white text-[#0b3d2e] text-[15px] font-semibold active:opacity-60">Xong set</button>
+                      <Button large rounded className="flex-1" colors={{ fillBgIos: 'bg-white active:bg-white/80', fillTextIos: 'text-[#0b3d2e]' }} onClick={() => setScoreFor(m)}>Xong set</Button>
                     )}
                   </div>
                   {!open && <p className="mt-2 px-1 text-[13px] text-white/75">Sân này đóng sau set này.</p>}
-                </div>
+                </Card>
               );
             })}
             {b.can_manage && closedCourts.map((c) => (
-              <div key={c.label} className="rounded-2xl bg-white pl-4 pr-2 py-2 flex items-center gap-3">
-                <p className="flex-1 text-[17px]">{c.label} <span className="text-black/60">· đến {toHHMM(c.end_min)}</span></p>
-                <button type="button" onClick={() => run(() => supabase.rpc('play_courts', { p_round: active.id, p_courts: [...active.courts, c.label] }))}
-                  className="h-11 px-4 rounded-full bg-primary/10 text-primary text-[15px] font-semibold active:opacity-60">Mở sân</button>
-              </div>
+              <List key={c.label} strong inset className="!my-0">
+                <ListItem strongTitle={false} title={<>{c.label} <span className="text-black/60">· đến {toHHMM(c.end_min)}</span></>}
+                  after={<Button tonal rounded inline className="!h-11 px-4 -mr-2" onClick={() => run(() => supabase.rpc('play_courts', { p_round: active.id, p_courts: [...active.courts, c.label] }))}>Mở sân</Button>} />
+              </List>
             ))}
           </div>
 
@@ -268,7 +272,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
                   const a = team(active, m.team_a), z = team(active, m.team_b);
                   return (
                     <ListItem key={m.id} strongTitle={false}
-                      media={<span className="w-7 h-7 rounded-full bg-black/5 grid place-items-center text-[15px] font-semibold tabular">{i + 1}</span>}
+                      media={<Badge colors={{ bg: 'bg-black/5', text: 'text-black' }} className={NUM}>{i + 1}</Badge>}
                       title={<span className={mine(m, active) ? 'font-semibold' : ''}>Đội {a.no} – Đội {z.no}{mine(m, active) ? ' · bạn' : ''}</span>}
                       subtitle={<span className="block truncate text-black/60">{people(a)} / {people(z)}</span>}
                       text={<span className="text-[13px] text-black/60">{waitFor(m, active)[0].toUpperCase() + waitFor(m, active).slice(1)}</span>} />
@@ -293,18 +297,18 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
       {b.can_manage && active && !finished && (
         <BottomBar>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setEditTeams(true)} className={`flex-1 bg-primary/10 text-primary ${btn}`}>Sửa đội</button>
-            <button type="button" onClick={() => setAddOpen(true)} className={`flex-1 bg-primary/10 text-primary ${btn}`}>Thêm người</button>
-            <button type="button" onClick={() => setMenu(true)} aria-label="Thêm tuỳ chọn" className={`w-12 grid place-items-center bg-black/5 ${btn}`}><IconEllipsis /></button>
+            <Button large rounded tonal className="flex-1" onClick={() => setEditTeams(true)}>Sửa đội</Button>
+            <Button large rounded tonal className="flex-1" onClick={() => setAddOpen(true)}>Thêm người</Button>
+            <Button large rounded tonal className="!w-12 shrink-0 !px-0" colors={{ tonalBgIos: 'bg-black/5 active:bg-black/10', tonalTextIos: 'text-black' }}
+              onClick={() => setMenu(true)} aria-label="Thêm tuỳ chọn"><IconEllipsis /></Button>
           </div>
         </BottomBar>
       )}
       {b.can_manage && summary && (
         <BottomBar>
           <div className="flex gap-2">
-            <button type="button" onClick={async () => { if (active) await run(() => supabase.rpc('play_end', { p_round: active.id })); exit(); }}
-              className={`flex-1 bg-primary/10 text-primary ${btn}`}>Xong, về buổi chơi</button>
-            <button type="button" onClick={() => setSetup(true)} className={`flex-1 bg-primary text-white ${btn}`}>Chơi vòng mới</button>
+            <Button large rounded tonal className="flex-1" onClick={async () => { if (active) await run(() => supabase.rpc('play_end', { p_round: active.id })); exit(); }}>Xong, về buổi chơi</Button>
+            <Button large rounded className="flex-1" onClick={() => setSetup(true)}>Chơi vòng mới</Button>
           </div>
         </BottomBar>
       )}
@@ -379,10 +383,10 @@ function YouCard({ b, r, myTeam, playing, next, waitFor }: {
     else { title = 'Bạn đã đánh hết lượt vòng này'; sub = `Đội ${myTeam.no} · chờ các đội khác.`; }
   }
   return (
-    <div className={`mx-4 mt-4 rounded-2xl px-4 py-3 ${tone}`}>
+    <Block strong inset colors={{ strongBgIos: tone }} className="!mt-4 !mb-0 !py-3">
       <p className="text-[17px] font-semibold">{title}</p>
       <p className={`text-[15px] ${tone.includes('text-white') ? 'text-white/80' : 'text-black/60'}`}>{sub}</p>
-    </div>
+    </Block>
   );
 }
 
@@ -390,21 +394,21 @@ function YouCard({ b, r, myTeam, playing, next, waitFor }: {
 function Winner({ r, people, finished }: { r: PlayRound; people: (t: PlayTeam) => string; finished: boolean }) {
   const top = standings(r)[0];
   return (
-    <div className="mx-4 mt-4 rounded-2xl bg-[#0b3d2e] text-white px-4 py-5 text-center">
+    <Block strong inset colors={{ strongBgIos: 'bg-[#0b3d2e] text-white' }} className="!mt-4 !mb-0 !py-5 text-center">
       <p className="text-[13px] text-white/75">{finished ? `Đã đánh hết lịch vòng ${r.no}` : `Vòng ${r.no} đã kết thúc`}</p>
       {top && top.played > 0 ? (
         <>
-          <p className="mt-2 text-[44px] leading-none" aria-hidden>🏆</p>
+          <span className="mt-2 inline-block text-amber-300"><IconTrophy className="w-11 h-11" /></span>
           <p className="mt-2 text-[24px] font-bold">Đội {top.team.no} nhất vòng {r.no}</p>
           <p className="text-[15px] text-white/80">{people(top.team)}</p>
           <p className="mt-1 text-[15px] font-semibold tabular">{top.won} thắng · hiệu số {top.diff > 0 ? '+' : ''}{top.diff}</p>
         </>
       ) : <p className="mt-2 text-[17px]">Chưa có trận nào được đánh.</p>}
-    </div>
+    </Block>
   );
 }
 
-const medal = ['bg-amber-400 text-black', 'bg-slate-300 text-black', 'bg-orange-300 text-black'];
+const medal = ['bg-amber-400', 'bg-slate-300', 'bg-orange-300'];
 
 /** Teams by wins / point difference, or people by sets played (to see who played little). */
 function Ranking({ b, r, people }: { b: Board; r: PlayRound; people: (t: PlayTeam) => string }) {
@@ -418,13 +422,13 @@ function Ranking({ b, r, people }: { b: Board; r: PlayRound; people: (t: PlayTea
   return (
     <>
       <SectionTitle action={<span className="text-[15px] text-black/60 tabular">{r.matches.filter((m) => m.status === 'done').length}/{r.matches.length} trận</span>}>Bảng xếp hạng</SectionTitle>
-      <div className="px-4 mb-2"><Seg label="Xếp hạng theo" value={tab} onChange={setTab} options={[['team', 'Đội'], ['person', 'Người']]} /></div>
+      <Block className="!mt-0 !mb-2"><Seg label="Xếp hạng theo" value={tab} onChange={setTab} options={[['team', 'Đội'], ['person', 'Người']]} /></Block>
       <List strong inset dividers className="!mt-0">
         {tab === 'team' ? standings(r).map((s, i) => {
           const me = !!b.me && s.team.members.includes(b.me);
           return (
             <ListItem key={s.team.id} strongTitle={false} className={me ? 'bg-primary/[0.08]' : ''}
-              media={<span className={`w-7 h-7 rounded-full grid place-items-center text-[15px] font-bold ${s.played && medal[i] ? medal[i] : 'bg-black/5'}`}>{s.played ? i + 1 : '–'}</span>}
+              media={<Badge colors={{ bg: (s.played && medal[i]) || 'bg-black/5', text: 'text-black' }} className={`${NUM} !font-bold`}>{s.played ? i + 1 : '–'}</Badge>}
               title={<span className={me ? 'font-semibold' : ''}>Đội {s.team.no}{me ? ' · Bạn' : ''}</span>}
               subtitle={<span className="block truncate text-black/60">{people(s.team)}</span>}
               after={<span className="text-[15px] text-black tabular text-right leading-tight">{s.won} thắng · {s.lost} thua<br /><span className="text-black/60">hiệu số {s.diff > 0 ? '+' : ''}{s.diff}</span></span>} />
@@ -503,12 +507,15 @@ function CourtLines({ children }: { children: React.ReactNode }) {
 function TeamSide({ t, names, me, right }: { t: PlayTeam; names: string[]; me: string | null; right: boolean }) {
   const isMe = !!me && t.members.includes(me);
   return (
-    <div className={`relative min-w-0 flex flex-col justify-around items-center pt-7 pb-2 ${right ? 'pl-12 pr-2' : 'pl-2 pr-12'}`}>
-      <span className={`absolute top-1.5 ${right ? 'right-1.5' : 'left-1.5'} rounded-full px-2 text-[13px] font-semibold ${isMe ? 'bg-white text-[#0b3d2e]' : 'bg-black/30'}`}>
+    <div className={`relative min-w-0 flex flex-col justify-around items-center pt-9 pb-2 ${right ? 'pl-12 pr-2' : 'pl-2 pr-12'}`}>
+      <Chip component="span" colors={isMe ? { fillBgIos: 'bg-white', fillTextIos: 'text-[#0b3d2e]' } : { fillBgIos: 'bg-black/30', fillTextIos: 'text-white' }}
+        className={`!absolute top-1.5 ${right ? 'right-1.5' : 'left-1.5'} font-semibold`}>
         Đội {t.no}{isMe ? ' · bạn' : ''}
-      </span>
+      </Chip>
       {(names.length ? names : ['Chưa có người']).map((n, i) => (
-        <span key={i} className="max-w-full truncate rounded-md bg-black/30 px-1.5 text-[15px] font-medium">{n}</span>
+        <Chip key={i} component="span" colors={{ fillBgIos: 'bg-black/30', fillTextIos: 'text-white' }} className="max-w-full font-medium">
+          <span className="min-w-0 truncate">{n}</span>
+        </Chip>
       ))}
     </div>
   );
@@ -548,11 +555,11 @@ function ScoreSheet({ m, r, name, onClose, onSave }: {
   return (
     <AppSheet opened onClose={onClose} title={m.status === 'done' ? 'Sửa tỉ số' : `Xong set · ${m.court}`}
       action={<SheetAction onClick={save} disabled={busy || !filled || tie || big}>Lưu</SheetAction>}>
-      <div className="mx-4 mt-3 rounded-2xl bg-white p-4 grid grid-cols-[1fr_auto_1fr] items-end gap-3">
+      <Block strong inset className="!mt-3 !mb-0 grid grid-cols-[1fr_auto_1fr] items-end gap-3">
         {box(a, m.players_a, sa, setSa)}
         <span className="h-16 grid place-items-center text-[28px] text-black/60">–</span>
         {box(z, m.players_b, sb, setSb)}
-      </div>
+      </Block>
       <div className="px-8 mt-3 text-[15px]" role={tie || big || err ? 'alert' : undefined}>
         {big ? <p className="text-red-600">Một set tối đa 30 điểm, kiểm tra lại nhé.</p>
           : tie ? <p className="text-red-600">Tỉ số đang hòa. Cầu lông không có hòa, kiểm tra lại nhé.</p>
@@ -587,13 +594,17 @@ function EditTeamsSheet({ opened, onClose, b, r, onSave }: {
       {err && <p role="alert" className="px-8 pb-2 text-[15px] text-red-600">{err}</p>}
       <div className="px-4">
         <TeamsEditor people={people} teams={teams} size={teamSize(r.mode)} onChange={setTeams}
-          footer={<button type="button" onClick={() => setTeams([...teams, { no: nextNo, members: [] }])} className="mt-3 w-full h-11 rounded-xl bg-white text-[17px] text-primary active:bg-black/5">+ Thêm đội</button>} />
+          footer={<List strong inset className="!mx-0 !mt-3 !mb-0"><ListButton onClick={() => setTeams([...teams, { no: nextNo, members: [] }])}>+ Thêm đội</ListButton></List>} />
       </div>
       <Confirm opened={ask} onClose={() => setAsk(false)} danger title={`Bỏ ${list} khỏi lịch?`} confirmLabel={`Bỏ ${list}`}
         text="Các trận đã đánh vẫn giữ. Các trận chưa đánh của đội này bị bỏ." onConfirm={save} />
     </AppSheet>
   );
 }
+
+// Same guest-name chips as the session screen's Thêm người.
+const NAME_CHIP = { fillBgIos: 'bg-white', fillBgMaterial: 'bg-white', fillTextIos: 'text-black', fillTextMaterial: 'text-black' };
+const DUPE_CHIP = { fillBgIos: 'bg-amber-100', fillBgMaterial: 'bg-amber-100', fillTextIos: 'text-amber-900', fillTextMaterial: 'text-amber-900' };
 
 /** Late arrivals: someone already on the list, a team member who did not sign up, or a new guest.
  *  Right after adding, offer a team with a free spot so nobody has to go to Sửa đội. */
@@ -658,25 +669,22 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
   return (
     <AppSheet opened={opened} onClose={onClose} title="Thêm người" cancelLabel="" action={<SheetAction onClick={onClose}>Xong</SheetAction>}>
       {added && (
-        <div role="status" className="mx-4 mt-3 rounded-2xl bg-primary/10 p-3">
+        <Block strong inset role="status" colors={{ strongBgIos: 'bg-primary/10' }} className="!mt-3 !mb-0 !p-3">
           <p className="text-[15px]">Đã thêm <b>{added.name}</b>{added.placed ? <> vào <b>{added.placed}</b>.</> : '.'}</p>
           {r && !added.placed && added.ids.length > 1 && added.ids.length === size && (
-            <button type="button" disabled={busy} onClick={() => putIn(null)} className="mt-2 h-11 px-4 rounded-full bg-primary text-white text-[15px] font-semibold active:opacity-70 disabled:opacity-50">
-              Ghép thành Đội {newNo}
-            </button>
+            <Button rounded inline disabled={busy} onClick={() => putIn(null)} className="mt-2 !h-11 px-4">Ghép thành Đội {newNo}</Button>
           )}
           {r && !added.placed && added.ids.length > 1 && added.ids.length !== size && <p className="mt-1 text-[13px] text-black/60">Xếp đội cho họ ở Sửa đội.</p>}
           {r && !added.placed && added.ids.length === 1 && (
             <div className="mt-2 flex flex-wrap gap-2">
               {open.map((t) => (
-                <button key={t.id} type="button" disabled={busy} onClick={() => putIn(t)} className="h-11 px-4 rounded-full bg-primary text-white text-[15px] font-semibold active:opacity-70 disabled:opacity-50">
-                  Cho vào Đội {t.no} · còn {size - t.members.length} chỗ
-                </button>
+                <Button key={t.id} rounded inline disabled={busy} onClick={() => putIn(t)} className="!h-11 px-4">Cho vào Đội {t.no} · còn {size - t.members.length} chỗ</Button>
               ))}
-              <button type="button" disabled={busy} onClick={() => putIn(null)} className="h-11 px-4 rounded-full bg-white text-primary text-[15px] font-semibold active:opacity-70 disabled:opacity-50">Vào đội mới</button>
+              <Button rounded inline disabled={busy} onClick={() => putIn(null)} className="!h-11 px-4"
+                colors={{ fillBgIos: 'bg-white active:bg-white/70', fillTextIos: 'text-primary' }}>Vào đội mới</Button>
             </div>
           )}
-        </div>
+        </Block>
       )}
       {absent.length > 0 && (
         <>
@@ -702,15 +710,16 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
       <Footnote>Nhiều khách thì cách nhau bằng dấu phẩy hoặc xuống dòng.</Footnote>
       {(names.length > 0 || dupes.length > 0) && (
         <div className="px-4 mb-2 flex flex-wrap gap-2">
-          {names.map((n) => <span key={n} className="h-8 px-3 rounded-full bg-white text-[15px] grid place-items-center">{n}</span>)}
-          {dupes.map((n, i) => <span key={`d${i}`} className="h-8 px-3 rounded-full bg-amber-100 text-amber-900 text-[15px] grid place-items-center line-through">{n}</span>)}
+          {names.map((n) => <Chip key={n} colors={NAME_CHIP} className="!text-[15px]">{n}</Chip>)}
+          {dupes.map((n, i) => <Chip key={`d${i}`} colors={DUPE_CHIP} className="!text-[15px] line-through">{n}</Chip>)}
         </div>
       )}
       {dupes.length > 0 && <p className="px-8 mb-2 text-[13px] text-amber-800">{dupes.length === 1 ? nameTakenMsg(dupes[0]) : `Tên ${dupes.join(', ')} đã có trong danh sách. Thêm họ hoặc đặc điểm để phân biệt.`}</p>}
-      <div className="px-4">
-        <button type="button" disabled={!names.length || busy} onClick={() => step(() => insert(names.map((n) => ({ guest_name: n }))), names).then((ok) => ok && setGuest(''))}
-          className="w-full h-11 rounded-xl bg-white text-[17px] text-primary disabled:text-black/30 active:bg-black/5">{names.length > 1 ? `Thêm ${names.length} khách` : 'Thêm khách'}</button>
-      </div>
+      <Block className="!my-3">
+        <Button large rounded disabled={!names.length || busy} onClick={() => step(() => insert(names.map((n) => ({ guest_name: n }))), names).then((ok) => ok && setGuest(''))}>
+          {names.length > 1 ? `Thêm ${names.length} khách` : 'Thêm khách'}
+        </Button>
+      </Block>
       {err && <p role="alert" className="px-8 mt-3 text-[15px] text-red-600">{err}</p>}
     </AppSheet>
   );
@@ -765,16 +774,14 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
   return (
     <Shell>
       <Header title={step === 'who' ? 'Ai có mặt?' : 'Xếp đội'} sub={`Vòng ${round} · Bước ${step === 'who' ? 1 : 2}/2`}
-        left={<button type="button" onClick={step === 'teams' ? () => setStep('who') : onCancel} className="h-11 px-2 shrink-0 text-[17px] active:opacity-50">
-          {step === 'teams' ? '‹ Điểm danh' : 'Đóng'}</button>} />
+        left={<Link component="button" type="button" colors={WHITE} onClick={step === 'teams' ? () => setStep('who') : onCancel} className="h-11 px-2 shrink-0">
+          {step === 'teams' ? '‹ Điểm danh' : 'Đóng'}</Link>} />
 
       {step === 'who' ? (
         <>
           <SectionTitle>Chế độ</SectionTitle>
-          <div className="px-4">
-            <Seg label="Chế độ" value={mode} onChange={setMode} options={[['double', 'Đôi'], ['single', 'Đơn']]} />
-            <p className="px-2 mt-2 text-[13px] text-black/60">Cho mọi sân, đến hết vòng.</p>
-          </div>
+          <Block className="!my-0"><Seg label="Chế độ" value={mode} onChange={setMode} options={[['double', 'Đôi'], ['single', 'Đơn']]} /></Block>
+          <Footnote>Cho mọi sân, đến hết vòng.</Footnote>
 
           <SectionTitle>Sân</SectionTitle>
           {spans.length ? (
@@ -782,51 +789,47 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
               {spans.map((c) => {
                 const on = courts.has(c.label);
                 return (
-                  <button key={c.label} type="button" aria-pressed={on} onClick={() => setCourts(toggle(courts, c.label))}
-                    className={`h-12 px-3 rounded-xl flex items-center gap-2 text-[15px] ${on ? 'bg-primary text-white' : 'bg-white'}`}>
-                    <span className={`w-5 h-5 shrink-0 rounded-full grid place-items-center ${on ? 'bg-white text-primary' : 'border-2 border-black/20'}`}>{on && <IconCheck className="w-3.5 h-3.5" />}</span>
-                    <span className="min-w-0 leading-tight text-left">
+                  <ChoiceButton key={c.label} on={on} aria-pressed={on} colors={OFF} className="gap-1.5 px-3" onClick={() => setCourts(toggle(courts, c.label))}>
+                    {on && <IconCheck className="w-4 h-4 shrink-0" />}
+                    <span className="min-w-0 leading-tight">
                       <b className="block truncate font-semibold">{c.label}</b>
                       <span className={`block text-[13px] tabular ${on ? 'text-white/80' : 'text-black/60'}`}>{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>
                     </span>
-                  </button>
+                  </ChoiceButton>
                 );
               })}
             </div>
           ) : (
-            <div className="mx-4 rounded-2xl bg-white pl-4 pr-2 h-14 flex items-center justify-between">
-              <span className="text-[17px]">Số sân</span>
-              <span className="flex items-center gap-1">
-                <button type="button" aria-label="Bớt sân" onClick={() => setCount(Math.max(count - 1, 1))} className="w-11 h-11 rounded-full bg-black/5 text-[22px]">−</button>
-                <b className="w-8 text-center tabular">{count}</b>
-                <button type="button" aria-label="Thêm sân" onClick={() => setCount(Math.min(count + 1, 6))} className="w-11 h-11 rounded-full bg-black/5 text-[22px]">+</button>
-              </span>
-            </div>
+            <List strong inset className="!my-0">
+              <ListItem title="Số sân" after={
+                <Stepper ref={nameCourtStepper} large rounded outline value={count} className="tabular [&>[role=button]]:w-11"
+                  onMinus={() => setCount(Math.max(count - 1, 1))} onPlus={() => setCount(Math.min(count + 1, 6))} />
+              } />
+            </List>
           )}
 
           <SectionTitle action={
-            <button type="button" onClick={() => setHere(here.size === b.regs.length ? new Set() : new Set(b.regs.map((r) => r.id)))} className="h-11 -mr-2 px-2 text-[17px] text-primary active:opacity-50">
-              {here.size === b.regs.length ? 'Bỏ chọn hết' : 'Chọn hết'}</button>
+            <Button clear inline rounded className="!h-11 -mr-2 px-2" onClick={() => setHere(here.size === b.regs.length ? new Set() : new Set(b.regs.map((r) => r.id)))}>
+              {here.size === b.regs.length ? 'Bỏ chọn hết' : 'Chọn hết'}</Button>
           }>Có mặt</SectionTitle>
           <div className="px-4 grid grid-cols-2 gap-2">
             {b.regs.map((r) => {
               const on = here.has(r.id);
               return (
-                <button key={r.id} type="button" aria-pressed={on} onClick={() => setHere(toggle(here, r.id))}
-                  className={`h-12 px-3 rounded-xl flex items-center gap-2 text-left text-[15px] ${on ? 'bg-primary text-white' : 'bg-white'}`}>
-                  <span className={`w-5 h-5 shrink-0 rounded-full grid place-items-center ${on ? 'bg-white text-primary' : 'border-2 border-black/20'}`}>{on && <IconCheck className="w-3.5 h-3.5" />}</span>
+                <ChoiceButton key={r.id} on={on} aria-pressed={on} colors={OFF} className="gap-1.5 px-3" onClick={() => setHere(toggle(here, r.id))}>
+                  {on && <IconCheck className="w-4 h-4 shrink-0" />}
                   <span className="min-w-0 leading-tight">
-                    <span className="block truncate font-medium">{r.name}</span>
+                    <span className="block truncate">{r.name}</span>
                     {r.is_guest && <span className={`block text-[13px] ${on ? 'text-white/80' : 'text-black/60'}`}>Khách</span>}
                   </span>
-                </button>
+                </ChoiceButton>
               );
             })}
           </div>
           {err && <p role="alert" className="px-6 mt-3 text-[15px] text-red-600">{err}</p>}
           <BottomBar>
             <p className="mb-2 text-center text-[15px] text-black/60 tabular">{here.size} người · {nTeams} đội {mode === 'double' ? 'đôi' : 'đơn'} · {nCourts} sân</p>
-            <button type="button" onClick={toTeams} className={`w-full bg-primary text-white ${btn}`}>Tiếp: xếp đội</button>
+            <Button large rounded onClick={toTeams}>Tiếp: xếp đội</Button>
           </BottomBar>
         </>
       ) : (
@@ -834,11 +837,11 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
           <p className="px-2 pb-3 text-[13px] text-black/60">Chạm 1 người rồi chạm đội, hoặc kéo thả.</p>
           <TeamsEditor people={people} teams={teams} size={size} onChange={setTeams} footer={
             <>
-              <button type="button" onClick={() => setTeams([...teams, { members: [] }])} className="mt-2 w-full h-11 rounded-xl text-[17px] text-primary active:bg-black/5">+ Thêm đội</button>
+              <Button large rounded clear className="mt-2" onClick={() => setTeams([...teams, { members: [] }])}>+ Thêm đội</Button>
               {(blocked || err) && <p role="alert" className={`mb-2 text-center text-[15px] ${err ? 'text-red-600' : 'text-black/60'}`}>{err || blocked}</p>}
-              <button type="button" disabled={busy || !!blocked} onClick={() => (left.length ? setAsk(true) : start())} className={`w-full bg-primary text-white ${btn}`}>
+              <Button large rounded disabled={busy || !!blocked} onClick={() => (left.length ? setAsk(true) : start())}>
                 {busy ? 'Đang bắt đầu…' : 'Chốt đội và bắt đầu vòng đấu'}
-              </button>
+              </Button>
             </>
           } />
           <Confirm opened={ask} onClose={() => setAsk(false)} title={`${left.length} người chưa vào đội`} confirmLabel="Vẫn bắt đầu"
@@ -849,4 +852,12 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
   );
 }
 
+/** ChoiceButton's "off" look on the grey page: white, like the rows around it. */
+const OFF = { tonalBgIos: 'bg-white active:bg-black/10', tonalTextIos: 'text-black' };
+/** Konsta's Stepper gives its − and + no names. */
+const nameCourtStepper = (el: HTMLElement | null) => {
+  const [minus, plus] = el ? Array.from(el.querySelectorAll('[role=button]')) : [];
+  minus?.setAttribute('aria-label', 'Bớt sân');
+  plus?.setAttribute('aria-label', 'Thêm sân');
+};
 const toggle = (s: Set<string>, v: string) => { const n = new Set(s); if (n.has(v)) n.delete(v); else n.add(v); return n; };

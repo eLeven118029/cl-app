@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { DndContext, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { Badge, Chip, Link } from 'konsta/react';
 import { IconClose } from '@/components/Icons';
 import { place } from '@/lib/play';
 
@@ -56,17 +57,18 @@ export default function TeamsEditor({ people, teams, size, onChange, footer }: {
               className={`border-2 ${full ? 'bg-emerald-50 border-emerald-700/15' : 'bg-white border-dashed border-emerald-700/30'}`}>
               <div className="w-14 shrink-0">
                 <p className="text-[15px] font-semibold leading-tight">{label}</p>
-                <p className="text-[13px] text-black/60 tabular">{t.members.length}/{size}</p>
+                <Badge colors={{ bg: 'bg-black/[0.06]', text: 'text-black/60' }} className="tabular">{t.members.length}/{size}</Badge>
               </div>
               <div className={`flex-1 min-w-0 grid gap-2 ${size === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                {t.members.map((id) => <Chip key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} />)}
+                {t.members.map((id) => <Person key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} />)}
                 {Array.from({ length: Math.max(size - t.members.length, 0) }, (_, k) => (
                   <span key={k} className="h-12 rounded-xl border border-dashed border-emerald-800/30 text-[15px] text-black/60 grid place-items-center">Trống</span>
                 ))}
               </div>
               {!t.members.length && (
-                <button type="button" aria-label={`Bỏ ${label}`} onClick={(e) => { e.stopPropagation(); onChange(teams.filter((_, j) => j !== i)); }}
-                  className="w-11 h-11 -mr-1 shrink-0 grid place-items-center rounded-full text-black/60 active:bg-black/5"><IconClose className="w-5 h-5" /></button>
+                <Link iconOnly component="button" type="button" aria-label={`Bỏ ${label}`} colors={{ textIos: 'text-black/60', textMaterial: 'text-black/60' }}
+                  onClick={(e: React.MouseEvent) => { e.stopPropagation(); onChange(teams.filter((_, j) => j !== i)); }}
+                  className="w-11 h-11 -mr-1 shrink-0"><IconClose className="w-5 h-5" /></Link>
               )}
             </Zone>
           );
@@ -77,7 +79,7 @@ export default function TeamsEditor({ people, teams, size, onChange, footer }: {
         <Zone id="pool" onTap={() => tapTarget(null)} active={!!sel && placed.has(sel)} label="Chưa vào đội" className="bg-white flex-col !items-stretch">
           <p className="text-[13px] font-semibold text-black/60">Chưa vào đội ({pool.length})</p>
           <div className="flex flex-wrap gap-2">
-            {pool.length ? pool.map((id) => <Chip key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} pill />)
+            {pool.length ? pool.map((id) => <Person key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} pill />)
               : <span className="text-[15px] text-black/60">Mọi người đã có đội</span>}
           </div>
         </Zone>
@@ -100,17 +102,16 @@ function Zone({ id, label, children, onTap, active, full, className }: {
   );
 }
 
-function Chip({ id, name, selected, onTap, pill }: { id: string; name: string; selected: boolean; onTap: () => void; pill?: boolean }) {
+function Person({ id, name, selected, onTap, pill }: { id: string; name: string; selected: boolean; onTap: () => void; pill?: boolean }) {
   const drag = useDraggable({ id });
   const drop = useDroppable({ id: `p:${id}` });
   const style = drag.transform ? { transform: `translate(${drag.transform.x}px, ${drag.transform.y}px)`, zIndex: 30, position: 'relative' as const } : undefined;
   return (
-    <button ref={(n) => { drag.setNodeRef(n); drop.setNodeRef(n); }} type="button" style={style} {...drag.listeners} {...drag.attributes}
-      aria-pressed={selected} onClick={(e) => { e.stopPropagation(); onTap(); }}
-      className={`h-12 min-w-0 max-w-full ${pill ? 'rounded-full px-4' : 'rounded-xl px-3'} text-[15px] font-medium truncate touch-manipulation select-none transition-shadow
-        ${selected ? 'bg-primary text-white shadow-lg' : drop.isOver ? 'bg-primary/20 text-black' : 'bg-[#f2f2f7] text-black'}
-        ${drag.isDragging ? 'shadow-xl opacity-90' : ''}`}>
-      {name}
-    </button>
+    <Chip component="button" {...{ type: 'button' }} ref={(n: HTMLElement | null) => { drag.setNodeRef(n); drop.setNodeRef(n); }} style={style} {...drag.listeners} {...drag.attributes}
+      aria-pressed={selected} onClick={(e: React.MouseEvent) => { e.stopPropagation(); onTap(); }}
+      colors={{ fillBgIos: selected ? 'bg-primary shadow-lg' : drop.isOver ? 'bg-primary/20' : 'bg-[#f2f2f7]', fillTextIos: selected ? 'text-white' : 'text-black' }}
+      className={`!h-12 min-w-0 max-w-full ${pill ? '!px-4' : '!rounded-xl'} !text-[15px] font-medium touch-manipulation select-none transition-shadow ${drag.isDragging ? 'shadow-xl opacity-90' : ''}`}>
+      <span className="min-w-0 truncate">{name}</span>
+    </Chip>
   );
 }

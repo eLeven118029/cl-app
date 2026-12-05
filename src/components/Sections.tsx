@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BlockFooter, BlockHeader, BlockTitle, Button, Dialog, DialogButton, Link, List, ListButton, ListItem, Navbar, Sheet } from 'konsta/react';
+import { Block, BlockFooter, BlockHeader, BlockTitle, Button, Dialog, DialogButton, Link, List, ListButton, ListItem, Navbar, Sheet } from 'konsta/react';
 import { TIME_OPTIONS } from '@/lib/format';
 
 /** Section header: Konsta's medium BlockTitle, with an optional action on the right. */
@@ -157,5 +157,5 @@ export function EmptyState({ icon, title, text, action }: {
 
 /** Shown on a screen the AI assistant opened with fields filled in: nothing is saved until the user taps the button. */
 export const AiNote = ({ verb }: { verb: string }) => (
-  <p className="mx-4 mt-3 rounded-xl bg-primary/10 px-4 py-2.5 text-[15px]">Trợ lý đã điền sẵn. Kiểm tra lại rồi bấm <b>{verb}</b>.</p>
+  <Block strong inset colors={{ strongBgIos: 'bg-primary/10', strongBgMaterial: 'bg-primary/10' }} className="!my-3 !py-2.5 text-[15px]">Trợ lý đã điền sẵn. Kiểm tra lại rồi bấm <b>{verb}</b>.</Block>
 );

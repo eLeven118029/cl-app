@@ -3,8 +3,8 @@
 import { courtPrice, fmt, type PriceSlot } from '@/lib/money';
 import { fromHHMM, parseK, toHHMM } from '@/lib/format';
 import { IconTrash } from './Icons';
-import { List, ListButton } from 'konsta/react';
-import { TimeSelect } from './Sections';
+import { Block, List, ListButton } from 'konsta/react';
+import { ChoiceButton, IconButton, TimeSelect } from './Sections';
 
 /** price: typed by the host (in thousands) when the venue's table has no price for that time, or no venue is set. */
 export type CourtDraft = { id?: string; label: string; start: string; end: string; price?: string };
@@ -27,18 +27,18 @@ export default function CourtsEditor({ courts, onChange, slots, defaultTime }: {
     const last = courts.at(-1);
     onChange([...courts, { label: `Sân ${courts.length + 1}`, start: last?.start ?? defaultTime?.start ?? '19:00', end: last?.end ?? defaultTime?.end ?? '21:00', price: last?.price }]);
   };
+  // Each court is its own inset card (Konsta Block), so callers put this straight in the page, not in a padded box.
   return (
-    <div className="space-y-3">
+    <>
       {courts.map((c, i) => {
         const fromTable = courtPrice(slots, fromHHMM(c.start), fromHHMM(c.end));
         const price = draftPrice(slots, c);
         return (
-          <div key={i} className="space-y-3 rounded-2xl p-3 bg-white">
+          <Block key={i} strong inset className="!mt-0 !mb-3 !py-3 space-y-3 text-[17px]">
             <div className="flex items-center gap-2">
               <input aria-label="Tên sân" value={c.label} onChange={(e) => set(i, { label: e.target.value })} className="ios-field flex-1 font-semibold" />
               {fromTable !== null && <span className="text-[17px] tabular shrink-0">{fmt(fromTable)}</span>}
-              <button type="button" aria-label={`Xóa ${c.label}`} onClick={() => onChange(courts.filter((_, j) => j !== i))}
-                className="w-11 h-11 -mr-1 grid place-items-center text-red-600 active:opacity-40 shrink-0"><IconTrash className="w-5 h-5" /></button>
+              <IconButton danger label={`Xóa ${c.label}`} onClick={() => onChange(courts.filter((_, j) => j !== i))}><IconTrash /></IconButton>
             </div>
             <div className="flex items-center gap-2">
               <TimeSelect label="Bắt đầu" value={c.start} onChange={(v) => set(i, { start: v })} className="flex-1" />
@@ -46,19 +46,20 @@ export default function CourtsEditor({ courts, onChange, slots, defaultTime }: {
               <TimeSelect label="Kết thúc" value={c.end} onChange={(v) => set(i, { end: v })} className="flex-1" />
             </div>
             <div className="flex flex-wrap gap-2">
-              {QUICK.map((t) => (
-                <button type="button" key={t} onClick={() => set(i, { start: t, end: toHHMM(fromHHMM(t) + 120) })}
-                  className="h-8 px-3 rounded-full bg-black/[0.06] text-[15px] font-medium tabular active:bg-black/10">
-                  {t.slice(0, 2)}h–{toHHMM(fromHHMM(t) + 120).slice(0, 2)}h
-                </button>
-              ))}
+              {QUICK.map((t) => {
+                const end = toHHMM(fromHHMM(t) + 120);
+                return (
+                  <ChoiceButton key={t} inline on={c.start === t && c.end === end} className="px-3 tabular"
+                    onClick={() => set(i, { start: t, end })}>{t.slice(0, 2)}h–{end.slice(0, 2)}h</ChoiceButton>
+                );
+              })}
             </div>
             {fromHHMM(c.end) <= fromHHMM(c.start) ? (
               <p className="text-[15px] text-red-600">Giờ kết thúc phải sau giờ bắt đầu.</p>
             ) : defaultTime && (fromHHMM(c.start) < fromHHMM(defaultTime.start) || fromHHMM(c.end) > fromHHMM(defaultTime.end)) && (
-              <p className="rounded-xl bg-amber-100 px-3 py-2 text-[15px] text-amber-900">
+              <Block strong nested colors={{ strongBgIos: 'bg-amber-100', strongBgMaterial: 'bg-amber-100' }} className="rounded-xl !px-3 !py-2 text-[15px] text-amber-900">
                 Giờ sân lệch giờ chơi ({defaultTime.start}–{defaultTime.end}). Kiểm tra lại nếu đặt nhầm.
-              </p>
+              </Block>
             )}
             {fromTable === null && (
               <label className="flex items-center gap-2 text-[15px]">
@@ -69,10 +70,10 @@ export default function CourtsEditor({ courts, onChange, slots, defaultTime }: {
               </label>
             )}
             {fromTable === null && !!price && <p className="text-[15px] text-black/60 tabular text-right">= {fmt(price)}</p>}
-          </div>
+          </Block>
         );
       })}
-      <List strong inset className="!m-0"><ListButton onClick={add}>Thêm sân</ListButton></List>
-    </div>
+      <List strong inset className="!mt-0 !mb-4"><ListButton onClick={add}>Thêm sân</ListButton></List>
+    </>
   );
 }

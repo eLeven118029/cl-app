@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
 import { useRouter } from 'next/navigation';
-import { Block, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
+import { Block, Button, Checkbox, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
 import { AppSheet, Avatar, Confirm, DangerRow, IconButton, SectionTitle, SheetAction } from '@/components/Sections';
 import { canHost, useApp } from '@/lib/app-context';
@@ -18,7 +18,7 @@ import TeamSwitcher from '@/components/TeamSwitcher';
 import TeamEdit from '@/components/TeamEdit';
 import TeamExit from '@/components/TeamExit';
 import Suggestions from '@/components/Suggestions';
-import { IconCheck, IconMap, IconPencil, IconPersonPlus, IconPlus } from '@/components/Icons';
+import { IconMap, IconPencil, IconPersonPlus, IconPlus } from '@/components/Icons';
 
 const ROLE: Record<Role, string> = { admin: 'Quản trị', host: 'Tạo buổi', member: 'Thành viên' };
 
@@ -64,9 +64,7 @@ export default function TeamPage() {
           <List strong inset dividers className="!mt-0">
             {steps.map((s) => (
               <ListItem key={s.href} link={!s.done} chevron={!s.done} strongTitle={false} onClick={s.done ? undefined : () => router.push(s.href)}
-                media={<span className={`w-[22px] h-[22px] rounded-full grid place-items-center ${s.done ? 'bg-primary text-white' : 'border-2 border-black/20'}`}>
-                  {s.done && <IconCheck className="w-3.5 h-3.5" />}
-                </span>}
+                media={<Checkbox component="span" checked={s.done} readOnly aria-hidden />}
                 title={<span className={s.done ? 'text-black/60 line-through' : ''}>{s.label}</span>} />
             ))}
           </List>
@@ -76,7 +74,7 @@ export default function TeamPage() {
       {isAdmin && <Suggestions teamId={teamId} onAdded={() => { venues.reload(); shuttles.reload(); }} />}
 
       <Block>
-        <Segmented strong>
+        <Segmented strong rounded>
           <SegmentedButton active={tab === 'members'} onClick={() => setTab('members')}>Thành viên</SegmentedButton>
           <SegmentedButton active={tab === 'courts'} onClick={() => setTab('courts')}>Sân và cầu</SegmentedButton>
         </Segmented>
@@ -110,7 +108,7 @@ export default function TeamPage() {
           <SectionTitle action={isAdmin && <IconButton label="Thêm địa điểm" onClick={() => router.push('/team/san/moi')}><IconPlus /></IconButton>}>Địa điểm</SectionTitle>
           {venues.data?.length === 0 && <p className="px-4 text-[15px] text-black/60">{isAdmin ? 'Thêm sân quen của team để tạo buổi nhanh.' : 'Quản trị chưa thêm sân nào.'}</p>}
           {venues.data?.map((v) => (
-            <div key={v.id} className="mx-4 mb-3 rounded-xl bg-white px-4 pt-3">
+            <Block key={v.id} strong inset className="!mt-0 !mb-3 !pt-3 !pb-0">
               <div className="flex items-start gap-2">
                 <p className="flex-1 min-w-0 text-[17px] font-semibold">{v.name}</p>
                 {isAdmin && <IconButton label={`Sửa ${v.name}`} onClick={() => router.push(`/team/san/${v.id}`)}><IconPencil /></IconButton>}
@@ -124,11 +122,11 @@ export default function TeamPage() {
                 </tbody>
               </table>
               <div className="mt-1 flex -mx-2 border-t border-black/8">
-                <a href={mapsLink(v)} target="_blank" rel="noreferrer" className="h-11 px-2 inline-flex items-center gap-1 text-primary text-[15px] font-medium active:opacity-40">
+                <Button clear inline rounded href={mapsLink(v)} {...{ target: '_blank', rel: 'noreferrer' }} className="!h-11 px-2 gap-1">
                   <IconMap className="w-4 h-4" /> Chỉ đường
-                </a>
+                </Button>
               </div>
-            </div>
+            </Block>
           ))}
 
           <SectionTitle action={isAdmin && <IconButton label="Thêm loại cầu" onClick={() => router.push('/team/cau/moi')}><IconPlus /></IconButton>}>Loại cầu</SectionTitle>
@@ -189,7 +187,7 @@ function MemberSheet({ member, self, teamId, onClose, onSaved }: {
         </List>
         <SectionTitle>Quyền</SectionTitle>
         <Block className="!mt-0">
-          <Segmented strong>
+          <Segmented strong rounded>
             {(['member', 'host', 'admin'] as Role[]).map((r) => (
               <SegmentedButton key={r} active={role === r} onClick={() => setRole(r)} disabled={member?.user_id === self && r !== 'admin'}>{ROLE[r]}</SegmentedButton>
             ))}

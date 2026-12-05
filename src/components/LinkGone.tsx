@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { Button } from 'konsta/react';
 import { IconLinkOff } from './Icons';
 
 /** Full screen for a link that was revoked, or a page that does not exist. */
@@ -9,7 +12,7 @@ export default function LinkGone({ revoked, expired }: { revoked?: boolean; expi
       <h1 className="text-[22px] font-bold">{expired ? 'Link này đã hết hạn' : revoked ? 'Link này đã bị hủy' : 'Không tìm thấy trang'}</h1>
       <p className="text-[15px] text-black/60">{expired ? 'Link này chỉ dùng được trong thời hạn người gửi đặt. Nhắn họ xin link mới nhé.' : revoked ? 'Người gửi đã hủy link này. Nhắn họ xin link mới nhé.' : 'Link có thể bị gõ sai hoặc đã bị xóa.'}</p>
       {/* A guest from a chat app has no account: "open CL" would only lead to a sign-in wall. */}
-      {!revoked && !expired && <Link href="/" className="mt-4 h-11 px-6 rounded-full bg-primary text-white text-[17px] font-semibold grid place-items-center active:opacity-70">Về trang chủ CL</Link>}
+      {!revoked && !expired && <Button large rounded inline component={Link} href="/" className="mt-4 !px-6">Về trang chủ CL</Button>}
     </div>
   );
 }

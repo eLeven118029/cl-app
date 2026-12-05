@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { HomeCard } from '@/components/Push';
 import NavListItem from '@/components/NavListItem';
-import { Actions, ActionsButton, ActionsGroup, Block, Button, List, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
+import { Actions, ActionsButton, ActionsGroup, Block, Button, List, ListInput, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
-import { EmptyState, SectionTitle } from '@/components/Sections';
+import { Count, EmptyState, SectionTitle } from '@/components/Sections';
 import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';
@@ -84,7 +84,7 @@ export default function SessionsPage() {
         right={host ? <GlassButton onClick={() => setNewOpen(true)} label="Tạo mới"><IconPlus /></GlassButton> : undefined}
       />
       <Block>
-        <Segmented strong>
+        <Segmented strong rounded>
           <SegmentedButton active={tab === 'sessions'} onClick={() => setTab('sessions')}>Buổi chơi</SegmentedButton>
           <SegmentedButton active={tab === 'polls'} onClick={() => setTab('polls')}>Vote lịch</SegmentedButton>
         </Segmented>
@@ -125,27 +125,26 @@ export default function SessionsPage() {
           )}
           {past.length > 0 && (
             <>
-              <button type="button" onClick={() => setShowPast(!showPast)} aria-expanded={showPast}
-                className="mt-7 mb-2 px-4 w-full h-11 flex items-center gap-1.5 active:opacity-50">
+              <Button clear rounded onClick={() => setShowPast(!showPast)} aria-expanded={showPast}
+                colors={{ textIos: 'text-black', textMaterial: 'text-black', clearBgIos: 'active:bg-black/5' }}
+                className="!mt-7 !mb-2 !h-11 !px-4 !justify-start gap-1.5 !font-normal">
                 <span className="text-[20px] font-bold tracking-tight">Đã chơi</span>
-                <span className="text-[17px] text-black/60 tabular">{past.length}</span>
+                <Count n={past.length} />
                 <IconChevron className={`w-5 h-5 text-black/60 transition-transform ${showPast ? 'rotate-90' : ''}`} />
-              </button>
+              </Button>
               {showPast && (
                 <>
                   <Block className="!my-0">
-                    <Segmented strong>
+                    <Segmented strong rounded>
                       {([['week', '7 ngày'], ['month', '30 ngày'], ['day', 'Theo ngày'], ['all', 'Tất cả']] as const).map(([k, label]) => (
                         <SegmentedButton key={k} active={range === k} onClick={() => setRange(k)}>{label}</SegmentedButton>
                       ))}
                     </Segmented>
                   </Block>
                   {range === 'day' && (
-                    <label className="mx-4 mt-2 flex items-center justify-between rounded-2xl bg-white px-4 h-12">
-                      <span className="text-[17px]">Ngày</span>
-                      <input type="date" aria-label="Chọn ngày" value={day} max={today} onChange={(e) => setDay(e.target.value || today)}
-                        className="text-[17px] text-primary bg-transparent tabular" />
-                    </label>
+                    <List strong inset className="!mt-2 !mb-0">
+                      <ListInput type="date" label="Ngày" value={day} max={today} onChange={(e) => setDay(e.target.value || today)} inputClassName="tabular" />
+                    </List>
                   )}
                   {shown.length
                     ? <List strong inset dividers className="!mt-2">{shown.map((s) => <SessionItem key={s.id} s={s} />)}</List>

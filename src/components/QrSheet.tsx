@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Button } from 'konsta/react';
+import { Block, Button, Chip, List, ListItem } from 'konsta/react';
 import { BANKS, asciiNote, vietqr } from '@/lib/vietqr';
 import { fmt } from '@/lib/money';
 import { useApp } from '@/lib/app-context';
@@ -44,20 +44,24 @@ function Row({ label, value, copy }: { label: string; value: string; copy?: stri
     try { await navigator.clipboard.writeText(copy!); setDone(true); setTimeout(() => setDone(false), 1500); } catch {}
   };
   return (
-    <div className="flex items-center gap-3 min-h-11 py-1">
-      <span className="text-black/60 shrink-0">{label}</span>
-      <span className="flex-1 min-w-0 text-right tabular break-words">{value}</span>
-      <span className="w-11 shrink-0 flex justify-end">
-        {copy && (
-          <button type="button" onClick={onCopy} aria-label={`Chép ${label.toLowerCase()}`}
-            className="w-11 h-11 -mr-2 grid place-items-center active:opacity-40">
-            <span className={`h-7 min-w-7 px-1.5 rounded-full grid place-items-center text-[13px] font-semibold ${done ? 'bg-green-600/12 text-green-800' : 'bg-primary/12 text-primary'}`}>
-              {done ? 'Đã chép' : <IconCopy className="w-4 h-4" />}
-            </span>
-          </button>
-        )}
-      </span>
-    </div>
+    <ListItem strongTitle={false} titleFontSizeIos="text-[15px]" titleFontSizeMaterial="text-[15px]" innerClassName="!py-1"
+      titleWrapClassName="min-h-11 gap-3 [&>:last-child]:!shrink [&>:last-child]:min-w-0"
+      title={<span className="text-black/60 whitespace-nowrap">{label}</span>}
+      after={<>
+        <span className="min-w-0 text-right text-black tabular break-words">{value}</span>
+        <span className="w-11 shrink-0 flex justify-end">
+          {copy && (
+            <button type="button" onClick={onCopy} aria-label={`Chép ${label.toLowerCase()}`}
+              className="w-11 h-11 -mr-2 grid place-items-center active:opacity-40">
+              <Chip component="span" className="min-w-7 !px-1.5 text-[13px] font-semibold"
+                colors={done ? { fillBgIos: 'bg-green-600/12', fillTextIos: 'text-green-800', fillBgMaterial: 'bg-green-600/12', fillTextMaterial: 'text-green-800' }
+                  : { fillBgIos: 'bg-primary/12', fillTextIos: 'text-primary', fillBgMaterial: 'bg-primary/12', fillTextMaterial: 'text-primary' }}>
+                {done ? 'Đã chép' : <IconCopy className="w-4 h-4" />}
+              </Chip>
+            </button>
+          )}
+        </span>
+      </>} />
   );
 }
 
@@ -74,11 +78,11 @@ export default function QrSheet({ opened, onClose, amount, note, bank, status = 
 
   return (
     <AppSheet opened={opened} onClose={onClose} title="Chuyển khoản" cancelLabel="Đóng">
-      <div className="px-4 pb-2">
-        <p className="mt-2 text-center text-[15px] text-black/60">{payer ? `${payer} chuyển cho ${bank.hostName}` : `Chuyển cho ${bank.hostName}`}</p>
-        <p className="text-center text-[34px] leading-tight font-bold tabular">{fmt(amount)}</p>
+      <div className="pb-2">
+        <p className="mt-2 px-4 text-center text-[15px] text-black/60">{payer ? `${payer} chuyển cho ${bank.hostName}` : `Chuyển cho ${bank.hostName}`}</p>
+        <p className="px-4 text-center text-[34px] leading-tight font-bold tabular">{fmt(amount)}</p>
         {user?.is_anonymous && (
-          <p className="mt-2 rounded-xl bg-amber-100 px-3 py-2 text-[13px] text-amber-900">Bản demo: đây là tài khoản thật để thử quét mã. Chuyển là mất tiền thật.</p>
+          <Block strong inset colors={{ strongBgIos: 'bg-amber-100', strongBgMaterial: 'bg-amber-100' }} className="!mt-2 !mb-0 !py-2 text-[13px] text-amber-900">Bản demo: đây là tài khoản thật để thử quét mã. Chuyển là mất tiền thật.</Block>
         )}
         {ok ? (
           <>
@@ -87,29 +91,30 @@ export default function QrSheet({ opened, onClose, amount, note, bank, status = 
               {img && <img src={img} alt="Mã VietQR" className="w-full h-full" />}
             </div>
             <div className="text-center">
-              <button type="button" disabled={!img} onClick={() => saveImage(img)}
-                className="mt-2 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-primary/12 text-[15px] font-semibold text-primary active:opacity-60 disabled:opacity-40">
+              <Button rounded tonal inline disabled={!img} onClick={() => saveImage(img)} className="mt-2 !h-11 px-5 gap-1.5 font-semibold">
                 <IconDownload className="w-4 h-4" />Lưu ảnh QR
-              </button>
+              </Button>
             </div>
-            <div className="mt-3 rounded-xl bg-white px-4 text-[15px] divide-y divide-black/8">
+            <List strong inset dividers className="!mt-3 !mb-0">
               <Row label="Ngân hàng" value={BANKS.find((b) => b[0] === bank.bin)?.[1] ?? ''} />
               <Row label="Số tài khoản" value={bank.acc!} copy={bank.acc!} />
               {bank.holder && <Row label="Chủ tài khoản" value={bank.holder} />}
               <Row label="Số tiền" value={fmt(amount)} copy={String(amount)} />
               <Row label="Nội dung" value={asciiNote(note)} copy={asciiNote(note)} />
-            </div>
-            <p className="mt-3 px-4 text-[13px] leading-snug text-black/60">Trả bằng chính điện thoại này: lưu ảnh QR rồi mở app ngân hàng, chọn quét mã từ ảnh. Hoặc chép số tài khoản, số tiền, nội dung để dán vào.</p>
+            </List>
+            <p className="mt-3 px-8 text-[13px] leading-snug text-black/60">Trả bằng chính điện thoại này: lưu ảnh QR rồi mở app ngân hàng, chọn quét mã từ ảnh. Hoặc chép số tài khoản, số tiền, nội dung để dán vào.</p>
             {onClaim && status === 'none' && (
-              <Button large rounded className="mt-4" disabled={busy} onClick={async () => { setBusy(true); await onClaim(); setBusy(false); }}>
-                {claimLabel}
-              </Button>
+              <Block className="!mt-4 !mb-0">
+                <Button large rounded disabled={busy} onClick={async () => { setBusy(true); await onClaim(); setBusy(false); }}>
+                  {claimLabel}
+                </Button>
+              </Block>
             )}
             {status === 'claimed' && <p className="mt-4 text-center font-medium text-amber-800">Đã báo chuyển, chờ host xác nhận</p>}
             {status === 'confirmed' && <p className="mt-4 text-center font-medium text-green-800">Host đã xác nhận</p>}
           </>
         ) : (
-          <p className="mt-4 text-center text-[15px] text-black/60">Host chưa nhập tài khoản ngân hàng nên chưa tạo được mã QR. Nhắn host nhé.</p>
+          <p className="mt-4 px-4 text-center text-[15px] text-black/60">Host chưa nhập tài khoản ngân hàng nên chưa tạo được mã QR. Nhắn host nhé.</p>
         )}
       </div>
     </AppSheet>

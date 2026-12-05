@@ -74,7 +74,7 @@ export default function InvitePage({ next: rawNext }: { next?: string }) {
       {err && <p role="alert" className="px-8 text-red-600 text-[15px] text-center">{err}</p>}
       {inApp ? <InAppBrowserNotice /> : <Block><Button large rounded onClick={signIn}>Tiếp tục với Google</Button><GoogleNote className="mt-2" /></Block>}
       {next && (
-        <button type="button" onClick={() => router.push(next)} className="mx-auto h-11 px-4 text-[17px] text-primary active:opacity-50">Để sau, quay lại {next.startsWith('/v/') ? 'vote' : 'buổi chơi'}</button>
+        <Button clear inline rounded onClick={() => router.push(next)} className="mx-auto !h-11 px-4 text-[17px]">Để sau, quay lại {next.startsWith('/v/') ? 'vote' : 'buổi chơi'}</Button>
       )}
     </Page>
   );

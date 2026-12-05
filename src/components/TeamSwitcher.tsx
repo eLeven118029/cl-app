@@ -2,18 +2,18 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { List, ListItem } from 'konsta/react';
+import { Link, List, ListItem } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
 import { IconCheck, IconUpDown } from './Icons';
 import { ActionRow, AppSheet } from './Sections';
 import { shuttleImg } from '@/lib/venue';
 
 /** Team photo, or its first letter on green. */
-export function TeamTile({ team, size = 'w-8 h-8' }: { team?: { name: string; avatar_path?: string | null } | null; size?: string }) {
+export function TeamTile({ team, size = 'w-8 h-8', text = 'text-[15px]' }: { team?: { name: string; avatar_path?: string | null } | null; size?: string; text?: string }) {
   const src = shuttleImg(team?.avatar_path ?? null);
   return src
     ? <img src={src} alt="" className={`${size} shrink-0 rounded-full object-cover`} />
-    : <span className={`${size} shrink-0 rounded-full bg-primary text-white grid place-items-center text-[15px] font-semibold`}>
+    : <span className={`${size} shrink-0 rounded-full bg-primary text-white grid place-items-center ${text} font-semibold`}>
         {(team?.name ?? '?').trim().charAt(0).toUpperCase()}
       </span>;
 }
@@ -27,12 +27,12 @@ export default function TeamSwitcher() {
   return (
     <>
       {/* Like the account switcher at the top-left of iOS 27 apps: tile + up/down chevrons. */}
-      <button onClick={() => setOpen(true)} aria-label={`Đổi team, đang xem ${team?.name ?? ''}`}
-        className="inline-flex items-center gap-2 h-11 pl-1.5 pr-3 max-w-[60vw] active:opacity-50">
+      <Link component="button" type="button" onClick={() => setOpen(true)} aria-label={`Đổi team, đang xem ${team?.name ?? ''}`}
+        colors={{ textIos: 'text-black', textMaterial: 'text-black' }} className="!gap-2 h-11 pl-1.5 pr-3 max-w-[60vw]">
         <TeamTile team={team} />
         <span className="font-semibold text-[15px] truncate">{team?.name ?? 'Chọn team'}</span>
         <IconUpDown className="w-4 h-4 shrink-0 text-black/60" />
-      </button>
+      </Link>
       {/* AppSheet renders at app level, not inside the navbar title, or the navbar squeezes it. */}
       <AppSheet opened={open} onClose={() => setOpen(false)} title="Team của bạn">
         <List strong inset dividers>

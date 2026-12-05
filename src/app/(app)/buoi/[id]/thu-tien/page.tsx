@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
 import { useParams, useRouter } from 'next/navigation';
-import { Actions, ActionsButton, ActionsGroup, ActionsLabel, Block, Button, List, ListItem, Navbar, Page, Preloader } from 'konsta/react';
+import { Actions, ActionsButton, ActionsGroup, ActionsLabel, Block, Button, List, ListItem, Navbar, Page, Preloader, Progressbar } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
 import { Avatar, ChoiceButton, Confirm, Count, SectionTitle } from '@/components/Sections';
 import QrSheet from '@/components/QrSheet';
@@ -84,38 +84,29 @@ export default function Collect() {
       <PullToRefresh onRefresh={reload} />
       <Navbar transparent title="Thu tiền" left={<BackButton onClick={back} />} />
 
-      <div className="mx-4 mt-2 rounded-2xl bg-white p-4">
+      <Block strong inset className="!mt-2 !mb-0">
         <p className="text-[15px] text-black/60">{d.session.title} · {fmtDay(d.session.play_date)}</p>
         {same ? <p className="text-[34px] leading-tight font-bold tabular">{fmt(per)}<span className="text-[17px] font-normal text-black/60">/người</span></p>
           : <><p className="text-[34px] leading-tight font-bold tabular"><span className="text-[17px] font-normal text-black/60">Cần thu </span>{fmt(sum)}</p>
             <p className="text-[15px] text-black/60 tabular">Có người bao: từ {fmt(Math.min(...totals))} đến {fmt(Math.max(...totals))}/người</p></>}
-        <div className="mt-3 h-2 rounded-full bg-black/6 overflow-hidden">
-          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(done.length / Math.max(people.length, 1)) * 100}%` }} />
-        </div>
+        <Progressbar className="mt-3" progress={done.length / Math.max(people.length, 1)} />
         <p className="mt-1.5 text-[15px] font-medium tabular">{done.length}/{people.length} người đã trả</p>
         {unpaid.some((r) => rest(r) > 0) && <Button large rounded tonal className="mt-3" onClick={remind}>Nhắc trả tiền</Button>}
-      </div>
+      </Block>
 
       {waiting.length > 0 && (
         <>
           <SectionTitle action={<Count n={waiting.length} />}>Chờ xác nhận</SectionTitle>
           <List strong inset dividers className="!mt-0">
             {waiting.map((r) => claimedOf(r).map((p) => (
-              <li key={p.id} className="px-4 py-3">
-                <div className="flex items-center gap-3">
-                  {avatar(r)}
-                  <div className="min-w-0">
-                    <p className="text-[17px] truncate">{name(r)}</p>
-                    <p className="text-[15px] text-black/60 tabular">Báo đã chuyển {fmt(p.amount)}{p.kind === 'prepay' ? ' (trả trước)' : ''}</p>
-                  </div>
-                </div>
-                {canManage && (
+              <ListItem key={p.id} media={avatar(r)} mediaClassName="self-start" strongTitle={false} title={name(r)}
+                subtitle={<span className="text-black/60 tabular">Báo đã chuyển {fmt(p.amount)}{p.kind === 'prepay' ? ' (trả trước)' : ''}</span>}
+                innerChildren={canManage && (
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <ChoiceButton onClick={() => setRejectAsk({ p, r })}>Chưa nhận</ChoiceButton>
                     <ChoiceButton on onClick={() => confirm(p, r)}>Đã nhận</ChoiceButton>
                   </div>
-                )}
-              </li>
+                )} />
             )))}
           </List>
         </>

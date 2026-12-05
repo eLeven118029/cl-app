@@ -1,8 +1,8 @@
 'use client';
 
-import { Button, List } from 'konsta/react';
-import { ChoiceButton, TimeSelect } from '@/components/Sections';
-import { IconCheck, IconTrash } from '@/components/Icons';
+import { Button, Checkbox, List } from 'konsta/react';
+import { ChoiceButton, IconButton, TimeSelect } from '@/components/Sections';
+import { IconPlus, IconTrash } from '@/components/Icons';
 import { fmtDate, fromHHMM, PARTS, toHHMM } from '@/lib/format';
 
 type Time = { start: string; end: string };
@@ -54,9 +54,7 @@ export default function PollDayPicker({ value, onChange, taken }: { value: PollP
         return (
           <li key={d} className="px-4 [&:not(:first-child)]:border-t border-black/10">
             <button type="button" onClick={() => toggleDay(d)} aria-pressed={!!s} className="w-full min-h-11 py-2.5 flex items-center gap-3 text-left active:opacity-60">
-              <span className={`w-6 h-6 shrink-0 rounded-full grid place-items-center ${s ? 'bg-primary text-white' : 'border-[1.5px] border-black/25'}`}>
-                {s && <IconCheck className="w-4 h-4" />}
-              </span>
+              <Checkbox component="span" checked={!!s} readOnly aria-hidden className="shrink-0" />
               <span className="min-w-0">
                 <span className="block text-[17px]">{i === 0 ? 'Hôm nay · ' : i === 1 ? 'Ngày mai · ' : ''}{fmtDate(d)}</span>
                 {taken?.[d] && <span className="block text-[13px] text-black/60">Đã có: {taken[d].join(', ')}</span>}
@@ -80,13 +78,13 @@ export default function PollDayPicker({ value, onChange, taken }: { value: PollP
                       <TimeSelect label={`Giờ bắt đầu ${i + 1}, ${fmtDate(d)}`} value={t.start} onChange={(v) => put({ ...t, start: v })} className="flex-1 h-11" />
                       <span className="text-black/60">–</span>
                       <TimeSelect label={`Giờ kết thúc ${i + 1}, ${fmtDate(d)}`} value={t.end} onChange={(v) => put({ ...t, end: v })} className={`flex-1 h-11 ${bad ? '!text-red-700' : ''}`} />
-                      <button type="button" aria-label={`Bỏ giờ ${i + 1}, ${fmtDate(d)}`} onClick={() => set(d, { ...s, times: s.times.filter((_, j) => j !== i) })} className="w-11 h-11 -mr-2 grid place-items-center text-red-600 active:opacity-40"><IconTrash className="w-[22px] h-[22px]" /></button>
+                      <IconButton danger label={`Bỏ giờ ${i + 1}, ${fmtDate(d)}`} onClick={() => set(d, { ...s, times: s.times.filter((_, j) => j !== i) })}><IconTrash /></IconButton>
                     </div>
                     {bad && <p className="pt-1 text-[13px] text-red-700">Giờ kết thúc phải sau giờ bắt đầu.</p>}
                     </div>
                   );
                 })}
-                <Button clear inline rounded className="!h-11 -ml-2 px-2" onClick={() => addTime(d, s)}>+ Giờ cụ thể</Button>
+                <Button clear inline rounded className="!h-11 -ml-2 px-2 gap-1" onClick={() => addTime(d, s)}><IconPlus className="w-5 h-5" />Giờ cụ thể</Button>
               </div>
             )}
           </li>

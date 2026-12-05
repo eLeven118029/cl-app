@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Confirm } from '@/components/Sections';
+import { Actions, ActionsButton, ActionsGroup, Button, Link } from 'konsta/react';
+import { Confirm, TopLayer } from '@/components/Sections';
 import { IconEllipsis } from '@/components/Icons';
 import { setWinner } from '@/lib/play';
 
@@ -57,6 +58,7 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
   };
   const askFinish = () => (s[0] === s[1] ? setErr('Tỉ số đang hòa. Chỉnh lại trước khi xong set.') : setAsk('finish'));
   const won = setWinner(s[0], s[1]);
+  const white = { textIos: 'text-white', textMaterial: 'text-white' };
   const lead = s[0] > s[1] ? teamA : teamB;
   const hi = Math.max(...s), lo = Math.min(...s);
 
@@ -70,30 +72,25 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
         {canScore && <span className="mt-[2cqh] text-[13px] text-white/60">Chạm để +1</span>}
       </button>
       {canScore && (
-        <button type="button" aria-label={`Bớt 1 điểm ${i ? teamB : teamA}`} onClick={() => add(i, -1)}
-          className={`absolute bottom-3 ${i ? 'right-3' : 'left-3'} w-14 h-14 rounded-full bg-white/15 text-[20px] font-semibold active:bg-white/30`}>−1</button>
+        <Button rounded inline aria-label={`Bớt 1 điểm ${i ? teamB : teamA}`} onClick={() => add(i, -1)}
+          colors={{ fillBgIos: 'bg-white/15 active:bg-white/30', fillTextIos: 'text-white' }}
+          className={`!absolute bottom-3 ${i ? 'right-3' : 'left-3'} !w-14 !h-14 !text-[20px] !font-semibold`}>−1</Button>
       )}
     </div>
   );
 
   return createPortal(
     <div className="fixed inset-0 z-50 bg-[#0b3d2e] text-white flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      <div className="relative grid grid-cols-[1fr_auto_1fr] items-center px-2 h-14 shrink-0">
-        <button type="button" onClick={onClose} className="justify-self-start h-11 px-3 text-[17px] active:opacity-50">Đóng</button>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center px-2 h-14 shrink-0">
+        <Link component="button" type="button" colors={white} onClick={onClose} className="justify-self-start h-11 px-3">Đóng</Link>
         <div className="text-center leading-tight">
           <p className="text-[17px] font-semibold">{court}</p>
           <p className="text-[13px] text-white/70">Đến 21 · tối đa 30</p>
         </div>
         {canScore ? (
-          <button type="button" aria-label="Thêm tuỳ chọn" aria-expanded={more} onClick={() => setMore(!more)}
-            className="justify-self-end w-11 h-11 rounded-full grid place-items-center active:bg-white/15"><IconEllipsis /></button>
+          <Link iconOnly component="button" type="button" colors={white} aria-label="Thêm tuỳ chọn" aria-expanded={more} onClick={() => setMore(true)}
+            className="justify-self-end w-11 h-11"><IconEllipsis /></Link>
         ) : <span />}
-        {more && <button type="button" aria-label="Đóng tuỳ chọn" onClick={() => setMore(false)} className="fixed inset-0 z-10 cursor-default" />}
-        {more && (
-          <div className="absolute right-2 top-12 z-20 w-48 rounded-xl bg-white text-black shadow-xl overflow-hidden">
-            <button type="button" onClick={() => { setMore(false); setAsk('reset'); }} className="w-full h-12 px-4 text-left text-[17px] text-red-600 active:bg-black/5">Về 0–0</button>
-          </div>
-        )}
       </div>
       <p className="portrait:block landscape:hidden pb-1 text-center text-[13px] text-white/70">Xoay ngang điện thoại để xem to hơn</p>
       <div className="flex-1 min-h-0 flex portrait:flex-col landscape:flex-row">
@@ -104,12 +101,24 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
       {canScore && (
         <div className="flex items-center gap-3 px-4 py-3 shrink-0">
           {won !== null && <p className="flex-1 text-[17px] font-semibold">{won ? teamB : teamA} thắng {hi}–{lo}</p>}
-          <button type="button" disabled={busy} onClick={askFinish}
-            className={`h-12 px-8 rounded-full text-[17px] font-semibold active:opacity-60 disabled:opacity-50 ${won !== null ? 'bg-amber-300 text-black' : 'flex-1 bg-white text-[#0b3d2e]'}`}>
+          <Button large rounded inline disabled={busy} onClick={askFinish} className={won !== null ? 'px-8' : 'flex-1'}
+            colors={{
+              fillBgIos: won !== null ? 'bg-amber-300 active:bg-amber-400' : 'bg-white active:bg-white/80',
+              fillTextIos: won !== null ? 'text-black' : 'text-[#0b3d2e]',
+              disabledBg: 'bg-white/20', disabledText: 'text-white/60',
+            }}>
             Xong set
-          </button>
+          </Button>
         </div>
       )}
+      <TopLayer>
+        <Actions opened={more} onBackdropClick={() => setMore(false)}>
+          <ActionsGroup>
+            <ActionsButton colors={{ textIos: 'text-red-600', textMaterial: 'text-red-600' }} onClick={() => { setMore(false); setAsk('reset'); }}>Về 0–0</ActionsButton>
+          </ActionsGroup>
+          <ActionsGroup><ActionsButton bold onClick={() => setMore(false)}>Hủy</ActionsButton></ActionsGroup>
+        </Actions>
+      </TopLayer>
       <Confirm opened={ask === 'reset'} onClose={() => setAsk(null)} danger title="Về 0–0?" text="Tỉ số set này về lại 0–0." confirmLabel="Về 0–0" onConfirm={() => set(0, 0)} />
       <Confirm opened={ask === 'finish'} onClose={() => setAsk(null)} title={`${lead} thắng ${hi}–${lo}?`} cancelLabel="Đánh tiếp" confirmLabel="Xong set"
         text={`${won === null ? 'Chưa đội nào đủ 21 điểm. ' : ''}Sân này sẽ gọi trận tiếp theo.`} onConfirm={finish} />

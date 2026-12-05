@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Block, Button, List, ListItem, Toggle } from 'konsta/react';
+import { Block, Button, Link as KLink, List, ListItem, Toggle } from 'konsta/react';
 import { AppSheet, FieldError, SectionTitle } from './Sections';
 import { AndroidSteps, InstallSteps, Steps } from './InstallSteps';
 import { disablePush, enablePush, pushState, type PushState } from '@/lib/push';
@@ -67,7 +67,7 @@ function UnblockSteps({ opened, onClose }: { opened: boolean; onClose: () => voi
 const INSTALL_LAST = <>đăng nhập lại, rồi bật <b>Thông báo</b> ở <b>Của tôi</b></>;
 
 const Link = ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) =>
-  <button type="button" onClick={onClick} className="h-11 -my-2 px-1 text-[17px] text-primary active:opacity-60">{children}</button>;
+  <KLink component="button" type="button" onClick={onClick} className="h-11 -my-2 px-1 text-[17px]">{children}</KLink>;
 
 /** "Ứng dụng" section on the Của tôi tab: install CL, turn notifications on. */
 export function AppSection() {

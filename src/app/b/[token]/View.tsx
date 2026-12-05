@@ -157,7 +157,7 @@ export default function GuestSession() {
       {est > 0 && !closed && <Footnote>Tạm tính tiền sân khoảng {fmt(est)}/người.</Footnote>}
 
       {mine && (
-        <div className="mx-4 mt-4 rounded-2xl bg-white p-4">
+        <Block strong inset className="!mt-4 !mb-0">
           <p className="text-[15px] text-black/60">{closed ? 'Phần của' : 'Bạn đã đăng ký là'}</p>
           <p className="text-[20px] font-semibold">{mine.name}</p>
           {closed && myRest > 0 && <p className="pt-2 text-[34px] leading-tight font-bold tabular">{fmt(myRest)}</p>}
@@ -173,10 +173,10 @@ export default function GuestSession() {
             </div>
           )}
           {closed && !p.me && (
-            <button type="button" onClick={() => { try { localStorage.removeItem(key); } catch {} setMyRegId(null); }}
-              className="mt-2 h-11 text-[15px] text-primary active:opacity-40">Không phải bạn? Chọn lại tên</button>
+            <Button clear inline rounded onClick={() => { try { localStorage.removeItem(key); } catch {} setMyRegId(null); }}
+              className="mt-2 -ms-2 !h-11 px-2 !font-normal">Không phải bạn? Chọn lại tên</Button>
           )}
-        </div>
+        </Block>
       )}
 
       <SectionTitle action={<Count n={p.regs.length} />}>Danh sách</SectionTitle>
@@ -201,7 +201,7 @@ export default function GuestSession() {
       {err && <p role="alert" className="mt-3 px-8 text-red-600 text-[15px] text-center">{err}</p>}
 
       {showSignUp && (
-        <div className="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20">
+        <div className="fixed left-4 right-4 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20">
           <Button large rounded onClick={() => setSignUp(true)}>Đăng ký chơi</Button>
         </div>
       )}
@@ -215,8 +215,8 @@ export default function GuestSession() {
           <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>
           <Button large rounded disabled={busy} onClick={register}>Đăng ký</Button>
           {!user && !isInAppBrowser() && (
-            <><Link href={`/login?next=${encodeURIComponent(`/b/${token}?dk=1`)}`}
-              className="flex h-11 items-center justify-center text-[17px] text-primary active:opacity-50">Tiếp tục với Google</Link><GoogleNote /></>
+            <><Button clear rounded component={Link} href={`/login?next=${encodeURIComponent(`/b/${token}?dk=1`)}`}
+              className="!h-11 !text-[17px] !font-normal">Tiếp tục với Google</Button><GoogleNote /></>
           )}
         </Block>
       </AppSheet>

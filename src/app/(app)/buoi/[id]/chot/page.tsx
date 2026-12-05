@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, Button, Glass, List, ListInput, ListItem, Navbar, Page, Preloader, Stepper, Toggle } from 'konsta/react';
+import { Block, Button, Checkbox, Glass, Link, List, ListInput, ListItem, Navbar, Page, Preloader, Stepper, Toggle } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
 import { ActionRow, AiNote, AppSheet, ChoiceButton, Confirm, FieldError, Footnote, IconButton, SectionTitle, SheetAction, TimeSelect } from '@/components/Sections';
-import { IconCheck, IconClose, IconPersonPlus, IconPlus } from '@/components/Icons';
+import { IconClose, IconPersonPlus, IconPlus } from '@/components/Icons';
 import { nameTakenMsg, parseNames } from '@/lib/names';
 import { takeDraft } from '@/lib/ai';
 import { useApp } from '@/lib/app-context';
@@ -21,16 +21,23 @@ import type { Shuttle } from '@/lib/types';
 /** isNew: typed here, not one of the team's shuttle types (admin may save it to the team, else admins get a suggestion). */
 type Line = { shuttle_id: string | null; name: string; tube_price: number; qty: string; image: string | null; isNew?: boolean };
 const field = 'ios-field tabular text-right';
-const chip = 'h-11 px-2 rounded-full bg-black/[0.06] text-[15px] font-medium whitespace-nowrap active:bg-black/10';
 /** 90 → "1 giờ 30 phút" */
 const dur = (m: number) => [Math.floor(m / 60) && `${Math.floor(m / 60)} giờ`, m % 60 && `${m % 60} phút`].filter(Boolean).join(' ');
 
 /** − 12 + : Konsta's large Stepper with a typeable number in the middle. */
 function QtyStepper({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   const n = Number(value) || 0;
+  const ref = useRef<HTMLElement>(null);
+  // Konsta renders − and + as bare <span role="button">: name them (and the number) for screen readers.
+  useEffect(() => {
+    const [minus, plus] = ref.current?.querySelectorAll('[role="button"]') ?? [];
+    minus?.setAttribute('aria-label', `Bớt ${label}`);
+    plus?.setAttribute('aria-label', `Thêm ${label}`);
+    ref.current?.querySelector('input')?.setAttribute('aria-label', `Số quả ${label}`);
+  }, [label]);
   return (
-    <Stepper large rounded outline input inputType="text" inputPlaceholder="0" value={value === '' ? undefined : n}
-      aria-label={`Số quả ${label}`}
+    <Stepper ref={ref} large rounded outline input inputType="text" inputPlaceholder="0" value={value === '' ? undefined : n}
+      colors={{ textIos: 'text-black', outlineBorderIos: 'border-black/10', outlineBgIos: 'bg-black/[0.04] active:bg-black/10' }}
       onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value.replace(/\D/g, ''))}
       onMinus={() => onChange(String(Math.max(0, n - 1)))} onPlus={() => onChange(String(n + 1))} />
   );
@@ -216,11 +223,11 @@ export default function CloseSession() {
             media={l.image ? <img src={l.image} alt="" className="w-10 h-10 rounded-lg object-cover" /> : undefined}
             // Konsta's title column does not shrink: cap it so a long name ends in "…" and the stepper stays on screen.
             title={<span className={`flex items-center gap-2 ${l.image ? 'max-w-[calc(100vw-280px)]' : 'max-w-[calc(100vw-224px)]'}`}><span className="truncate">{l.name}</span>
-              {l.isNew && <button type="button" aria-label={`Bỏ loại ${l.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))}
-                className="w-11 h-11 -my-3 shrink-0 grid place-items-center text-black/60 active:opacity-40"><IconClose className="w-5 h-5" /></button>}</span>}
+              {l.isNew && <Link iconOnly component="button" type="button" aria-label={`Bỏ loại ${l.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))}
+                colors={{ textIos: 'text-black/60', textMaterial: 'text-black/60' }} className="w-11 h-11 -my-3 shrink-0"><IconClose className="w-5 h-5" /></Link>}</span>}
             subtitle={<span className="flex items-center gap-3 tabular text-black/60">{fmt(l.tube_price)}/lốc
-              <button type="button" aria-label={`Thêm một lốc ${l.name}`} onClick={() => setLine(i, { qty: String((Number(l.qty) || 0) + 12) })}
-                className="h-11 -my-3 px-1 text-[15px] font-semibold text-primary active:opacity-60">+1 lốc</button></span>}
+              <Button clear inline rounded aria-label={`Thêm một lốc ${l.name}`} onClick={() => setLine(i, { qty: String((Number(l.qty) || 0) + 12) })}
+                className="!h-11 -my-3 !px-1 font-semibold">+1 lốc</Button></span>}
             after={<QtyStepper label={l.name} value={l.qty} onChange={(qty) => setLine(i, { qty })} />} />
         ))}
       </List>
@@ -228,12 +235,12 @@ export default function CloseSession() {
       {d.courts.length > 0 && (
         <>
           <SectionTitle>Tiền sân</SectionTitle>
-          <div className="mx-4 rounded-2xl bg-white divide-y divide-black/10 overflow-hidden">
+          <List strong inset className="!mt-0">
             {d.courts.map((c) => {
               const end = endOf(c);
               const delta = end - c.end_min;
               return (
-                <div key={c.id} className="px-4 py-3 space-y-3">
+                <li key={c.id}><div className="relative hairline-b ms-4 pe-4 py-3 space-y-3">
                   <div className="flex items-center gap-3">
                     <div className="flex-1 min-w-0">
                       <p className="text-[17px] font-semibold truncate">{c.label}</p>
@@ -250,10 +257,10 @@ export default function CloseSession() {
                     <ChoiceButton onClick={() => setEnd(c, end + 30)}>+30 phút</ChoiceButton>
                     <ChoiceButton onClick={() => setEnd(c, end + 60)}>+1 giờ</ChoiceButton>
                     {/* Native time wheel under a chip that reads "Đến 21:30" */}
-                    <span className={`${chip} relative grid place-items-center tabular`}>
+                    <ChoiceButton component="div" className="tabular whitespace-nowrap">
                       Đến {toHHMM(end)}
                       <TimeSelect label={`Giờ kết thúc ${c.label}`} value={toHHMM(end)} onChange={(v) => setEnd(c, fromHHMM(v))} className="absolute inset-0 w-full h-full opacity-0" />
-                    </span>
+                    </ChoiceButton>
                   </div>
                   {delta !== 0 && (
                     <div className="flex items-center justify-between gap-2 -mt-1">
@@ -261,11 +268,15 @@ export default function CloseSession() {
                       <Button clear inline rounded className="!h-11 -mr-2 px-2" onClick={() => setEnd(c, c.end_min)}>Về giờ cũ</Button>
                     </div>
                   )}
-                  {noPrice[c.id!] && <p className="rounded-xl bg-amber-100 px-3 py-2 text-[15px] text-amber-900">Bảng giá sân chưa có giờ này nên tiền sân chưa tự cộng. Sửa ở ô tiền bên trên nhé.</p>}
-                </div>
+                  {noPrice[c.id!] && (
+                    <Block strong nested colors={{ strongBgIos: 'bg-amber-100', strongBgMaterial: 'bg-amber-100' }} className="rounded-xl !px-3 !py-2 text-[15px] text-amber-900">
+                      Bảng giá sân chưa có giờ này nên tiền sân chưa tự cộng. Sửa ở ô tiền bên trên nhé.
+                    </Block>
+                  )}
+                </div></li>
               );
             })}
-          </div>
+          </List>
         </>
       )}
 
@@ -291,7 +302,7 @@ export default function CloseSession() {
       )}
 
       {/* Live summary, pinned at the bottom (the tab bar is hidden on this screen) */}
-      <Glass highlight={false} className="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20 rounded-[28px] p-4 space-y-3">
+      <Glass highlight={false} className="fixed left-4 right-4 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20 rounded-[28px] p-4 space-y-3">
         {one ? (
           <div>
             <div className="flex items-baseline justify-between gap-3">
@@ -331,7 +342,7 @@ export default function CloseSession() {
         <List strong inset dividers>
           <ListItem link chevron={false} onClick={() => setPicked([])}
             title={<>Mọi người chia đều<span className="sr-only">{!picked.length ? ', đang chọn' : ''}</span></>}
-            media={<span aria-hidden className={`w-[22px] h-[22px] rounded-full grid place-items-center ${!picked.length ? 'bg-primary text-white' : 'border-2 border-black/20'}`}>{!picked.length && <IconCheck className="w-3.5 h-3.5" />}</span>} />
+            media={<Checkbox component="span" aria-hidden checked={!picked.length} readOnly />} />
         </List>
         <List strong inset dividers className="!mt-0">
           {regsSorted.map((r) => {
@@ -339,7 +350,7 @@ export default function CloseSession() {
             return (
               <ListItem key={r.id} link chevron={false} strongTitle={false} title={<>{regName(r, d.members)}<span className="sr-only">{on ? ', đã chọn' : ''}</span></>}
                 onClick={() => setPicked(on ? picked.filter((x) => x !== r.id) : [...picked, r.id])}
-                media={<span aria-hidden className={`w-[22px] h-[22px] rounded-full grid place-items-center ${on ? 'bg-primary text-white' : 'border-2 border-black/20'}`}>{on && <IconCheck className="w-3.5 h-3.5" />}</span>} />
+                media={<Checkbox component="span" aria-hidden checked={on} readOnly />} />
             );
           })}
         </List>

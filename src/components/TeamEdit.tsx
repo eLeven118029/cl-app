@@ -55,7 +55,7 @@ export default function TeamEdit({ opened, onClose }: { opened: boolean; onClose
       <label className="mx-auto mt-2 mb-4 w-fit flex flex-col items-center gap-2 cursor-pointer active:opacity-60">
         {preview
           ? <img src={preview} alt="" className="w-20 h-20 rounded-full object-cover" />
-          : <TeamTile team={team} size="w-20 h-20" />}
+          : <TeamTile team={team} size="w-20 h-20" text="text-[34px]" />}
         <span className="h-11 -my-2 grid place-items-center text-[17px] text-primary">Đổi ảnh</span>
         <input type="file" accept="image/*" className="sr-only" disabled={busy}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) setFile(f); e.target.value = ''; }} />

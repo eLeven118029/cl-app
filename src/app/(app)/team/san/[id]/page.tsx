@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, List, ListInput, Navbar, Page } from 'konsta/react';
+import { Block, Button, List, ListButton, ListInput, Navbar, Page } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { AiNote, Confirm, DangerRow, FieldError, Footnote, SectionTitle, TimeSelect } from '@/components/Sections';
+import { AiNote, Confirm, DangerRow, FieldError, Footnote, IconButton, SectionTitle, TimeSelect } from '@/components/Sections';
 import { takeDraft } from '@/lib/ai';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
@@ -34,6 +34,7 @@ export default function VenueEdit() {
   const [readMsg, setReadMsg] = useState('');
   const [readFail, setReadFail] = useState(false);
   const [prevRows, setPrevRows] = useState<Row[] | null>(null);
+  const photoRef = useRef<HTMLInputElement>(null);
   const [ai] = useState(() => takeDraft('venue'));
   const aiRows = ai?.prices.map((p) => ({ start: p.start, end: p.end, price: toK(p.price) }));
 
@@ -124,15 +125,16 @@ export default function VenueEdit() {
         <ListInput label="Link Google Maps (không bắt buộc)" placeholder="Để trống thì app tự tìm theo địa chỉ" value={maps} onChange={(e) => setMaps(e.target.value)} />
       </List>
       <SectionTitle>Bảng giá theo khung giờ</SectionTitle>
-      <label className={`mx-4 mb-2 h-11 rounded-xl bg-white flex items-center justify-center gap-2 text-[17px] text-primary active:bg-black/5 focus-within:ring-2 focus-within:ring-primary ${reading ? 'opacity-60' : 'cursor-pointer'}`}>
-        <IconPhoto className="w-5 h-5" />{reading ? 'Đang đọc ảnh…' : 'Điền từ ảnh bảng giá'}
-        <input type="file" accept="image/*" className="sr-only" disabled={reading} onChange={(e) => { readPhoto(e.target.files?.[0]); e.target.value = ''; }} />
-      </label>
+      <List strong inset className="!mt-0 !mb-2">
+        <ListButton className={reading ? 'opacity-60' : ''} onClick={reading ? undefined : () => photoRef.current?.click()}>
+          <IconPhoto className="w-5 h-5" />{reading ? 'Đang đọc ảnh…' : 'Điền từ ảnh bảng giá'}
+        </ListButton>
+      </List>
+      <input ref={photoRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden disabled={reading} onChange={(e) => { readPhoto(e.target.files?.[0]); e.target.value = ''; }} />
       {readMsg && (
         <div role={readFail ? 'alert' : 'status'} className={`px-8 pb-2 flex items-center gap-2 text-[15px] ${readFail ? 'text-amber-800' : 'text-black/60'}`}>
           <p className="flex-1">{readMsg}</p>
-          {prevRows && !readFail && <button type="button" onClick={() => { setRows(prevRows); setPrevRows(null); setReadMsg('Đã trả lại bảng giá cũ.'); }}
-            className="h-11 shrink-0 text-primary font-medium active:opacity-60">Hoàn tác</button>}
+          {prevRows && !readFail && <Button clear inline rounded className="!h-11 px-2 shrink-0" onClick={() => { setRows(prevRows); setPrevRows(null); setReadMsg('Đã trả lại bảng giá cũ.'); }}>Hoàn tác</Button>}
         </div>
       )}
       <Block strong inset className="space-y-2 !mt-0">
@@ -142,7 +144,7 @@ export default function VenueEdit() {
               <TimeSelect label="Từ giờ" value={r.start} onChange={(v) => set(i, 'start', v)} className="flex-1 min-w-0" />
               <span className="text-black/60">–</span>
               <TimeSelect label="Đến giờ" value={r.end} onChange={(v) => set(i, 'end', v)} className="flex-1 min-w-0" />
-              <button type="button" aria-label="Xóa khung giờ" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="w-11 h-11 -mr-2 grid place-items-center text-red-600 active:opacity-40"><IconTrash className="w-5 h-5" /></button>
+              <IconButton danger label="Xóa khung giờ" onClick={() => setRows(rows.filter((_, j) => j !== i))}><IconTrash /></IconButton>
             </div>
             <label className="flex items-center gap-2 text-[15px] text-black/60">
               Giá
@@ -151,7 +153,7 @@ export default function VenueEdit() {
             </label>
           </div>
         ))}
-        <button type="button" className="w-full h-11 text-left text-primary text-[17px] active:opacity-40" onClick={() => setRows([...rows, { start: rows.at(-1)?.end ?? '05:00', end: '23:00', price: '' }])}>Thêm khung giờ</button>
+        <Button clear inline rounded className="!h-11 -ml-2 px-2 text-[17px]" onClick={() => setRows([...rows, { start: rows.at(-1)?.end ?? '05:00', end: '23:00', price: '' }])}>Thêm khung giờ</Button>
       </Block>
       <Footnote>Gõ giá theo nghìn: 60 = 60.000đ/giờ.</Footnote>
       <FieldError>{err}</FieldError>

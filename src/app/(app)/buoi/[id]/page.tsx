@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
 import NavListItem from '@/components/NavListItem';
 import { useParams, useRouter } from 'next/navigation';
-import { Actions, ActionsButton, ActionsGroup, ActionsLabel, Block, Button, List, ListInput, ListItem, Navbar, Page, Preloader } from 'konsta/react';
+import { Actions, ActionsButton, ActionsGroup, ActionsLabel, Block, Button, Chip, List, ListInput, ListItem, Navbar, Page, Preloader } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
 import {
   ActionRow, AppSheet, Avatar, Confirm, Count, DangerRow, FieldError, Footnote, IconButton, SectionTitle, SheetAction,
@@ -162,7 +162,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
 
       {/* My money (the host's own share is counted as paid, so the host has nothing to see here) */}
       {mine && s.status === 'closed' && !isHost && (
-        <div className="mx-4 mt-4 rounded-2xl bg-white p-4">
+        <Block strong inset className="!mt-4 !mb-0">
           {myBal > 0 && (
             <>
               <p className="text-[15px] text-black/60">{myPays.some((p) => p.status === 'confirmed') ? 'Bạn còn thiếu' : 'Bạn cần trả'}</p>
@@ -184,7 +184,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
               <Button large rounded tonal onClick={() => claim(myRest, 'pay')}>Tôi đã chuyển khoản</Button>
             </div>
           )}
-        </div>
+        </Block>
       )}
 
       {/* The one main action for this state */}
@@ -305,6 +305,9 @@ function PayBadge({ d, r }: { d: SessionData; r: Registration }) {
   return <span className="text-[15px] font-semibold text-black tabular">{fmt(bal)}</span>;
 }
 
+const NAME_CHIP = { fillBgIos: 'bg-white', fillBgMaterial: 'bg-white', fillTextIos: 'text-black', fillTextMaterial: 'text-black' };
+const DUPE_CHIP = { fillBgIos: 'bg-amber-100', fillBgMaterial: 'bg-amber-100', fillTextIos: 'text-amber-900', fillTextMaterial: 'text-amber-900' };
+
 function AddPersonSheet({ opened, onClose, d, onDone }: { opened: boolean; onClose: () => void; d: SessionData; onDone: () => void }) {
   const { user } = useApp();
   const [text, setText] = useState('');
@@ -334,8 +337,8 @@ function AddPersonSheet({ opened, onClose, d, onDone }: { opened: boolean; onClo
       <Footnote>Nhiều khách thì cách nhau bằng dấu phẩy hoặc xuống dòng.</Footnote>
       {(names.length > 0 || dupes.length > 0) && (
         <div className="px-4 flex flex-wrap gap-2">
-          {names.map((n) => <span key={n} className="h-8 px-3 rounded-full bg-white text-[15px] grid place-items-center">{n}</span>)}
-          {dupes.map((n, i) => <span key={`d${i}`} className="h-8 px-3 rounded-full bg-amber-100 text-amber-900 text-[15px] grid place-items-center line-through">{n}</span>)}
+          {names.map((n) => <Chip key={n} colors={NAME_CHIP} className="!text-[15px]">{n}</Chip>)}
+          {dupes.map((n, i) => <Chip key={`d${i}`} colors={DUPE_CHIP} className="!text-[15px] line-through">{n}</Chip>)}
         </div>
       )}
       {dupes.length > 0 && <p className="px-8 mt-2 text-[13px] text-amber-800">{dupes.length === 1 ? nameTakenMsg(dupes[0]) : `Tên ${dupes.join(', ')} đã có trong danh sách. Thêm họ hoặc đặc điểm để phân biệt.`}</p>}
@@ -393,10 +396,10 @@ function CourtsSheet({ opened, onClose, d, onDone }: { opened: boolean; onClose:
         <VenuePicker teamId={d.session.team_id} venues={venues} value={venueId} placeholder="Sân khác" onChange={setVenueId}
           onAdded={(v) => setVenues([...venues, v])} />
       </List>
-      <div className="px-4"><CourtsEditor courts={courts} onChange={setCourts} slots={slots} defaultTime={defaultTime} /></div>
-      <div className="mx-4 mt-4 rounded-xl bg-white px-4 min-h-11 flex items-center justify-between text-[17px]">
-        <span>Tổng tiền sân</span><span className="font-semibold tabular">{fmt(total)}</span>
-      </div>
+      <CourtsEditor courts={courts} onChange={setCourts} slots={slots} defaultTime={defaultTime} />
+      <List strong inset className="!mt-4 !mb-0">
+        <ListItem title="Tổng tiền sân" after={<span className="font-semibold text-black tabular">{fmt(total)}</span>} />
+      </List>
       {before > 0 && before !== total && <p className="px-8 mt-2 text-[13px] text-black/60 tabular">Trước khi sửa: {fmt(before)}</p>}
       {err && <p role="alert" className="px-8 mt-3 text-red-600 text-[15px]">{err}</p>}
     </AppSheet>

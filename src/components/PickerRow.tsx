@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { List, ListItem } from 'konsta/react';
-import { IconCheck } from './Icons';
-import { AppSheet } from './Sections';
+import { IconCheck, IconPlus } from './Icons';
+import { ActionRow, AppSheet } from './Sections';
 
 /** iOS-style choice row: label left, current value right, opens a list with a checkmark (replaces <select>). */
 export default function PickerRow<T extends string>({ label, value, options, onChange, placeholder = 'Chọn', add }: {
@@ -28,7 +28,7 @@ export default function PickerRow<T extends string>({ label, value, options, onC
               after={o.value === value ? <IconCheck className="w-5 h-5 text-primary" /> : undefined}
               onClick={() => { onChange(o.value); setOpen(false); }} />
           ))}
-          {add && <ListItem link chevron={false} title={<span className="text-primary">+ {add.label}</span>} onClick={() => { setOpen(false); add.onClick(); }} />}
+          {add && <ActionRow onClick={() => { setOpen(false); add.onClick(); }}><span className="inline-flex items-center gap-1"><IconPlus className="w-5 h-5" />{add.label}</span></ActionRow>}
         </List>
       </AppSheet>
     </>

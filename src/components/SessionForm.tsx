@@ -2,9 +2,9 @@
 
 import { suggestPrices } from '@/lib/suggest';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import NextLink from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Block, List, ListInput, ListItem, Navbar, Page } from 'konsta/react';
+import { Block, Button, Checkbox, Link, List, ListInput, ListItem, Navbar, Page } from 'konsta/react';
 import { GlassButton, BackButton } from '@/components/Glass';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
@@ -16,7 +16,6 @@ import PickerRow from '@/components/PickerRow';
 import VenuePicker from '@/components/VenuePicker';
 import { AiNote, FieldError, SectionTitle, TimeSelect } from '@/components/Sections';
 import { takeDraft } from '@/lib/ai';
-import { IconCheck } from '@/components/Icons';
 import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components/CourtsEditor';
 
 type Voter = { user_id: string | null; guest_name: string | null; guest_device: string | null };
@@ -206,10 +205,11 @@ export function NewSession({ editId }: { editId?: string }) {
       {ai && <AiNote verb="Tạo" />}
       {voters.length > 0 && <p className="px-8 pt-3 text-[15px] text-black/60">{voters.length} người đã vote sẽ có sẵn trong danh sách.</p>}
       {prefilled && (
-        <div className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-xl bg-primary/10 pl-4 pr-1">
+        <Block strong inset colors={{ strongBgIos: 'bg-primary/10', strongBgMaterial: 'bg-primary/10' }}
+          className="!mt-3 !mb-0 !py-0 !pr-1 flex items-center justify-between gap-3">
           <p className="text-[15px] py-2">Đã điền giống buổi trước.</p>
-          <button type="button" onClick={startOver} className="h-11 px-3 text-[15px] font-semibold text-primary active:opacity-40">Làm từ đầu</button>
-        </div>
+          <Button clear inline rounded className="!h-11 px-3 text-[15px] font-semibold" onClick={startOver}>Làm từ đầu</Button>
+        </Block>
       )}
 
       <List strong inset>
@@ -233,7 +233,7 @@ export function NewSession({ editId }: { editId?: string }) {
       {venueId && !editId && (
         <>
           <SectionTitle>Sân đã đặt</SectionTitle>
-          <Block className="!mt-0"><CourtsEditor courts={courts} onChange={setCourts} slots={slots} defaultTime={{ start, end }} /></Block>
+          <CourtsEditor courts={courts} onChange={setCourts} slots={slots} defaultTime={{ start, end }} />
         </>
       )}
 
@@ -245,10 +245,7 @@ export function NewSession({ editId }: { editId?: string }) {
               const on = cohosts.includes(m.user_id);
               return (
                 <ListItem key={m.user_id} link chevron={false} strongTitle={false} title={m.nickname || m.profiles.display_name}
-                  media={<span role="checkbox" aria-checked={on}
-                    className={`w-[22px] h-[22px] rounded-full grid place-items-center ${on ? 'bg-primary text-white' : 'border-2 border-black/20'}`}>
-                    {on && <IconCheck className="w-3.5 h-3.5" />}
-                  </span>}
+                  media={<Checkbox component="span" role="checkbox" aria-checked={on} checked={on} readOnly />}
                   onClick={() => toggleCohost(m.user_id)} />
               );
             })}
@@ -257,10 +254,10 @@ export function NewSession({ editId }: { editId?: string }) {
       )}
 
       {!profile?.bank_acc && (
-        <div className="mx-4 mt-6 rounded-xl bg-white p-4">
+        <Block strong inset className="!mt-6">
           <p className="text-[15px] font-semibold">Chưa có tài khoản nhận tiền</p>
-          <Link href="/toi/ngan-hang" className="mt-2 inline-flex h-11 items-center text-[17px] text-primary active:opacity-40">Nhập tài khoản</Link>
-        </div>
+          <Link component={NextLink} href="/toi/ngan-hang" className="mt-2 h-11 text-[17px]">Nhập tài khoản</Link>
+        </Block>
       )}
     </Page>
   );

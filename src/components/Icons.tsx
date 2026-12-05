@@ -1,8 +1,8 @@
 // Framework7 Icons (MIT): iOS icons drawn after SF Symbols, the set Konsta's own docs use.
 // Names here stay app-level so screens don't change when the set does.
 import {
-  ArrowUp, Calendar, Checkmark, ChevronRight, ChevronUpChevronDown, DocOnDoc, Ellipsis, LinkCircle, Lock, MapPin,
-  Pencil, Person3Fill, PersonBadgePlus, PersonCropCircleFill, Photo, Plus, Sparkles, SquareArrowDown, SquareArrowUp,
+  ArrowUp, ArrowUpCircleFill, Calendar, Checkmark, ChevronRight, ChevronUpChevronDown, DocOnDoc, Ellipsis, LinkCircle, Lock, MapPin,
+  Pencil, Person3, PersonBadgePlus, PersonCropCircle, Photo, Plus, Rosette, Sparkles, SquareArrowDown, SquareArrowUp,
   Trash, Xmark, type F7Icon,
 } from 'framework7-icons/react';
 
@@ -12,7 +12,7 @@ const icon = (C: F7Icon) =>
   };
 
 export const IconCalendar = icon(Calendar);
-export const IconCalendarFill = icon(Calendar); // tab bar; the set has no calendar.fill
+export const IconCalendarFill = icon(Calendar); // tab bar: outline set throughout (the set has no calendar.fill)
 export const IconPlus = icon(Plus);
 export const IconChevron = icon(ChevronRight);
 export const IconUpDown = icon(ChevronUpChevronDown);
@@ -23,11 +23,13 @@ export const IconCheck = icon(Checkmark);
 export const IconTrash = icon(Trash);
 export const IconCopy = icon(DocOnDoc);
 export const IconDownload = icon(SquareArrowDown);
-export const IconTeamFill = icon(Person3Fill);
-export const IconUserFill = icon(PersonCropCircleFill);
+export const IconTeamFill = icon(Person3);
+export const IconUserFill = icon(PersonCropCircle);
 export const IconSparkle = icon(Sparkles);
 export const IconPhoto = icon(Photo);
 export const IconArrowUp = icon(ArrowUp);
+export const IconSend = icon(ArrowUpCircleFill);
+export const IconTrophy = icon(Rosette);
 export const IconClose = icon(Xmark);
 export const IconLinkOff = icon(LinkCircle);
 export const IconPencil = icon(Pencil);

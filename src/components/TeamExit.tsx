@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Dialog, DialogButton, List, ListButton, ListItem } from 'konsta/react';
+import { Dialog, DialogButton, List, ListButton, ListInput, ListItem } from 'konsta/react';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { teamOpenMoney, type OpenMoney } from '@/lib/debts';
@@ -111,11 +111,13 @@ export default function TeamExit({ members }: { members: Member[] }) {
 
       <TopLayer>
       <Dialog opened={askDissolve} onBackdropClick={() => setAskDissolve(false)} title={`Giải tán ${teamName}?`}
-        content={<span className="block">
+        content={<div>
           Mọi buổi, tiền (kể cả nợ chưa trả), vote, sân và cầu của team bị xóa vĩnh viễn, không lấy lại được. Gõ tên team để xác nhận.
-          <input aria-label="Tên team" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={teamName}
-            className="ios-field mt-3 w-full text-left text-black" />
-        </span>}
+          <label htmlFor="dissolve-name" className="sr-only">Tên team</label>
+          <List strong inset colors={{ strongBgIos: 'bg-black/[0.06]', strongBgMaterial: 'bg-black/[0.06]' }} className="!mx-0 !mt-3 !mb-0 text-left">
+            <ListInput inputId="dissolve-name" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={teamName} inputClassName="text-black" />
+          </List>
+        </div>}
         buttons={<>
           <DialogButton onClick={() => setAskDissolve(false)}>Không</DialogButton>
           <DialogButton strong className={typed.trim() === teamName ? '!bg-red-600 !text-white' : '!bg-red-600 !text-white opacity-30 pointer-events-none'}
