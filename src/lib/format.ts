@@ -76,12 +76,11 @@ export const cancelRule = (lockAt: string | null) =>
   `Hủy được ${lockAt ? `đến ${fmtDeadline(lockAt)}` : 'đến khi host chốt danh sách'}. Sau đó ai có tên vẫn chia tiền dù vắng.`;
 
 export type PastRange = 'week' | 'month' | 'day' | 'all';
-/** Is play day d (YYYY-MM-DD) in the range around today? Weeks start on Monday; "day" matches the picked day. */
+/** Is play day d (YYYY-MM-DD) in the range? week/month = the last 7/30 days including today (rolling, so Monday still
+ *  shows Sunday's session); "day" matches the picked day. */
 export const inRange = (d: string, range: PastRange, today: string, day = today) => {
   if (range === 'all') return true;
   if (range === 'day') return d === day;
-  if (range === 'month') return d.slice(0, 7) === today.slice(0, 7);
-  const t = new Date(today + 'T00:00:00Z');
-  const monday = new Date(t.getTime() - ((t.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
-  return d >= monday && d <= today;
+  const from = new Date(new Date(today + 'T00:00:00Z').getTime() - (range === 'week' ? 6 : 29) * 864e5).toISOString().slice(0, 10);
+  return d >= from && d <= today;
 };

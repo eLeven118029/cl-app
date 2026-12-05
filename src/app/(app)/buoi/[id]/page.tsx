@@ -151,7 +151,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         )}
         {(canEditPeople || d.courts.length > 0) && (
           <ListItem title="Sân" link={canEditPeople} chevron={false} onClick={canEditPeople ? () => setCourtsOpen(true) : undefined}
-            subtitle={d.courts.length > 0 && live ? <span className="text-black/60 tabular">Khoảng {fmt(est)}/người</span> : undefined}
+            subtitle={d.courts.length > 0 && live && est > 0 ? <span className="text-black/60 tabular">Khoảng {fmt(est)}/người</span> : undefined}
             after={<span className="flex items-center gap-1 min-w-0">
               <span className="truncate max-w-[45vw] text-black/60 tabular">{d.courts.length === 0 ? 'Chưa nhập'
                 : d.courts.length === 1 ? `${d.courts[0].label} · ${fmt(courtTotal(d.courts, true))}` : `${d.courts.length} sân · ${fmt(courtTotal(d.courts, true))}`}</span>

@@ -126,7 +126,7 @@ export default function SessionsPage() {
           {past.length > 0 && (
             <>
               <button type="button" onClick={() => setShowPast(!showPast)} aria-expanded={showPast}
-                className="mt-7 mb-2 mx-4 h-11 flex items-center gap-1.5 active:opacity-50">
+                className="mt-7 mb-2 px-4 w-full h-11 flex items-center gap-1.5 active:opacity-50">
                 <span className="text-[20px] font-bold tracking-tight">Đã chơi</span>
                 <span className="text-[17px] text-black/60 tabular">{past.length}</span>
                 <IconChevron className={`w-5 h-5 text-black/60 transition-transform ${showPast ? 'rotate-90' : ''}`} />
@@ -135,22 +135,22 @@ export default function SessionsPage() {
                 <>
                   <Block className="!my-0">
                     <Segmented strong>
-                      {([['week', 'Tuần này'], ['month', 'Tháng này'], ['day', 'Theo ngày'], ['all', 'Tất cả']] as const).map(([k, label]) => (
+                      {([['week', '7 ngày qua'], ['month', '30 ngày qua'], ['day', 'Theo ngày'], ['all', 'Tất cả']] as const).map(([k, label]) => (
                         <SegmentedButton key={k} active={range === k} onClick={() => setRange(k)}>{label}</SegmentedButton>
                       ))}
                     </Segmented>
                   </Block>
                   {range === 'day' && (
-                    <div className="mx-4 mt-2 flex items-center justify-between rounded-2xl bg-white px-4 h-12">
+                    <label className="mx-4 mt-2 flex items-center justify-between rounded-2xl bg-white px-4 h-12">
                       <span className="text-[17px]">Ngày</span>
                       <input type="date" aria-label="Chọn ngày" value={day} max={today} onChange={(e) => setDay(e.target.value || today)}
                         className="text-[17px] text-primary bg-transparent tabular" />
-                    </div>
+                    </label>
                   )}
                   {shown.length
                     ? <List strong inset dividers className="!mt-2">{shown.map((s) => <SessionItem key={s.id} s={s} />)}</List>
                     : <p className="px-4 pt-3 text-[15px] text-black/60">
-                        {range === 'week' ? 'Tuần này chưa có buổi nào đã chơi.' : range === 'month' ? 'Tháng này chưa có buổi nào đã chơi.' : `Không có buổi nào ngày ${fmtDate(day)}.`}
+                        {range === 'week' ? '7 ngày qua chưa có buổi nào.' : range === 'month' ? '30 ngày qua chưa có buổi nào.' : `Không có buổi nào ngày ${fmtDate(day)}.`}
                       </p>}
                 </>
               )}

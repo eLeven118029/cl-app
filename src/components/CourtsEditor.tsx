@@ -61,13 +61,13 @@ export default function CourtsEditor({ courts, onChange, slots, defaultTime }: {
             )}
             {fromTable === null && (
               <label className="flex items-center gap-2 text-[15px]">
-                <span className="flex-1">{slots.length ? 'Giờ này chưa có trong bảng giá. Giá sân:' : 'Giá sân:'}</span>
+                <span className="flex-1">Giá sân</span>
                 <input inputMode="numeric" placeholder="240" value={c.price ?? ''} onChange={(e) => set(i, { price: e.target.value.replace(/\D/g, '') })}
                   className="ios-field w-24 text-right tabular" />
                 <span className="text-black/60">nghìn</span>
               </label>
             )}
-            {fromTable === null && price !== null && <p className="text-[15px] text-black/60 tabular text-right">= {fmt(price)}</p>}
+            {fromTable === null && !!price && <p className="text-[15px] text-black/60 tabular text-right">= {fmt(price)}</p>}
           </div>
         );
       })}
