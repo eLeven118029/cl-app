@@ -240,19 +240,16 @@ export default function CloseSession() {
               const end = endOf(c);
               const delta = end - c.end_min;
               return (
-                <li key={c.id}><div className="relative hairline-b ms-4 pe-4 py-3 space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[17px] font-semibold truncate">{c.label}</p>
-                      <p className="text-[15px] tabular text-black/60 whitespace-nowrap">{toHHMM(c.start_min)}–{toHHMM(end)}</p>
-                    </div>
+                <ListItem key={c.id} title={<span className="font-semibold">{c.label}</span>}
+                  subtitle={<span className="tabular text-black/60 whitespace-nowrap">{toHHMM(c.start_min)}–{toHHMM(end)}</span>}
+                  after={
                     <label className="shrink-0 flex items-center gap-1.5">
                       <input inputMode="numeric" aria-label={`Tiền ${c.label}, nghìn đồng`} value={courtK[c.id!] ?? ''}
                         onChange={(e) => { setCourtK({ ...courtK, [c.id!]: e.target.value.replace(/\D/g, '') }); setNoPrice({ ...noPrice, [c.id!]: false }); }}
                         className={`${field} w-24`} />
                       <span className="text-[15px] text-black/60">nghìn</span>
-                    </label>
-                  </div>
+                    </label>}
+                  innerChildren={<div className="mt-3 space-y-3">
                   <div className="grid grid-cols-3 gap-2">
                     <ChoiceButton onClick={() => setEnd(c, end + 30)}>+30 phút</ChoiceButton>
                     <ChoiceButton onClick={() => setEnd(c, end + 60)}>+1 giờ</ChoiceButton>
@@ -273,7 +270,7 @@ export default function CloseSession() {
                       Bảng giá sân chưa có giờ này nên tiền sân chưa tự cộng. Sửa ở ô tiền bên trên nhé.
                     </Block>
                   )}
-                </div></li>
+                  </div>} />
               );
             })}
           </List>

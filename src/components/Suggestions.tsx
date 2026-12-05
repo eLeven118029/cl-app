@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { List, ListItem } from 'konsta/react';
-import { ChoiceButton, Count, SectionTitle } from '@/components/Sections';
+import { ChoiceButton, SectionTitle } from '@/components/Sections';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { openSuggestions, type Suggestion } from '@/lib/suggest';
@@ -37,7 +37,7 @@ export default function Suggestions({ teamId, onAdded }: { teamId: string; onAdd
 
   return (
     <>
-      <SectionTitle action={<Count n={items.length} />}>Gợi ý thêm vào sân và cầu</SectionTitle>
+      <SectionTitle count={items.length}>Gợi ý thêm vào sân và cầu</SectionTitle>
       <List strong inset dividers className="!mt-0">
         {items.map((s) => (
           <ListItem key={s.id} strongTitle={false}

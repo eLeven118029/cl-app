@@ -213,8 +213,8 @@ export function NewSession({ editId }: { editId?: string }) {
       )}
 
       <List strong inset>
-        <ListInput label="Tên buổi" value={title} onChange={(e) => { setTitle(e.target.value); setTitleEdited(true); }} />
-        <ListInput label="Ngày" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <ListInput placeholder="Tên buổi" aria-label="Tên buổi" value={title} onChange={(e) => { setTitle(e.target.value); setTitleEdited(true); }} />
+        <ListItem title="Ngày" after={<input type="date" aria-label="Ngày" value={date} onChange={(e) => setDate(e.target.value)} className="ios-field tabular text-black" />} />
         <ListItem title="Giờ chơi" after={
           <span className="flex items-center gap-2">
             <TimeSelect label="Giờ bắt đầu" value={start} onChange={(v) => changeTime(v, end)} className="w-20" />

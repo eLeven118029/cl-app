@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  Actions, ActionsButton, ActionsGroup, ActionsLabel, Badge, Block, Button, Card, Chip, Link, List, ListButton, ListInput, ListItem,
-  Preloader, Segmented, SegmentedButton, Stepper,
+  Actions, ActionsButton, ActionsGroup, ActionsLabel, Badge, Block, Button, Card, Chip, Glass, Link, List, ListButton, ListInput, ListItem,
+  Navbar, NavbarBackLink, Preloader, Segmented, SegmentedButton, Stepper,
 } from 'konsta/react';
 import { AppSheet, Avatar, ChoiceButton, Confirm, Footnote, IconButton, SectionTitle, SheetAction } from '@/components/Sections';
 import { nameTakenMsg, parseNames } from '@/lib/names';
@@ -79,22 +79,12 @@ export default function CourtPage() {
 
 /** The app frame is pinned to the screen (globals.css), so this screen scrolls inside itself. */
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="h-full overflow-y-auto overscroll-y-none bg-[#f2f2f7]">{children}</div>;
+  return <div className="h-full overflow-y-auto overscroll-y-none bg-ios-light-surface">{children}</div>;
 }
 
-/** Slim dark-green bar: one button on the left, title + one line under it. */
+/** Konsta's navbar: one glass button on the left, title + one line under it. */
 function Header({ left, title, sub }: { left: React.ReactNode; title: string; sub: string }) {
-  return (
-    <div className="sticky top-0 z-20 bg-[#0b3d2e] text-white pt-[env(safe-area-inset-top)]">
-      <div className="flex items-center gap-1 h-14 px-2">
-        {left}
-        <div className="min-w-0 leading-tight">
-          <h1 className="text-[17px] font-semibold">{title}</h1>
-          <p className="text-[13px] text-white/75 truncate">{sub}</p>
-        </div>
-      </div>
-    </div>
-  );
+  return <Navbar title={title} subtitle={sub} left={left} />;
 }
 
 /** Two-option switch: Konsta's strong segmented control, 44px tall. */
@@ -113,9 +103,9 @@ function BottomBar({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div className="h-32" />
-      <div className="fixed inset-x-0 bottom-0 z-20 bg-white/95 backdrop-blur border-t border-black/10 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
+      <Glass highlight={false} className="fixed left-4 right-4 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20 rounded-[28px] p-4">
         {children}
-      </div>
+      </Glass>
     </>
   );
 }
@@ -192,7 +182,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
     <Shell>
       <Header title="Sân đấu"
         sub={`${b.session.title}${shown ? ` · Vòng ${shown.no} · ${shown.mode === 'double' ? 'Đôi' : 'Đơn'}` : ''}`}
-        left={<Link iconOnly component="button" type="button" colors={WHITE} onClick={exit} aria-label="Đóng sân đấu" className="h-11 w-11 shrink-0"><IconClose className="w-6 h-6" /></Link>} />
+        left={<Link iconOnly component="button" type="button" onClick={exit} aria-label="Đóng sân đấu" title="Đóng sân đấu"><IconClose /></Link>} />
 
       {msg && <p role="alert" className="mx-4 mt-3 rounded-xl bg-red-50 px-4 py-2.5 text-[15px] text-red-700">{msg}</p>}
 
@@ -774,14 +764,14 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
   return (
     <Shell>
       <Header title={step === 'who' ? 'Ai có mặt?' : 'Xếp đội'} sub={`Vòng ${round} · Bước ${step === 'who' ? 1 : 2}/2`}
-        left={<Link component="button" type="button" colors={WHITE} onClick={step === 'teams' ? () => setStep('who') : onCancel} className="h-11 px-2 shrink-0">
-          {step === 'teams' ? '‹ Điểm danh' : 'Đóng'}</Link>} />
+        left={step === 'teams'
+          ? <NavbarBackLink text="Điểm danh" onClick={() => setStep('who')} />
+          : <Link iconOnly component="button" type="button" onClick={onCancel} aria-label="Đóng" title="Đóng"><IconClose /></Link>} />
 
       {step === 'who' ? (
         <>
           <SectionTitle>Chế độ</SectionTitle>
           <Block className="!my-0"><Seg label="Chế độ" value={mode} onChange={setMode} options={[['double', 'Đôi'], ['single', 'Đơn']]} /></Block>
-          <Footnote>Cho mọi sân, đến hết vòng.</Footnote>
 
           <SectionTitle>Sân</SectionTitle>
           {spans.length ? (
@@ -834,7 +824,6 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
         </>
       ) : (
         <div className="px-4 pt-3">
-          <p className="px-2 pb-3 text-[13px] text-black/60">Chạm 1 người rồi chạm đội, hoặc kéo thả.</p>
           <TeamsEditor people={people} teams={teams} size={size} onChange={setTeams} footer={
             <>
               <Button large rounded clear className="mt-2" onClick={() => setTeams([...teams, { members: [] }])}>+ Thêm đội</Button>

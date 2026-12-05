@@ -1,7 +1,7 @@
 // Framework7 Icons (MIT): iOS icons drawn after SF Symbols, the set Konsta's own docs use.
 // Names here stay app-level so screens don't change when the set does.
 import {
-  ArrowUp, ArrowUpCircleFill, Calendar, Checkmark, ChevronRight, ChevronUpChevronDown, DocOnDoc, Ellipsis, LinkCircle, Lock, MapPin,
+  ArrowUp, ArrowUpCircleFill, Calendar, Checkmark, ChevronRight, ChevronUpChevronDown, DocOnDoc, Ellipsis, LinkCircle, Lock, Placemark,
   Pencil, Person3, PersonBadgePlus, PersonCropCircle, Photo, Plus, Rosette, Sparkles, SquareArrowDown, SquareArrowUp,
   Trash, Xmark, type F7Icon,
 } from 'framework7-icons/react';
@@ -16,7 +16,7 @@ export const IconCalendarFill = icon(Calendar); // tab bar: outline set througho
 export const IconPlus = icon(Plus);
 export const IconChevron = icon(ChevronRight);
 export const IconUpDown = icon(ChevronUpChevronDown);
-export const IconMap = icon(MapPin);
+export const IconMap = icon(Placemark);
 export const IconShare = icon(SquareArrowUp);
 export const IconLock = icon(Lock);
 export const IconCheck = icon(Checkmark);

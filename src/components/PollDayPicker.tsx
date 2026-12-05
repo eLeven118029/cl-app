@@ -32,7 +32,7 @@ export function pickOptions(pick: PollPick) {
 
 /** Next 14 days; each picked day is voted whole, by part (sáng/chiều/tối) or at exact times.
  *  `taken`: what a day already has in the poll ("Cả ngày", "Tối", "19:00–21:00"), shown under its date. */
-export default function PollDayPicker({ value, onChange, taken }: { value: PollPick; onChange: (v: PollPick) => void; taken?: Record<string, string[]> }) {
+export default function PollDayPicker({ value, onChange, taken, className = '!mt-0' }: { value: PollPick; onChange: (v: PollPick) => void; taken?: Record<string, string[]>; className?: string }) {
   const set = (d: string, s: DaySel) => onChange({ ...value, [d]: s });
   const toggleDay = (d: string) => {
     if (!value[d]) return set(d, { parts: [], times: [] });
@@ -47,7 +47,7 @@ export default function PollDayPicker({ value, onChange, taken }: { value: PollP
   };
 
   return (
-    <List strong inset className="!mt-0">
+    <List strong inset className={className}>
       {next14().map((d, i) => {
         const s = value[d];
         const whole = !!s && !s.parts.length && !s.times.length;

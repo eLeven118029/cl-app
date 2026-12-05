@@ -7,10 +7,19 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Block, BlockFooter, BlockHeader, BlockTitle, Button, Dialog, DialogButton, Link, List, ListButton, ListItem, Navbar, Sheet } from 'konsta/react';
 import { TIME_OPTIONS } from '@/lib/format';
+import { IconClose } from './Icons';
 
-/** Section header: Konsta's medium BlockTitle, with an optional action on the right. */
-export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
-  return <BlockTitle medium component="h2" className="!mb-2 !mt-7">{children}{action}</BlockTitle>;
+/** Grey tonal fill + label colour (iOS secondary buttons, alert cancel). */
+const NEUTRAL = { tonalBgIos: 'bg-black/[0.06] active:bg-black/10', tonalTextIos: 'text-black' };
+
+/** Section header: Konsta's medium BlockTitle, an optional count right after the text, an optional action on the right. */
+export function SectionTitle({ children, action, count }: { children: React.ReactNode; action?: React.ReactNode; count?: number }) {
+  return (
+    <BlockTitle medium component="h2" className="!mb-2 !mt-7">
+      {count === undefined ? children : <span className="flex items-baseline gap-2">{children}<span className="font-normal"><Count n={count} /></span></span>}
+      {action}
+    </BlockTitle>
+  );
 }
 
 /** Icon-only action (edit, add): 44px tap target, tinted, named for screen readers. Negative margin keeps the row height. */
@@ -24,7 +33,7 @@ export function IconButton({ label, onClick, children, danger, disabled }: { lab
 
 /** Selectable pill (chips, radios): Konsta Button, filled when on, neutral tonal when off. 44px tall. */
 export function ChoiceButton({ on, className = '', ...rest }: React.ComponentProps<typeof Button> & { on?: boolean }) {
-  return <Button rounded tonal={!on} colors={{ tonalBgIos: 'bg-black/[0.06] active:bg-black/10', tonalTextIos: 'text-black' }}
+  return <Button rounded tonal={!on} colors={NEUTRAL}
     className={`!h-11 text-[15px] ${className}`} {...rest} />;
 }
 
@@ -60,15 +69,15 @@ export function ActionRow({ children, onClick, disabled }: { children: React.Rea
     title={<span className={disabled ? 'text-black/30' : 'text-primary'}>{children}</span>} />;
 }
 
-/** Sheet top bar: Konsta Navbar with Hủy on the left, title, confirm action on the right. */
-export function SheetHeader({ title, onCancel, cancelLabel = 'Hủy', action }: {
+/** Sheet top bar: Konsta Navbar. With a confirm action: Hủy on the left, action on the right.
+ *  Without one (read-only sheets, pickers): an xmark close button, like iOS. cancelLabel="" hides the left button. */
+export function SheetHeader({ title, onCancel, cancelLabel, action }: {
   title: string; onCancel: () => void; cancelLabel?: string; action?: React.ReactNode;
 }) {
-  return (
-    <Navbar className="sticky top-0 z-20" title={title}
-      left={cancelLabel ? <Link component="button" type="button" onClick={onCancel}>{cancelLabel}</Link> : undefined}
-      right={action} />
-  );
+  const left = cancelLabel === '' ? undefined
+    : action ? <Link component="button" type="button" onClick={onCancel}>{cancelLabel ?? 'Hủy'}</Link>
+    : <Link iconOnly component="button" type="button" onClick={onCancel} aria-label={cancelLabel ?? 'Đóng'} title={cancelLabel ?? 'Đóng'}><IconClose /></Link>;
+  return <Navbar className="sticky top-0 z-20" title={title} left={left} right={action} />;
 }
 
 /** Confirm button for the right side of SheetHeader: Konsta's filled button, like the navbar's Lưu/Tạo. */
@@ -113,8 +122,10 @@ export function Confirm({ opened, title, text, confirmLabel, danger, onConfirm, 
     <TopLayer>
     <Dialog opened={opened} onBackdropClick={onClose} title={title} content={text}
       buttons={<>
-        <DialogButton onClick={onClose}>{cancelLabel}</DialogButton>
-        <DialogButton strong className={danger ? '!text-red-600' : ''} onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
+        <DialogButton onClick={onClose} {...{ colors: NEUTRAL }}>{cancelLabel}</DialogButton>
+        {/* iOS: a destructive action is red text on the grey button, not a filled one. */}
+        <DialogButton strong={!danger} {...{ colors: danger ? { ...NEUTRAL, tonalTextIos: 'text-red-600' } : undefined }}
+          onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
       </>} />
     </TopLayer>
   );

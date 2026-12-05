@@ -34,8 +34,7 @@ export default function Mine() {
   return (
     <Page className="pb-28">
       <PullToRefresh onRefresh={lines.reload} />
-      {/* Empty left slot keeps the large title at the same height as on the other tabs. */}
-      <Navbar large transparent title="Của tôi" left={<span className="block w-11 h-11" />} />
+      <Navbar large transparent title="Của tôi" />
       <List strong inset dividers>
         <ListItem
           media={<Avatar name={name || '?'} src={profile?.avatar_url} size="w-14 h-14" text="text-[22px]" />}
@@ -46,7 +45,7 @@ export default function Mine() {
 
       {lines.loading && !lines.data ? <Block className="text-center"><Preloader /></Block> : (
         <>
-          <SectionTitle action={totalOwe > 0 ? <span className="text-[17px] font-semibold tabular">{fmt(totalOwe)}</span> : undefined}>Cần trả</SectionTitle>
+          <SectionTitle action={owe.length > 1 ? <span className="text-[17px] font-semibold tabular">{fmt(totalOwe)}</span> : undefined}>Cần trả</SectionTitle>
           {owe.length === 0
             ? <p className="px-4 text-[15px] text-green-800">Bạn không nợ buổi nào.</p>
             : (
@@ -90,8 +89,8 @@ export default function Mine() {
 
       <SectionTitle>Khi bạn làm host</SectionTitle>
       <List strong inset dividers className="!mt-0">
-        <NavListItem href="/toi/ngan-hang" title="Tài khoản nhận tiền"
-          after={<span className={bankName ? 'text-black/60' : 'text-amber-800'}>{bankName ? `${bankName} ···${profile?.bank_acc?.slice(-4)}` : 'Chưa nhập'}</span>} />
+        <NavListItem href="/toi/ngan-hang" title="Tài khoản nhận tiền" strongTitle={false}
+          subtitle={<span className={bankName ? 'text-black/60' : 'text-amber-800'}>{bankName ? `${bankName} ···${profile?.bank_acc?.slice(-4)}` : 'Chưa nhập'}</span>} />
       </List>
       <DangerRow onClick={() => supabase.auth.signOut()}>{user?.is_anonymous ? 'Thoát bản demo' : 'Đăng xuất'}</DangerRow>
       <p className="mt-6 text-center text-[13px] text-black/60 tabular">

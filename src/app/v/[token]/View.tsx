@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Block, Button, Checkbox, Chip, Dialog, DialogButton, Link as KLink, List, ListButton, ListInput, ListItem, Navbar, Page, Preloader, Progressbar, Toggle } from 'konsta/react';
+import { Block, Button, Checkbox, Chip, Link as KLink, List, ListButton, ListInput, ListItem, Navbar, Page, Preloader, Progressbar, Toggle } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
-import { AppSheet, GoogleNote, Confirm, DangerRow, FieldError, IconButton, SectionTitle, SheetAction, TopLayer } from '@/components/Sections';
+import { AppSheet, GoogleNote, Confirm, DangerRow, FieldError, IconButton, SectionTitle, SheetAction } from '@/components/Sections';
 import PollDayPicker, { pickBadTime, pickOptions, type PollPick } from '@/components/PollDayPicker';
 import { IconPencil, IconPlus, IconShare, IconTrash } from '@/components/Icons';
 import { supabase, errorText } from '@/lib/supabase';
@@ -252,7 +252,7 @@ export default function PollPage() {
       <PullToRefresh onRefresh={load} />
       <Navbar left={editing ? <GlassButton onClick={cancelEdit}>Hủy</GlassButton> : asMember ? <BackButton onClick={() => router.push('/buoi')} /> : undefined}
         right={editing ? <GlassButton prominent onClick={finishEdit}>Xong</GlassButton>
-          : <span className="flex items-center gap-2 mr-2">
+          : <span className="flex h-full">
             {host && <GlassButton onClick={startEdit} label="Sửa vote"><IconPencil /></GlassButton>}
             <GlassButton onClick={share} label="Chia sẻ"><IconShare /></GlassButton>
           </span>} />
@@ -382,7 +382,7 @@ export default function PollPage() {
         action={<SheetAction onClick={addDays} disabled={adding || !addCount || addCount > addLeft || pickBadTime(addPick)}>Thêm</SheetAction>}>
         {!host && <p className={`px-8 pt-2 pb-3 text-[15px] tabular ${addCount > addLeft ? 'text-red-700 font-medium' : 'text-black/60'}`}>Đã chọn {addCount}/{addLeft}.</p>}
         {addErr && <p role="alert" className="px-8 pb-3 text-[15px] text-red-700">{addErr}</p>}
-        <PollDayPicker value={addPick} taken={taken} onChange={(v) => { setAddPick(v); setAddErr(''); }} />
+        <PollDayPicker className="" value={addPick} taken={taken} onChange={(v) => { setAddPick(v); setAddErr(''); }} />
       </AppSheet>}
       <Confirm opened={!!delAsk} onClose={() => setDelAsk(null)} danger confirmLabel="Xóa"
         title="Xóa lựa chọn này?"
@@ -390,14 +390,8 @@ export default function PollPage() {
           ? ` đang có ${delAsk.votes.length} người chọn: ${delAsk.votes.slice(0, 3).map((v) => v.name).join(', ')}${delAsk.votes.length > 3 ? '…' : ''}. Xóa thì các lượt chọn này mất.`
           : '.'}${delAsk.session_token ? ' Buổi đã tạo từ ngày này vẫn giữ nguyên.' : ''}` : ''}
         onConfirm={() => { if (delAsk) removeOption(delAsk); }} />
-      <TopLayer>
-        <Dialog opened={askClose} onBackdropClick={() => setAskClose(false)} title="Đóng vote?"
-          content="Mọi người không chọn hay bỏ chọn được nữa. Mở lại được."
-          buttons={<>
-            <DialogButton onClick={() => setAskClose(false)}>Không</DialogButton>
-            <DialogButton strong onClick={() => setClosed(true)}>Đóng vote</DialogButton>
-          </>} />
-      </TopLayer>
+      <Confirm opened={askClose} onClose={() => setAskClose(false)} title="Đóng vote?"
+        text="Mọi người không chọn hay bỏ chọn được nữa. Mở lại được." confirmLabel="Đóng vote" onConfirm={() => setClosed(true)} />
       {editing && !closed && (
         <>
           <List strong inset className="!mb-2">
@@ -412,8 +406,7 @@ export default function PollPage() {
         onConfirm={deletePoll} />
       {host && !editing && (
         <List strong inset className="!mt-6">
-          <ListButton onClick={() => (closed ? setClosed(false) : setAskClose(true))}
-            colors={closed ? undefined : { textIos: 'text-black', textMaterial: 'text-black' }}>{closed ? 'Mở lại vote' : 'Đóng vote'}</ListButton>
+          <ListButton onClick={() => (closed ? setClosed(false) : setAskClose(true))}>{closed ? 'Mở lại vote' : 'Đóng vote'}</ListButton>
         </List>
       )}
       {host && (

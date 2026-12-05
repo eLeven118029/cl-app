@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import PullToRefresh from '@/components/PullToRefresh';
 import { useRouter } from 'next/navigation';
-import { Block, Button, Checkbox, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
+import { Block, Checkbox, List, ListInput, ListItem, Navbar, Page, Preloader, Segmented, SegmentedButton } from 'konsta/react';
 import { GlassButton } from '@/components/Glass';
 import { AppSheet, Avatar, Confirm, DangerRow, IconButton, SectionTitle, SheetAction } from '@/components/Sections';
 import { canHost, useApp } from '@/lib/app-context';
@@ -52,7 +52,7 @@ export default function TeamPage() {
   return (
     <Page className="pb-28">
       <PullToRefresh onRefresh={() => Promise.all([members.reload(), venues.reload(), shuttles.reload()])} />
-      <Navbar large transparent title="Team" titleClassName="!hidden" left={<TeamSwitcher />} right={<span className="flex items-center gap-2 mr-2">
+      <Navbar large transparent title="Team" titleClassName="!hidden" left={<TeamSwitcher />} right={<span className="flex h-full">
           {isAdmin && <GlassButton onClick={() => setEditTeam(true)} label="Sửa team"><IconPencil /></GlassButton>}
           {canHost(team?.role) && <GlassButton href="/team/link" label="Mời vào team"><IconPersonPlus /></GlassButton>}
         </span>} />
@@ -108,25 +108,16 @@ export default function TeamPage() {
           <SectionTitle action={isAdmin && <IconButton label="Thêm địa điểm" onClick={() => router.push('/team/san/moi')}><IconPlus /></IconButton>}>Địa điểm</SectionTitle>
           {venues.data?.length === 0 && <p className="px-4 text-[15px] text-black/60">{isAdmin ? 'Thêm sân quen của team để tạo buổi nhanh.' : 'Quản trị chưa thêm sân nào.'}</p>}
           {venues.data?.map((v) => (
-            <Block key={v.id} strong inset className="!mt-0 !mb-3 !pt-3 !pb-0">
-              <div className="flex items-start gap-2">
-                <p className="flex-1 min-w-0 text-[17px] font-semibold">{v.name}</p>
-                {isAdmin && <IconButton label={`Sửa ${v.name}`} onClick={() => router.push(`/team/san/${v.id}`)}><IconPencil /></IconButton>}
-              </div>
-              {v.address && <p className="text-[15px] text-black/60">{v.address}</p>}
-              <table className="mt-2 w-full text-[15px] tabular">
-                <tbody>
-                  {v.venue_prices.map((p) => (
-                    <tr key={p.id}><td className="py-0.5 text-black/60">{toHHMM(p.start_min)}–{toHHMM(p.end_min)}</td><td className="text-right">{fmt(p.price_per_hour)}/giờ</td></tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="mt-1 flex -mx-2 border-t border-black/8">
-                <Button clear inline rounded href={mapsLink(v)} {...{ target: '_blank', rel: 'noreferrer' }} className="!h-11 px-2 gap-1">
-                  <IconMap className="w-4 h-4" /> Chỉ đường
-                </Button>
-              </div>
-            </Block>
+            <List key={v.id} strong inset dividers className="!mt-0 !mb-4">
+              <ListItem title={<span className="font-semibold">{v.name}</span>} subtitle={v.address ? <span className="text-black/60">{v.address}</span> : undefined}
+                after={isAdmin && <IconButton label={`Sửa ${v.name}`} onClick={() => router.push(`/team/san/${v.id}`)}><IconPencil /></IconButton>} />
+              {v.venue_prices.map((p) => (
+                <ListItem key={p.id} strongTitle={false} title={<span className="tabular">{toHHMM(p.start_min)}–{toHHMM(p.end_min)}</span>}
+                  after={<span className="tabular">{fmt(p.price_per_hour)}/giờ</span>} />
+              ))}
+              <ListItem link chevron={false} href={mapsLink(v)} {...{ target: '_blank', rel: 'noreferrer' }}
+                title={<span className="flex items-center gap-1.5 text-primary"><IconMap className="w-5 h-5" />Chỉ đường</span>} />
+            </List>
           ))}
 
           <SectionTitle action={isAdmin && <IconButton label="Thêm loại cầu" onClick={() => router.push('/team/cau/moi')}><IconPlus /></IconButton>}>Loại cầu</SectionTitle>

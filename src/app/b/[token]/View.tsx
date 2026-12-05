@@ -5,7 +5,7 @@ import PullToRefresh from '@/components/PullToRefresh';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Button, List, ListInput, ListItem, Page, Preloader } from 'konsta/react';
-import { AppSheet, GoogleNote, Avatar, Confirm, Count, DangerRow, FieldError, Footnote, SectionTitle } from '@/components/Sections';
+import { AppSheet, GoogleNote, Avatar, Confirm, DangerRow, FieldError, Footnote, SectionTitle } from '@/components/Sections';
 import { supabase, errorText } from '@/lib/supabase';
 import { useApp } from '@/lib/app-context';
 import { balance, courtEstimate, fmt, unclaimed, type Payment } from '@/lib/money';
@@ -179,7 +179,7 @@ export default function GuestSession() {
         </Block>
       )}
 
-      <SectionTitle action={<Count n={p.regs.length} />}>Danh sách</SectionTitle>
+      <SectionTitle count={p.regs.length}>Danh sách</SectionTitle>
       {closed && !mine && <Footnote under="title">Chạm vào tên bạn để xem số tiền và trả.</Footnote>}
       <List strong inset dividers className="!mt-0">
         {regs.map((r) => (

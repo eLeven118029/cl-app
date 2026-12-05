@@ -5,7 +5,7 @@ import PullToRefresh from '@/components/PullToRefresh';
 import { useParams, useRouter } from 'next/navigation';
 import { Actions, ActionsButton, ActionsGroup, ActionsLabel, Block, Button, List, ListItem, Navbar, Page, Preloader, Progressbar } from 'konsta/react';
 import { BackButton } from '@/components/Glass';
-import { Avatar, ChoiceButton, Confirm, Count, SectionTitle } from '@/components/Sections';
+import { Avatar, ChoiceButton, Confirm, SectionTitle } from '@/components/Sections';
 import QrSheet from '@/components/QrSheet';
 import { IconCheck } from '@/components/Icons';
 import { canHost, useApp } from '@/lib/app-context';
@@ -82,7 +82,7 @@ export default function Collect() {
   return (
     <Page className="pb-28">
       <PullToRefresh onRefresh={reload} />
-      <Navbar transparent title="Thu tiền" left={<BackButton onClick={back} />} />
+      <Navbar title="Thu tiền" left={<BackButton onClick={back} />} />
 
       <Block strong inset className="!mt-2 !mb-0">
         <p className="text-[15px] text-black/60">{d.session.title} · {fmtDay(d.session.play_date)}</p>
@@ -96,7 +96,7 @@ export default function Collect() {
 
       {waiting.length > 0 && (
         <>
-          <SectionTitle action={<Count n={waiting.length} />}>Chờ xác nhận</SectionTitle>
+          <SectionTitle count={waiting.length}>Chờ xác nhận</SectionTitle>
           <List strong inset dividers className="!mt-0">
             {waiting.map((r) => claimedOf(r).map((p) => (
               <ListItem key={p.id} media={avatar(r)} mediaClassName="self-start" strongTitle={false} title={name(r)}
@@ -114,7 +114,7 @@ export default function Collect() {
 
       {unpaid.length > 0 && (
         <>
-          <SectionTitle action={<Count n={unpaid.length} />}>Chưa trả</SectionTitle>
+          <SectionTitle count={unpaid.length}>Chưa trả</SectionTitle>
           <List strong inset dividers className="!mt-0">
             {unpaid.map((r) => {
               const left = rest(r);
@@ -129,7 +129,7 @@ export default function Collect() {
 
       {done.length > 0 && (
         <>
-          <SectionTitle action={<Count n={done.length} />}>Đã trả</SectionTitle>
+          <SectionTitle count={done.length}>Đã trả</SectionTitle>
           <List strong inset dividers className="!mt-0">
             {done.map((r) => <ListItem key={r.id} media={avatar(r)} title={name(r)} strongTitle={false} after={<IconCheck className="w-5 h-5 text-green-700" />} />)}
           </List>

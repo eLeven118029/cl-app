@@ -8,7 +8,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Actions, ActionsButton, ActionsGroup, ActionsLabel, Block, Button, Chip, List, ListInput, ListItem, Navbar, Page, Preloader } from 'konsta/react';
 import { BackButton, GlassButton } from '@/components/Glass';
 import {
-  ActionRow, AppSheet, Avatar, Confirm, Count, DangerRow, FieldError, Footnote, IconButton, SectionTitle, SheetAction,
+  ActionRow, AppSheet, Avatar, Confirm, DangerRow, FieldError, Footnote, IconButton, SectionTitle, SheetAction,
 } from '@/components/Sections';
 import VenuePicker from '@/components/VenuePicker';
 import { canHost, useApp } from '@/lib/app-context';
@@ -211,8 +211,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         {s.status === 'locked' && mine && <p className="text-[13px] text-center text-black/60">Danh sách đã chốt. Ai có tên vẫn chia tiền dù vắng.</p>}
       </Block>
 
-      <SectionTitle action={canEditPeople && <IconButton label="Thêm người" onClick={() => setAddOpen(true)}><IconPersonPlus /></IconButton>}>
-        <span className="flex items-baseline gap-2">Danh sách <span className="font-normal"><Count n={d.regs.length} /></span></span></SectionTitle>
+      <SectionTitle count={d.regs.length} action={canEditPeople && <IconButton label="Thêm người" onClick={() => setAddOpen(true)}><IconPersonPlus /></IconButton>}>Danh sách</SectionTitle>
       <List strong inset dividers className="!mt-0">
         {regs.map((r) => {
           const name = regName(r, d.members);
