@@ -105,9 +105,9 @@ body {
    what passes under them; the strong blur keeps their own labels readable over text. Konsta lays a
    surface-colour fade behind the whole bar, which washed the capsules out: the navbar keeps it (softer
    blur + fade, like iOS's scroll edge) only behind the title, so the title never sits on raw content;
-   the tab bar drops it. Bottom bars holding content (chốt, sân, xếp đội, toast) keep Konsta's glass. */
+   the tab bar drops it. The chat input bar and bottom bars holding content (chốt, sân, xếp đội, toast) keep Konsta's glass. */
 .k-navbar .k-glass:not(:has(> .nav-prominent)),
-.k-toolbar .k-glass {
+.k-toolbar.fixed .k-glass {
   background-color: rgb(255 255 255 / 0.25);
   -webkit-backdrop-filter: blur(12px) saturate(180%);
   backdrop-filter: blur(12px) saturate(180%);
@@ -128,7 +128,7 @@ body {
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-.k-toolbar > .bg-gradient-to-t,
-.k-toolbar > .backdrop-blur-\[2px\] {
+.k-toolbar.fixed > .bg-gradient-to-t,
+.k-toolbar.fixed > .backdrop-blur-\[2px\] {
   display: none;
 }
