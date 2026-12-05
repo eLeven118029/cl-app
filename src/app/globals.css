@@ -103,8 +103,8 @@ body {
 
 /* Liquid Glass, clearer than Konsta's (user picked 2026-12-06). Navbar + tab bar capsules: 25% white with a
    strong blur, so they show the colour of what passes under them and keep their own labels readable.
-   Behind each bar, a full-width scroll edge (iOS 26): surface colour, nearly solid down to the bar's edge,
-   then a short fade, so no text ever shows through the title or runs into the bar. The chat input bar and
+   The navbar keeps Konsta's own title fade (user: it was fine). Behind the tab bar, a full-width scroll
+   edge: surface colour, nearly solid up to the bar, then a short fade, so text never runs into it. The chat input bar and
    bottom bars holding content (chốt, sân, xếp đội, toast) keep Konsta's glass. */
 .k-navbar .k-glass:not(:has(> .nav-prominent)),
 .k-toolbar.fixed .k-glass {
@@ -112,22 +112,9 @@ body {
   -webkit-backdrop-filter: blur(12px) saturate(180%);
   backdrop-filter: blur(12px) saturate(180%);
 }
-.k-navbar > .bg-gradient-to-b,
-.k-navbar > .backdrop-blur-\[2px\] {
-  height: calc(max(16px, var(--k-safe-area-top)) + 44px + 24px);
-}
-.k-navbar > .bg-gradient-to-b {
-  background-image: linear-gradient(to bottom,
-    color-mix(in srgb, var(--color-ios-light-surface) 88%, transparent) calc(100% - 24px), transparent);
-}
-.k-navbar > .backdrop-blur-\[2px\],
 .k-toolbar.fixed > .backdrop-blur-\[2px\] {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-}
-.k-navbar > .backdrop-blur-\[2px\] {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
 }
 .k-toolbar.fixed > .bg-gradient-to-t,
 .k-toolbar.fixed > .backdrop-blur-\[2px\] {
