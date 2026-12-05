@@ -103,8 +103,8 @@ body {
 
 /* Liquid Glass, clearer than Konsta's (user picked 2026-12-06). Navbar + tab bar capsules show the colour of
    what passes under them; the strong blur keeps their own labels readable over text. Konsta lays a
-   surface-colour fade behind the whole bar, which washed the capsules out: the navbar keeps it (softer
-   blur + fade, like iOS's scroll edge) only behind the title, so the title never sits on raw content;
+   surface-colour fade behind the whole bar, which washed the capsules out: the navbar keeps it (blur +
+   70% fade, like iOS's scroll edge) only behind the title, so the title never sits on raw content;
    the tab bar drops it. The chat input bar and bottom bars holding content (chốt, sân, xếp đội, toast) keep Konsta's glass. */
 .k-navbar .k-glass:not(:has(> .nav-prominent)),
 .k-toolbar.fixed .k-glass {
@@ -116,15 +116,17 @@ body {
   --title-zone: linear-gradient(to right, transparent 64px, #000 104px, #000 calc(100% - 104px), transparent calc(100% - 64px));
 }
 .k-navbar > .bg-gradient-to-b {
-  opacity: 0.6;
+  /* solid down to the bar's bottom edge, then fades: the title never has text showing through it */
+  background-image: linear-gradient(to bottom, var(--color-ios-light-surface) calc(100% - 20px), transparent);
+  opacity: 0.7;
   -webkit-mask-image: var(--title-zone);
   mask-image: var(--title-zone);
 }
 .k-navbar > .backdrop-blur-\[2px\] {
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent), var(--title-zone);
-  mask-image: linear-gradient(to bottom, #000 50%, transparent), var(--title-zone);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent), var(--title-zone);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent), var(--title-zone);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
