@@ -25,6 +25,9 @@ const FORMS = [/^\/buoi\/moi/, /^\/vote\/moi/, /\/chot$/, /\/sua$/, /^\/team\/(s
 export const hidesTabBar = (path: string) => FORMS.some((r) => r.test(path));
 
 /** Konsta Tabbar. "Của tôi" shows how many sessions you still owe; "Team" shows open suggestions for admins. */
+/** Darker brand green on the selected tab: brand green on the grey selection pill is 3.8:1, too low for 12px text. */
+const ACTIVE = { textActiveIos: 'text-[#085e46]' };
+
 export default function TabBar() {
   const [aiOpen, setAiOpen] = useState(false);
   const [chat, setChatState] = useState<ChatMsg[]>(() => kept);
@@ -62,7 +65,7 @@ export default function TabBar() {
           {TABS.map(({ href, label, Icon }) => {
             const b = badge(href);
             return (
-              <TabbarLink key={href} active={path.startsWith(href)} component={Link} linkProps={{ href }}
+              <TabbarLink key={href} active={path.startsWith(href)} component={Link} linkProps={{ href }} colors={ACTIVE}
                 aria-label={b ? `${label}, ${b[1]}` : undefined}
                 icon={<KIcon ios={<Icon className="w-7 h-7" />} material={<Icon className="w-6 h-6" />}
                   badge={b ? b[0] : undefined} badgeColors={b ? { bg: b[2] } : undefined} />}
