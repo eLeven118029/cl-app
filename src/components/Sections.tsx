@@ -27,7 +27,7 @@ export function IconButton({ label, onClick, children, danger, disabled }: { lab
   return (
     <Link iconOnly component="button" type="button" aria-label={label} title={label} onClick={onClick} {...{ disabled }}
       colors={danger ? { textIos: 'text-red-600', textMaterial: 'text-red-600' } : undefined}
-      className="shrink-0 w-11 h-11 -my-2 -mr-2 disabled:opacity-30 [&>svg]:w-[22px] [&>svg]:h-[22px]">{children}</Link>
+      className="shrink-0 w-11 h-11 -my-2 -ml-1 -mr-[11px] disabled:opacity-30 [&>svg]:w-[22px] [&>svg]:h-[22px]">{children}</Link>
   );
 }
 

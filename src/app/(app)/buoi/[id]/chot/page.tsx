@@ -240,7 +240,7 @@ export default function CloseSession() {
               const end = endOf(c);
               const delta = end - c.end_min;
               return (
-                <ListItem key={c.id} title={<span className="font-semibold">{c.label}</span>}
+                <ListItem key={c.id} title={c.label} strongTitle={false}
                   subtitle={<span className="tabular text-black/60 whitespace-nowrap">{toHHMM(c.start_min)}–{toHHMM(end)}</span>}
                   after={
                     <label className="shrink-0 flex items-center gap-1.5">

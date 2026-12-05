@@ -89,3 +89,14 @@ body {
 .k-glass:has(> .nav-prominent:disabled) {
   @apply bg-black/10;
 }
+
+/* iOS centres the disclosure chevron on the whole cell; Konsta puts it on the title line. */
+.k-list :has(> svg.opacity-20.ms-3.shrink-0) {
+  padding-inline-end: 20px;
+}
+.k-list svg.opacity-20.ms-3.shrink-0 {
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 50%;
+  margin: -7px 0 0;
+}

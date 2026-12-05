@@ -161,7 +161,7 @@ export default function GuestSession() {
           <p className="text-[15px] text-black/60">{closed ? 'Phần của' : 'Bạn đã đăng ký là'}</p>
           <p className="text-[20px] font-semibold">{mine.name}</p>
           {closed && myRest > 0 && <p className="pt-2 text-[34px] leading-tight font-bold tabular">{fmt(myRest)}</p>}
-          {closed && myBal <= 0 && <p className="pt-1 text-[17px] font-semibold text-green-800">{myBal < 0 ? `Host trả lại bạn ${fmt(-myBal)}` : 'Bạn đã trả đủ'}</p>}
+          {closed && myBal <= 0 && <p className="pt-1 text-[17px] font-semibold text-primary">{myBal < 0 ? `Host trả lại bạn ${fmt(-myBal)}` : 'Bạn đã trả đủ'}</p>}
           {claimedSum > 0 && <p className="mt-1 text-[15px] text-amber-800">Đã báo chuyển {fmt(claimedSum)}, chờ host xác nhận</p>}
           {rejected && !claimedSum && <p className="mt-1 text-[15px] text-red-700">Host chưa thấy khoản {fmt(rejected.amount)} bạn báo. Kiểm tra lại rồi báo lại nhé.</p>}
           {s.status === 'locked' && <p className="mt-1 text-[15px] text-black/60">Danh sách đã chốt. Bạn vẫn chia tiền dù vắng.</p>}

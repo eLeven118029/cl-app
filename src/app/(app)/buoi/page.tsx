@@ -99,11 +99,8 @@ export default function SessionsPage() {
               <List strong inset dividers className="!mt-0">
                 {collect.map(({ s, waiting, unpaid }) => (
                   <NavListItem key={s.id} href={`/buoi/${s.id}/thu-tien`} strongTitle={false} title={s.title}
-                    subtitle={<span className="text-black/60">{fmtDate(s.play_date)}</span>}
-                    after={<span className="text-[15px] text-right leading-tight">
-                      {waiting > 0 && <span className="block text-amber-800">{waiting} chờ xác nhận</span>}
-                      {unpaid > 0 && <span className="block text-black">{unpaid} chưa trả</span>}
-                    </span>} />
+                    subtitle={<span className="text-black/60">{fmtDate(s.play_date)}{waiting > 0 && <span className="text-amber-800"> · {waiting} chờ xác nhận</span>}</span>}
+                    after={unpaid > 0 ? <span className="text-black">{unpaid} chưa trả</span> : undefined} />
                 ))}
               </List>
             </>
@@ -127,8 +124,8 @@ export default function SessionsPage() {
             <>
               <Button clear rounded onClick={() => setShowPast(!showPast)} aria-expanded={showPast}
                 colors={{ textIos: 'text-black', textMaterial: 'text-black', clearBgIos: 'active:bg-black/5' }}
-                className="!mt-7 !mb-2 !h-11 !px-4 !justify-start gap-1.5 !font-normal">
-                <span className="text-[20px] font-bold tracking-tight">Đã chơi</span>
+                className="!mt-7 !mb-2 !h-11 !px-4 !justify-start gap-2 !font-normal">
+                <span className="text-[20px] font-semibold">Đã chơi</span>
                 <Count n={past.length} />
                 <IconChevron className={`w-5 h-5 text-black/60 transition-transform ${showPast ? 'rotate-90' : ''}`} />
               </Button>

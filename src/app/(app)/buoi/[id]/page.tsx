@@ -150,7 +150,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
             after={<span className="truncate max-w-[60vw] text-black/60">{d.poll.title}</span>} />
         )}
         {(canEditPeople || d.courts.length > 0) && (
-          <ListItem title="Sân" link={canEditPeople} chevron={false} onClick={canEditPeople ? () => setCourtsOpen(true) : undefined}
+          <ListItem title="Sân" strongTitle={false} link={canEditPeople} chevron={false} onClick={canEditPeople ? () => setCourtsOpen(true) : undefined}
             subtitle={d.courts.length > 0 && live && est > 0 ? <span className="text-black/60 tabular">Khoảng {fmt(est)}/người</span> : undefined}
             after={<span className="flex items-center gap-1 min-w-0">
               <span className="truncate max-w-[45vw] text-black/60 tabular">{d.courts.length === 0 ? 'Chưa nhập'
@@ -172,10 +172,10 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
           {myBal < 0 && (
             <>
               <p className="text-[15px] text-black/60">Host trả lại bạn</p>
-              <p className="text-[34px] leading-tight font-bold tabular text-green-800">{fmt(-myBal)}</p>
+              <p className="text-[34px] leading-tight font-bold tabular text-primary">{fmt(-myBal)}</p>
             </>
           )}
-          {myBal === 0 && <p className="text-[20px] font-semibold text-green-800">Bạn đã trả đủ</p>}
+          {myBal === 0 && <p className="text-[20px] font-semibold text-primary">Bạn đã trả đủ</p>}
           {claimedSum > 0 && <p className="mt-1 text-[15px] text-amber-800">Đã báo chuyển {fmt(claimedSum)}, chờ host xác nhận</p>}
           {rejected && !claimedSum && <p className="mt-1 text-[15px] text-red-700">Host chưa thấy khoản {fmt(rejected.amount)} bạn báo. Kiểm tra lại rồi báo lại nhé.</p>}
           {myRest > 0 && (
@@ -299,7 +299,7 @@ function PayBadge({ d, r }: { d: SessionData; r: Registration }) {
   const bal = regBalance(d, r.id);
   const claimed = regPayments(d, r.id).some((p) => p.status === 'claimed');
   if (bal < 0) return <span className="text-[15px] text-amber-800 tabular">Trả lại {fmt(-bal)}</span>;
-  if (bal === 0) return <span className="text-green-700" aria-label="Đã trả"><IconCheck className="w-5 h-5" /></span>;
+  if (bal === 0) return <span className="text-primary" aria-label="Đã trả"><IconCheck className="w-5 h-5" /></span>;
   if (claimed) return <span className="text-[15px] text-amber-800">Chờ xác nhận</span>;
   return <span className="text-[15px] font-semibold text-black tabular">{fmt(bal)}</span>;
 }
@@ -396,7 +396,7 @@ function CourtsSheet({ opened, onClose, d, onDone }: { opened: boolean; onClose:
           onAdded={(v) => setVenues([...venues, v])} />
       </List>
       <CourtsEditor courts={courts} onChange={setCourts} slots={slots} defaultTime={defaultTime} />
-      <List strong inset className="!mt-4 !mb-0">
+      <List strong inset className="!mt-8 !mb-0">
         <ListItem title="Tổng tiền sân" after={<span className="font-semibold text-black tabular">{fmt(total)}</span>} />
       </List>
       {before > 0 && before !== total && <p className="px-8 mt-2 text-[13px] text-black/60 tabular">Trước khi sửa: {fmt(before)}</p>}

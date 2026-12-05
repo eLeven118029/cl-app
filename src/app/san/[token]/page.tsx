@@ -744,7 +744,7 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
   const placed = new Set(teams.flatMap((t) => t.members));
   const left = people.filter((p) => !placed.has(p.id));
   const empty = teams.findIndex((t) => !t.members.length);
-  const blocked = empty >= 0 ? `Đội ${empty + 1} chưa có ai. Xếp người vào hoặc bỏ đội (×).` : teams.length < 2 ? 'Cần ít nhất 2 đội.' : '';
+  const blocked = empty >= 0 ? `Đội ${empty + 1} chưa có ai. Xếp người vào hoặc bỏ đội.` : teams.length < 2 ? 'Cần ít nhất 2 đội.' : '';
   const start = async () => {
     setBusy(true);
     const ids = b.regs.map((r) => r.id);

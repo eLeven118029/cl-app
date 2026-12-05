@@ -9,7 +9,7 @@ const LABEL: Record<Status, string> = {
 };
 /** [background, text] per status. */
 const COLOR: Record<Status, [string, string]> = {
-  open: ['bg-green-600/12', 'text-green-800'],
+  open: ['bg-primary/12', 'text-primary'],
   locked: ['bg-orange-500/12', 'text-orange-800'],
   closed: ['bg-black/6', 'text-black/60'],
   cancelled: ['bg-red-600/10', 'text-red-700'],

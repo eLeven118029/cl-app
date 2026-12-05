@@ -131,11 +131,11 @@ export default function Collect() {
         <>
           <SectionTitle count={done.length}>Đã trả</SectionTitle>
           <List strong inset dividers className="!mt-0">
-            {done.map((r) => <ListItem key={r.id} media={avatar(r)} title={name(r)} strongTitle={false} after={<IconCheck className="w-5 h-5 text-green-700" />} />)}
+            {done.map((r) => <ListItem key={r.id} media={avatar(r)} title={name(r)} strongTitle={false} after={<IconCheck className="w-5 h-5 text-primary" />} />)}
           </List>
         </>
       )}
-      {unpaid.length === 0 && waiting.length === 0 && <p className="mt-6 text-center text-[17px] font-semibold text-green-800">Đã thu đủ tiền buổi này</p>}
+      {unpaid.length === 0 && waiting.length === 0 && <p className="mt-6 text-center text-[17px] font-semibold text-primary">Đã thu đủ tiền buổi này</p>}
 
       <Actions opened={!!menuFor} onBackdropClick={() => setMenuFor(null)}>
         <ActionsGroup>

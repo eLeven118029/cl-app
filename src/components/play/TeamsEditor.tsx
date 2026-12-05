@@ -54,7 +54,7 @@ export default function TeamsEditor({ people, teams, size, onChange, footer }: {
           const label = `Đội ${t.no ?? i + 1}`;
           return (
             <Zone key={i} id={`t:${i}`} onTap={() => tapTarget(i)} active={!!sel && !full && !t.members.includes(sel)} label={label} full={full}
-              className={`border-2 ${full ? 'bg-emerald-50 border-emerald-700/15' : 'bg-white border-dashed border-emerald-700/30'}`}>
+              className={`border-2 border-transparent ${full ? 'bg-primary/5' : 'bg-white'}`}>
               <div className="w-14 shrink-0">
                 <p className="text-[15px] font-semibold leading-tight">{label}</p>
                 <Badge colors={{ bg: 'bg-black/[0.06]', text: 'text-black/60' }} className="tabular">{t.members.length}/{size}</Badge>
@@ -62,7 +62,7 @@ export default function TeamsEditor({ people, teams, size, onChange, footer }: {
               <div className={`flex-1 min-w-0 grid gap-2 ${size === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
                 {t.members.map((id) => <Person key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} />)}
                 {Array.from({ length: Math.max(size - t.members.length, 0) }, (_, k) => (
-                  <span key={k} className="h-12 rounded-xl border border-dashed border-emerald-800/30 text-[15px] text-black/60 grid place-items-center">Trống</span>
+                  <span key={k} className="h-12 rounded-xl border border-dashed border-black/15 text-[15px] text-black/60 grid place-items-center">Trống</span>
                 ))}
               </div>
               {!t.members.length && (
@@ -77,7 +77,7 @@ export default function TeamsEditor({ people, teams, size, onChange, footer }: {
       {/* Tray: stays at the bottom while scrolling, with whatever the screen puts under it (its main button). */}
       <Glass highlight={false} className="sticky bottom-[calc(env(safe-area-inset-bottom)+12px)] z-10 mt-3 rounded-[28px] p-3">
         <Zone id="pool" onTap={() => tapTarget(null)} active={!!sel && placed.has(sel)} label="Chưa vào đội" className="bg-white flex-col !items-stretch">
-          <p className="text-[13px] font-semibold text-black/60">Chưa vào đội ({pool.length})</p>
+          <p className="text-[13px] font-semibold text-black/60">Chưa vào đội <span className="font-normal tabular">{pool.length}</span></p>
           <div className="flex flex-wrap gap-2">
             {pool.length ? pool.map((id) => <Person key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} pill />)
               : <span className="text-[15px] text-black/60">Mọi người đã có đội</span>}

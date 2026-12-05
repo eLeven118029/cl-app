@@ -52,8 +52,8 @@ export default function PollDayPicker({ value, onChange, taken, className = '!mt
         const s = value[d];
         const whole = !!s && !s.parts.length && !s.times.length;
         return (
-          <li key={d} className="px-4 [&:not(:first-child)]:border-t border-black/10">
-            <button type="button" onClick={() => toggleDay(d)} aria-pressed={!!s} className="w-full min-h-11 py-2.5 flex items-center gap-3 text-left active:opacity-60">
+          <li key={d} className="relative px-4">{i > 0 && <span aria-hidden className="absolute top-0 start-[52px] end-0 hairline-t" />}
+            <button type="button" onClick={() => toggleDay(d)} aria-pressed={!!s} className="w-full min-h-[52px] py-3 flex items-center gap-3 text-left active:opacity-60">
               <Checkbox component="span" checked={!!s} readOnly aria-hidden className="shrink-0" />
               <span className="min-w-0">
                 <span className="block text-[17px]">{i === 0 ? 'Hôm nay · ' : i === 1 ? 'Ngày mai · ' : ''}{fmtDate(d)}</span>

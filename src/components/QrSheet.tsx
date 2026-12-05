@@ -54,7 +54,7 @@ function Row({ label, value, copy }: { label: string; value: string; copy?: stri
             <button type="button" onClick={onCopy} aria-label={`Chép ${label.toLowerCase()}`}
               className="w-11 h-11 -mr-2 grid place-items-center active:opacity-40">
               <Chip component="span" className="min-w-7 !px-1.5 text-[13px] font-semibold"
-                colors={done ? { fillBgIos: 'bg-green-600/12', fillTextIos: 'text-green-800', fillBgMaterial: 'bg-green-600/12', fillTextMaterial: 'text-green-800' }
+                colors={done ? { fillBgIos: 'bg-primary/12', fillTextIos: 'text-primary', fillBgMaterial: 'bg-primary/12', fillTextMaterial: 'text-primary' }
                   : { fillBgIos: 'bg-primary/12', fillTextIos: 'text-primary', fillBgMaterial: 'bg-primary/12', fillTextMaterial: 'text-primary' }}>
                 {done ? 'Đã chép' : <IconCopy className="w-4 h-4" />}
               </Chip>
@@ -111,7 +111,7 @@ export default function QrSheet({ opened, onClose, amount, note, bank, status = 
               </Block>
             )}
             {status === 'claimed' && <p className="mt-4 text-center font-medium text-amber-800">Đã báo chuyển, chờ host xác nhận</p>}
-            {status === 'confirmed' && <p className="mt-4 text-center font-medium text-green-800">Host đã xác nhận</p>}
+            {status === 'confirmed' && <p className="mt-4 text-center font-medium text-primary">Host đã xác nhận</p>}
           </>
         ) : (
           <p className="mt-4 px-4 text-center text-[15px] text-black/60">Host chưa nhập tài khoản ngân hàng nên chưa tạo được mã QR. Nhắn host nhé.</p>

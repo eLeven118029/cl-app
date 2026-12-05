@@ -47,7 +47,7 @@ export default function Mine() {
         <>
           <SectionTitle action={owe.length > 1 ? <span className="text-[17px] font-semibold tabular">{fmt(totalOwe)}</span> : undefined}>Cần trả</SectionTitle>
           {owe.length === 0
-            ? <p className="px-4 text-[15px] text-green-800">Bạn không nợ buổi nào.</p>
+            ? <p className="px-4 text-[15px] text-primary">Bạn không nợ buổi nào.</p>
             : (
               <List strong inset dividers className="!mt-0">
                 {owe.map((l) => (
