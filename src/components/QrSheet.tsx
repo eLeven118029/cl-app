@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Block, Button, Chip, List, ListItem } from 'konsta/react';
-import { BANKS, asciiNote, vietqr } from '@/lib/vietqr';
+import { BANKS, asciiNote, bankTag, vietqr } from '@/lib/vietqr';
 import { fmt } from '@/lib/money';
 import { useApp } from '@/lib/app-context';
 import { AppSheet } from './Sections';
@@ -14,7 +14,7 @@ type Props = {
   onClose: () => void;
   amount: number;
   note: string;
-  bank: { bin: string | null; acc: string | null; holder: string | null; hostName: string };
+  bank: { bin: string | null; acc: string | null; holder: string | null; hostName: string | null };
   status?: 'none' | 'claimed' | 'confirmed';
   onClaim?: () => Promise<void> | void;
   /** Button text for onClaim. The host showing the QR to a walk-in uses "Đã nhận tiền". */
@@ -79,7 +79,11 @@ export default function QrSheet({ opened, onClose, amount, note, bank, status = 
   return (
     <AppSheet opened={opened} onClose={onClose} title="Chuyển khoản" cancelLabel="Đóng">
       <div className="pb-2">
-        <p className="mt-2 px-4 text-center text-[15px] text-black/60">{payer ? `${payer} chuyển cho ${bank.hostName}` : `Chuyển cho ${bank.hostName}`}</p>
+        <p className="mt-2 px-4 text-center text-[15px] text-black/60">{(() => {
+          if (bank.hostName) return payer ? `${payer} chuyển cho ${bank.hostName}` : `Chuyển cho ${bank.hostName}`;
+          const tag = bankTag(bank.bin, bank.acc) ?? 'tài khoản nhận';
+          return payer ? `${payer} chuyển vào ${tag}` : `Chuyển vào ${tag}`;
+        })()}</p>
         <p className="px-4 text-center text-[34px] leading-tight font-bold tabular">{fmt(amount)}</p>
         {user?.is_anonymous && (
           <Block strong inset colors={{ strongBgIos: 'bg-amber-100', strongBgMaterial: 'bg-amber-100' }} className="!mt-2 !mb-0 !py-2 text-[13px] text-amber-900">Bản demo: đây là tài khoản thật để thử quét mã. Chuyển là mất tiền thật.</Block>
@@ -114,7 +118,7 @@ export default function QrSheet({ opened, onClose, amount, note, bank, status = 
             {status === 'confirmed' && <p className="mt-4 text-center font-medium text-primary">Host đã xác nhận</p>}
           </>
         ) : (
-          <p className="mt-4 px-4 text-center text-[15px] text-black/60">Host chưa nhập tài khoản ngân hàng nên chưa tạo được mã QR. Nhắn host nhé.</p>
+          <p className="mt-4 px-4 text-center text-[15px] text-black/60">{bank.hostName ? `${bank.hostName} chưa` : 'Chưa'} nhập tài khoản ngân hàng nên chưa tạo được mã QR.</p>
         )}
       </div>
     </AppSheet>

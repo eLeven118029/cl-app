@@ -15,7 +15,7 @@ import { fmt, unclaimed } from '@/lib/money';
 import { fmtDay, parseK } from '@/lib/format';
 import { logAction } from '@/lib/share';
 import { ShareSheet } from '@/components/LinkManager';
-import { loadSession, manages, memberName, regBalance, regName, regPayments, sortRegs } from '@/lib/session';
+import { canCollect, loadSession, payeeId, regBalance, regName, regPayments, sessionBank, sortRegs } from '@/lib/session';
 import type { PaymentRow, Registration } from '@/lib/types';
 
 /** Host view: who reported a transfer, who still owes, who has paid. The host's own share is not listed. */
@@ -33,8 +33,9 @@ export default function Collect() {
   const back = () => router.push(`/buoi/${id}`);
   if (!d) return <Page><Navbar title="Thu tiền" left={<BackButton onClick={back} />} /><Block className="text-center">{loading ? <Preloader /> : 'Không tìm thấy buổi này.'}</Block></Page>;
 
-  const canManage = manages(d, user!.id, team?.role === 'admin');
-  const people = sortRegs(d.regs, d.session.host_id, d.cohosts).filter((r) => r.user_id !== d.session.host_id);
+  const canManage = canCollect(d, user!.id, team?.role === 'admin');
+  const pid = payeeId(d.session);
+  const people = sortRegs(d.regs, d.session.host_id, d.cohosts).filter((r) => !pid || r.user_id !== pid);
   const total = (r: Registration) => d.charges.find((c) => c.registration_id === r.id)?.total ?? 0;
   const claimedOf = (r: Registration) => regPayments(d, r.id).filter((p) => p.status === 'claimed');
   const rest = (r: Registration) => unclaimed(total(r), regPayments(d, r.id));
@@ -52,7 +53,8 @@ export default function Collect() {
   const avatar = (r: Registration) => <Avatar name={name(r)} guest={!r.user_id} src={photo(r)} />;
   const log = (action: string, r: Registration, amount: number) =>
     logAction(d.session.team_id, d.session.id, action, { name: name(r), amount });
-  const bank = { bin: d.host.bank_bin, acc: d.host.bank_acc, holder: d.host.bank_holder, hostName: memberName(d.members, d.session.host_id) };
+  const sBank = sessionBank(d);
+  const bank = { bin: sBank.bin, acc: sBank.acc, holder: sBank.holder, hostName: sBank.receiverName };
 
   const confirm = async (p: PaymentRow, r: Registration) => {
     await supabase.from('payments').update({ status: 'confirmed', confirmed_by: user!.id }).eq('id', p.id);
@@ -86,6 +88,11 @@ export default function Collect() {
 
       <Block strong inset className="!mt-2 !mb-0">
         <p className="text-[15px] text-black/60">{d.session.title} · {fmtDay(d.session.play_date)}</p>
+        {sBank.isOther && (
+          <p className="text-[13px] font-medium text-black/60 tabular">
+            Tiền về {sBank.receiverName ? `TK ${sBank.receiverName}` : 'TK khác'}{sBank.tag ? ` · ${sBank.tag}` : ''}
+          </p>
+        )}
         {same ? <p className="text-[34px] leading-tight font-bold tabular">{fmt(per)}<span className="text-[17px] font-normal text-black/60">/người</span></p>
           : <><p className="text-[34px] leading-tight font-bold tabular"><span className="text-[17px] font-normal text-black/60">Cần thu </span>{fmt(sum)}</p>
             <p className="text-[15px] text-black/60 tabular">Có người bao: từ {fmt(Math.min(...totals))} đến {fmt(Math.max(...totals))}/người</p></>}

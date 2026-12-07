@@ -14,7 +14,8 @@ import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { courtPrice, fmt, splitBy } from '@/lib/money';
 import { fromHHMM, parseK, toHHMM, toK } from '@/lib/format';
-import { closeSession, loadSession, regName, sortRegs } from '@/lib/session';
+import { choiceFromSession, closeSession, loadSession, regName, sortRegs, type SessionBankChoice } from '@/lib/session';
+import BankPicker from '@/components/BankPicker';
 import { shuttleImg } from '@/lib/venue';
 import type { Shuttle } from '@/lib/types';
 
@@ -55,7 +56,7 @@ const names = (xs: string[]) => (xs.length <= 2 ? xs.join(', ') : `${xs.slice(0,
 export default function CloseSession() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { team } = useApp();
+  const { team, user } = useApp();
   const isAdmin = team?.role === 'admin';
   const { data: d, loading, reload } = useLoad(() => loadSession(id), [id]);
   const [ai] = useState(() => takeDraft('close'));
@@ -68,6 +69,7 @@ export default function CloseSession() {
   const [editPrices, setEditPrices] = useState(false);
   const [courtPayers, setCourtPayers] = useState<string[]>([]);
   const [shuttlePayers, setShuttlePayers] = useState<string[]>([]);
+  const [bankChoice, setBankChoice] = useState<SessionBankChoice | null>(null);
   const [payFor, setPayFor] = useState<'court' | 'shuttle' | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [newOpen, setNewOpen] = useState(false);
@@ -110,6 +112,7 @@ export default function CloseSession() {
     setCourtK(Object.fromEntries(d.courts.map((c, i) => [c.id!, toK(prices[i])])));
     setCourtPayers(d.session.court_payers ?? []);
     setShuttlePayers(d.session.shuttle_payers ?? []);
+    setBankChoice(choiceFromSession(d.session));
   }, [d, ai]);
 
   const addGuest = async (name: string) => {
@@ -196,7 +199,7 @@ export default function CloseSession() {
     await closeSession(d,
       final.map((l) => ({ shuttle_id: l.shuttle_id, name: l.name, tube_price: l.tube_price, qty: Number(l.qty) || 0 })),
       Object.fromEntries(Object.entries(courtK).map(([k, v]) => [k, parseK(v)])),
-      { courtEnd, payers: { court: livePayers(courtPayers), shuttle: livePayers(shuttlePayers) }, newShuttles: final.filter((l) => l.isNew && Number(l.qty) > 0) });
+      { courtEnd, payers: { court: livePayers(courtPayers), shuttle: livePayers(shuttlePayers) }, newShuttles: final.filter((l) => l.isNew && Number(l.qty) > 0), bank: bankChoice ?? undefined });
     router.replace(`/buoi/${id}/thu-tien`);
     } catch {
       setSaveErr('Chưa lưu được, kiểm tra mạng rồi bấm lại.');
@@ -289,6 +292,13 @@ export default function CloseSession() {
         <ListItem link chevron title="Tiền cầu" onClick={() => openPayers('shuttle')}
           after={<span className={`truncate max-w-[55vw] ${livePayers(shuttlePayers).length ? 'text-primary font-medium' : 'text-black/60'}`}>{payersLabel(shuttlePayers)}</span>} />
       </List>
+
+      {bankChoice && (
+        <List strong inset>
+          <BankPicker value={bankChoice} onChange={setBankChoice} members={d.members} hostId={d.session.host_id}
+            currentUserId={user!.id} hostProfile={d.host} />
+        </List>
+      )}
 
       {lines.length > 0 && (
         <List strong inset dividers>

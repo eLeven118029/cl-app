@@ -21,7 +21,7 @@ import { COPIED_MSG, logAction, shareLink } from '@/lib/share';
 import { loadVenues, mapsLink } from '@/lib/venue';
 import { myLines, type MyLine } from '@/lib/debts';
 import {
-  courtTotal, estimatePerPerson, loadSession, manages, memberName, regBalance, regName, regPayments, runs, sortRegs, type SessionData,
+  courtTotal, estimatePerPerson, loadSession, manages, memberName, payeeId, regBalance, regName, regPayments, runs, sessionBank, sortRegs, transferToText, type SessionData,
 } from '@/lib/session';
 import type { Registration, Venue } from '@/lib/types';
 import StatusChip from '@/components/StatusChip';
@@ -55,9 +55,10 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
   const mine = d.regs.find((r) => r.user_id === userId);
   const regs = sortRegs(d.regs, s.host_id, d.cohosts);
   const est = estimatePerPerson(d);
-  const hostName = memberName(d.members, s.host_id);
-  const bank = { bin: d.host.bank_bin, acc: d.host.bank_acc, holder: d.host.bank_holder, hostName };
+  const sBank = sessionBank(d);
+  const bank = { bin: sBank.bin, acc: sBank.acc, holder: sBank.holder, hostName: sBank.receiverName };
   const isHost = s.host_id === userId;
+  const isPayee = payeeId(s) === userId;
   const live = s.status === 'open' || s.status === 'locked';
   const canEditPeople = canManage && live;
   const time = sessionTime(s, d.courts);
@@ -160,13 +161,14 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         )}
       </List>
 
-      {/* My money (the host's own share is counted as paid, so the host has nothing to see here) */}
-      {mine && s.status === 'closed' && !isHost && (
+      {/* My money (the payee's own share is counted as paid, so they have nothing to see here) */}
+      {mine && s.status === 'closed' && !isPayee && (
         <Block strong inset className="!mt-4 !mb-0">
           {myBal > 0 && (
             <>
               <p className="text-[15px] text-black/60">{myPays.some((p) => p.status === 'confirmed') ? 'Bạn còn thiếu' : 'Bạn cần trả'}</p>
               <p className="text-[34px] leading-tight font-bold tabular">{fmt(myBal)}</p>
+              {sBank.isOther && <p className="mt-1 text-[13px] font-medium text-black/60">{transferToText(sBank)}</p>}
             </>
           )}
           {myBal < 0 && (
@@ -206,7 +208,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
             ? <Button large rounded tonal={s.play_date === vnToday()} onClick={() => router.push(`/buoi/${s.id}/chot`)}>Tính tiền</Button>
             : <Button large rounded onClick={() => setCourtsOpen(true)}>Nhập sân đã đặt để tính tiền</Button>
         )}
-        {runner && s.status === 'closed' && <Button large rounded tonal={!isHost} onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền</Button>}
+        {(runner || isPayee) && s.status === 'closed' && <Button large rounded tonal={!isHost && !isPayee} onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền</Button>}
         {s.status === 'open' && mine && !isHost && <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>}
         {s.status === 'locked' && mine && <p className="text-[13px] text-center text-black/60">Danh sách đã chốt. Ai có tên vẫn chia tiền dù vắng.</p>}
       </Block>
@@ -236,7 +238,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         )}
         {canManage && s.status === 'locked' && <ActionRow onClick={() => setStatus('open', 'reopen_signup')}>Mở lại đăng ký</ActionRow>}
         {runner && s.status === 'closed' && <ActionRow onClick={() => setAsk('reopen')}>Mở lại buổi để sửa</ActionRow>}
-        {!runner && isAdmin && s.status === 'closed' && <ActionRow onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền thay host</ActionRow>}
+        {!runner && !isPayee && isAdmin && s.status === 'closed' && <ActionRow onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền thay host</ActionRow>}
         <NavListItem href={`/buoi/${s.id}/nhat-ky`} title="Nhật ký thay đổi" />
       </List>
       {canManage && live && <DangerRow onClick={() => setAsk('cancel')}>Hủy buổi</DangerRow>}
@@ -293,9 +295,9 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
   );
 }
 
-/** Money column after closing: what is still owed in bold, a check when paid, nothing for the host. */
+/** Money column after closing: what is still owed in bold, a check when paid, nothing for the payee. */
 function PayBadge({ d, r }: { d: SessionData; r: Registration }) {
-  if (r.user_id === d.session.host_id) return null;
+  if (r.user_id && r.user_id === payeeId(d.session)) return null;
   const bal = regBalance(d, r.id);
   const claimed = regPayments(d, r.id).some((p) => p.status === 'claimed');
   if (bal < 0) return <span className="text-[15px] text-amber-800 tabular">Trả lại {fmt(-bal)}</span>;

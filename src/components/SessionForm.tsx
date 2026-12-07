@@ -2,19 +2,20 @@
 
 import { suggestPrices } from '@/lib/suggest';
 import { useEffect, useState } from 'react';
-import NextLink from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Block, Button, Checkbox, Link, List, ListInput, ListItem, Navbar, Page } from 'konsta/react';
+import { Block, Button, Checkbox, List, ListInput, ListItem, Navbar, Page } from 'konsta/react';
 import { GlassButton, BackButton } from '@/components/Glass';
 import { useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { loadVenues } from '@/lib/venue';
 import { autoTitle, fromHHMM, toHHMM } from '@/lib/format';
 import { logAction } from '@/lib/share';
-import type { Member, Venue } from '@/lib/types';
+import type { Charge, Member, PaymentRow, Registration, Status, Venue } from '@/lib/types';
+import { choiceFromSession, choiceToColumns, payeeId, sameBankChoice, syncSelfPayment, type SessionBankChoice } from '@/lib/session';
 import PickerRow from '@/components/PickerRow';
 import VenuePicker from '@/components/VenuePicker';
-import { AiNote, FieldError, SectionTitle, TimeSelect } from '@/components/Sections';
+import BankPicker, { describeBankChoice } from '@/components/BankPicker';
+import { ActionRow, Confirm, AiNote, FieldError, SectionTitle, TimeSelect } from '@/components/Sections';
 import { takeDraft } from '@/lib/ai';
 import CourtsEditor, { draftPrice, toDraft, type CourtDraft } from '@/components/CourtsEditor';
 
@@ -56,6 +57,10 @@ export function NewSession({ editId }: { editId?: string }) {
   const [ai] = useState(() => (editId ? null : takeDraft('session')));
   const [editTeam, setEditTeam] = useState('');
   const [hostId, setHostId] = useState('');
+  const [editStatus, setEditStatus] = useState<Status | null>(null);
+  const [bankChoice, setBankChoice] = useState<SessionBankChoice>(() => ({ kind: 'member', userId: user!.id }));
+  const [origBank, setOrigBank] = useState<SessionBankChoice>(() => ({ kind: 'member', userId: user!.id }));
+  const [askBank, setAskBank] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const teamId = editTeam || team!.id;
@@ -65,7 +70,9 @@ export function NewSession({ editId }: { editId?: string }) {
     if (!editId) return;
     supabase.from('sessions').select('*, session_cohosts(user_id)').eq('id', editId).single().then(async ({ data: s }) => {
       if (!s) return setErr('Không tìm thấy buổi này.');
-      setEditTeam(s.team_id); setHostId(s.host_id);
+      setEditTeam(s.team_id); setHostId(s.host_id); setEditStatus(s.status);
+      const bc = choiceFromSession(s);
+      setBankChoice(bc); setOrigBank(bc);
       setTitle(s.title); setTitleEdited(true); setDate(s.play_date);
       if (s.start_min != null) setStart(toHHMM(s.start_min));
       if (s.end_min != null) setEnd(toHHMM(s.end_min));
@@ -154,7 +161,9 @@ export function NewSession({ editId }: { editId?: string }) {
   const startMin = fromHHMM(start);
   const endMin = fromHHMM(end);
 
-  const save = async () => {
+  const effectiveHostId = hostId || user!.id;
+
+  const doSave = async () => {
     setErr('');
     if (endMin <= startMin) return setErr('Giờ kết thúc phải sau giờ bắt đầu.');
     if (editId) {
@@ -164,6 +173,22 @@ export function NewSession({ editId }: { editId?: string }) {
         title: title.trim(), play_date: date, venue_id: venueId || null, start_min: startMin, end_min: endMin, lock_at: lockAt,
       }).eq('id', editId);
       if (error) { setErr('Không lưu được, thử lại nhé.'); setBusy(false); return; }
+      const bankChanged = !sameBankChoice(bankChoice, origBank);
+      if (bankChanged) {
+        const cols = choiceToColumns(bankChoice, effectiveHostId);
+        const { error: bankErr } = await supabase.from('sessions').update(cols).eq('id', editId);
+        if (bankErr) { setErr('Chưa đổi được tài khoản nhận, thử lại nhé.'); setBusy(false); return; }
+        if (editStatus === 'closed') {
+          const [regs, charges, payments] = await Promise.all([
+            supabase.from('registrations').select('id, user_id').eq('session_id', editId),
+            supabase.from('charges').select('registration_id, total').eq('session_id', editId),
+            supabase.from('payments').select('registration_id, amount, kind, status, method').eq('session_id', editId),
+          ]);
+          const nextPid = payeeId({ host_id: effectiveHostId, ...cols });
+          await syncSelfPayment(editId, (regs.data as Registration[]) ?? [], (charges.data as Charge[]) ?? [], (payments.data as PaymentRow[]) ?? [], nextPid);
+        }
+        await logAction(teamId, editId, 'bank_change', { to: describeBankChoice(bankChoice, members, effectiveHostId) });
+      }
       await supabase.from('session_cohosts').delete().eq('session_id', editId);
       if (cohosts.length) await supabase.from('session_cohosts').insert(cohosts.map((u) => ({ session_id: editId, user_id: u })));
       await logAction(teamId, editId, 'session_edit', { title: title.trim(), date, time: `${start}–${end}`, venue: venues.find((v) => v.id === venueId)?.name ?? null });
@@ -179,6 +204,11 @@ export function NewSession({ editId }: { editId?: string }) {
       start_min: startMin, end_min: endMin, lock_at: lockAt,
     }).select().single();
     if (error || !s) { setErr('Không tạo được buổi, thử lại nhé.'); setBusy(false); return; }
+    // Migration 0021: only write bank columns when host picked a non-default account (safe before 0021 runs).
+    const cols = choiceToColumns(bankChoice, user!.id);
+    if (cols.pay_user_id || cols.pay_bank_acc) {
+      await supabase.from('sessions').update(cols).eq('id', s.id);
+    }
     if (courts.length) await supabase.from('session_courts').insert(courts.map((c) => ({
       session_id: s.id, label: c.label, start_min: fromHHMM(c.start), end_min: fromHHMM(c.end), est_price: draftPrice(slots, c) ?? 0,
     })));
@@ -194,8 +224,18 @@ export function NewSession({ editId }: { editId?: string }) {
     router.replace(`/buoi/${s.id}`);
   };
 
-  const others = members.filter((m) => m.user_id !== (hostId || user!.id));
+  const save = () => {
+    if (editId && editStatus === 'closed' && !sameBankChoice(bankChoice, origBank)) {
+      if (endMin <= startMin) return setErr('Giờ kết thúc phải sau giờ bắt đầu.');
+      setAskBank(true);
+      return;
+    }
+    doSave();
+  };
+
+  const others = members.filter((m) => m.user_id !== effectiveHostId);
   const toggleCohost = (id: string) => setCohosts(cohosts.includes(id) ? cohosts.filter((x) => x !== id) : [...cohosts, id]);
+  const needOwnBank = bankChoice.kind === 'member' && bankChoice.userId === user!.id && !profile?.bank_acc;
 
   return (
     <Page className="pb-10">
@@ -253,12 +293,17 @@ export function NewSession({ editId }: { editId?: string }) {
         </>
       )}
 
-      {!profile?.bank_acc && (
-        <Block strong inset className="!mt-6">
-          <p className="text-[15px] font-semibold">Chưa có tài khoản nhận tiền</p>
-          <Link component={NextLink} href="/toi/ngan-hang" className="mt-2 h-11 text-[17px]">Nhập tài khoản</Link>
-        </Block>
-      )}
+      <List strong inset dividers>
+        <BankPicker value={bankChoice} onChange={setBankChoice} members={members} hostId={effectiveHostId}
+          currentUserId={user!.id} hostProfile={effectiveHostId === user!.id ? profile : null} />
+        {needOwnBank && (
+          <ActionRow onClick={() => router.push('/toi/ngan-hang')}>Nhập tài khoản ngân hàng của bạn</ActionRow>
+        )}
+      </List>
+
+      <Confirm opened={askBank} onClose={() => setAskBank(false)} title="Đổi tài khoản nhận?" cancelLabel="Hủy" confirmLabel="Đổi tài khoản"
+        text={`QR sẽ chuyển sang TK ${describeBankChoice(bankChoice, members, effectiveHostId)}. Các khoản đã xác nhận trước đó vẫn giữ nguyên.`}
+        onConfirm={doSave} />
     </Page>
   );
 }

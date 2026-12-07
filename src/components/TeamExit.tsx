@@ -45,8 +45,8 @@ export default function TeamExit({ members }: { members: Member[] }) {
     setBusy(false);
     const owe = open.flatMap((s) => s.owers.filter((o) => o.user_id === me && o.amount > 0).map((o) => `${when(s)}: ${fmt(o.amount)}`));
     if (owe.length) return setNotice({ title: 'Chưa rời được team', text: <>Bạn còn nợ tiền các buổi này. Trả xong và host xác nhận thì rời được.{listOf(owe)}</> });
-    const mine = open.filter((s) => s.host_id === me).map((s) => `${when(s)}: ${s.owers.length} người`);
-    if (mine.length) return setNotice({ title: 'Chưa rời được team', text: <>Bạn làm host các buổi còn chưa thu đủ tiền. Thu xong thì rời được.{listOf(mine)}</> });
+    const mine = open.filter((s) => s.host_id === me || s.payee_id === me).map((s) => `${when(s)}: ${s.owers.length} người`);
+    if (mine.length) return setNotice({ title: 'Chưa rời được team', text: <>Bạn đang thu tiền các buổi còn chưa thu đủ. Thu xong thì rời được.{listOf(mine)}</> });
     if (lastAdmin && !others.length) {
       return setNotice({ title: 'Team chỉ còn mình bạn', text: 'Rời đi thì team không còn ai. Giải tán team thay vì rời nhé.', action: { label: 'Giải tán', run: startDissolve } });
     }

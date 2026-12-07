@@ -7,6 +7,29 @@ export const BANKS: [bin: string, name: string][] = [
   ['970443', 'SHB'], ['970426', 'MSB'], ['970454', 'Viet Capital'], ['970437', 'HDBank'],
 ];
 
+const BANK_SHORTS: Record<string, string> = {
+  '970436': 'VCB', '970407': 'TCB', '970422': 'MB', '970418': 'BIDV',
+  '970415': 'Vietin', '970405': 'Agri', '970416': 'ACB', '970423': 'TPB',
+  '970432': 'VPB', '970403': 'STB', '970441': 'VIB', '970448': 'OCB',
+  '970443': 'SHB', '970426': 'MSB', '970454': 'BVBank', '970437': 'HDB',
+};
+
+/** Six most common banks shown as 1-tap chips in the bank picker. */
+export const POPULAR_BANK_BINS = ['970422', '970436', '970407', '970416', '970418', '970432'];
+
+export function bankShort(bin: string | null | undefined): string {
+  if (!bin) return '';
+  return BANK_SHORTS[bin] ?? BANKS.find((b) => b[0] === bin)?.[1] ?? '';
+}
+
+/** Compact bank summary for 390px rows, e.g. "MB ···4321". */
+export function bankTag(bin: string | null | undefined, acc: string | null | undefined): string | null {
+  if (!bin || !acc) return null;
+  const s = bankShort(bin);
+  const last4 = acc.slice(-4);
+  return s ? `${s} ···${last4}` : `···${last4}`;
+}
+
 export function crc16(s: string) {
   let c = 0xffff;
   for (let i = 0; i < s.length; i++) {

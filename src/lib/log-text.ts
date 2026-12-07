@@ -6,6 +6,8 @@ export function describe(action: string, d: Record<string, unknown> | null): str
   const money = (k: string) => fmt(Number(d?.[k] ?? 0));
   const map: Record<string, string> = {
     session_create: `Tạo buổi ${v('title')}`,
+    session_edit: `Sửa thông tin buổi ${v('title')}`,
+    bank_change: `Đổi tài khoản nhận tiền sang ${v('to')}`,
     register: 'Đăng ký',
     cancel: 'Hủy đăng ký',
     guest_register: 'Khách đăng ký',

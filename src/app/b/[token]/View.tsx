@@ -13,6 +13,8 @@ import { cancelRule, fmtTime, fmtWhen, sessionTime, toHHMM } from '@/lib/format'
 import { nameTakenMsg, sameName } from '@/lib/names';
 import { deviceLabel, guestDeviceId, isInAppBrowser } from '@/lib/device';
 import { mapsLink } from '@/lib/venue';
+import { bankTag } from '@/lib/vietqr';
+import { transferToText } from '@/lib/session';
 import QrSheet from '@/components/QrSheet';
 import StatusChip from '@/components/StatusChip';
 import { IconMap } from '@/components/Icons';
@@ -26,7 +28,7 @@ type Pub = {
   session: { id: string; team_id: string; title: string; play_date: string; status: Status; start_min: number | null; end_min: number | null; lock_at: string | null };
   team_name: string;
   venue: { name: string; address: string | null; maps_url: string | null } | null;
-  host: { name: string; bank_bin: string | null; bank_acc: string | null; bank_holder: string | null };
+  host: { name: string; bank_bin: string | null; bank_acc: string | null; bank_holder: string | null; receiver_name?: string | null; is_other?: boolean };
   courts: { id: string; label: string; start_min: number; end_min: number; est_price: number; actual_price: number | null }[];
   regs: { id: string; is_guest: boolean; name: string; device_label: string | null; created_at: string }[];
   charges: { registration_id: string; total: number }[];
@@ -160,7 +162,16 @@ export default function GuestSession() {
         <Block strong inset className="!mt-4 !mb-0">
           <p className="text-[15px] text-black/60">{closed ? 'Phần của' : 'Bạn đã đăng ký là'}</p>
           <p className="text-[20px] font-semibold">{mine.name}</p>
-          {closed && myRest > 0 && <p className="pt-2 text-[34px] leading-tight font-bold tabular">{fmt(myRest)}</p>}
+          {closed && myRest > 0 && (
+            <>
+              <p className="pt-2 text-[34px] leading-tight font-bold tabular">{fmt(myRest)}</p>
+              {p.host.is_other && (
+                <p className="mt-1 text-[13px] font-medium text-black/60">
+                  {transferToText({ receiverName: p.host.receiver_name ?? null, tag: bankTag(p.host.bank_bin, p.host.bank_acc) })}
+                </p>
+              )}
+            </>
+          )}
           {closed && myBal <= 0 && <p className="pt-1 text-[17px] font-semibold text-primary">{myBal < 0 ? `Host trả lại bạn ${fmt(-myBal)}` : 'Bạn đã trả đủ'}</p>}
           {claimedSum > 0 && <p className="mt-1 text-[15px] text-amber-800">Đã báo chuyển {fmt(claimedSum)}, chờ host xác nhận</p>}
           {rejected && !claimedSum && <p className="mt-1 text-[15px] text-red-700">Host chưa thấy khoản {fmt(rejected.amount)} bạn báo. Kiểm tra lại rồi báo lại nhé.</p>}
@@ -228,7 +239,7 @@ export default function GuestSession() {
 
       {mine && (
         <QrSheet opened={qr} onClose={() => setQr(false)} amount={myRest} note={`${mine.name} ${s.title}`}
-          bank={{ bin: p.host.bank_bin, acc: p.host.bank_acc, holder: p.host.bank_holder, hostName: p.host.name }}
+          bank={{ bin: p.host.bank_bin, acc: p.host.bank_acc, holder: p.host.bank_holder, hostName: p.host.is_other ? (p.host.receiver_name ?? null) : p.host.name }}
           onClaim={() => claim(myRest, 'pay')} />
       )}
     </Page>

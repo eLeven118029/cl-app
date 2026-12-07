@@ -8,6 +8,7 @@ import { Avatar, DangerRow, SectionTitle } from '@/components/Sections';
 import { supabase } from '@/lib/supabase';
 import { useLoad } from '@/lib/useLoad';
 import { myLines, type MyLine } from '@/lib/debts';
+import { payeeId } from '@/lib/session';
 import { fmt } from '@/lib/money';
 import { fmtDate } from '@/lib/format';
 import { BANKS } from '@/lib/vietqr';
@@ -18,14 +19,15 @@ export default function Mine() {
   const lines = useLoad(() => myLines(user!.id), [user!.id]);
   const all = lines.data ?? [];
   const hosted = (l: MyLine) => l.session.host_id === user!.id;
-  const owe = all.filter((l) => l.balance > 0 && !hosted(l));
-  const back = all.filter((l) => l.balance < 0 && !hosted(l));
+  const isPayee = (l: MyLine) => payeeId(l.session) === user!.id;
+  const owe = all.filter((l) => l.balance > 0 && !isPayee(l));
+  const back = all.filter((l) => l.balance < 0 && !isPayee(l));
   const totalOwe = owe.filter((l) => !l.claimed).reduce((t, l) => t + l.balance, 0);
   const bankName = BANKS.find((x) => x[0] === profile?.bank_bin)?.[1];
   const name = profile?.display_name ?? '';
 
   const historyAfter = (l: MyLine) => {
-    if (hosted(l)) return <span className="text-[15px] text-black/60">Bạn làm host</span>;
+    if (hosted(l) && isPayee(l)) return <span className="text-[15px] text-black/60">Bạn làm host</span>;
     if (l.session.status === 'cancelled') return <span className="text-[15px] text-black/60">Đã hủy</span>;
     if (l.session.status !== 'closed') return <span className="text-[15px] text-black/60">Chưa tính</span>;
     return <span className="text-[15px] tabular">{fmt(l.total)}</span>;

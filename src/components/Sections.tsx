@@ -78,7 +78,7 @@ export function SheetHeader({ title, onCancel, cancelLabel, action }: {
   title: string; onCancel: () => void; cancelLabel?: string; action?: React.ReactNode;
 }) {
   const left = cancelLabel === '' ? undefined
-    : action ? <Link component="button" type="button" onClick={onCancel}>{cancelLabel ?? 'Hủy'}</Link>
+    : (action || cancelLabel === 'Quay lại') ? <Link component="button" type="button" onClick={onCancel}>{cancelLabel ?? 'Hủy'}</Link>
     : <Link iconOnly component="button" type="button" onClick={onCancel} aria-label={cancelLabel ?? 'Đóng'} title={cancelLabel ?? 'Đóng'}><IconClose /></Link>;
   return <Navbar className="sticky top-0 z-20" title={title} left={left} right={action} />;
 }

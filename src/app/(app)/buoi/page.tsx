@@ -13,6 +13,7 @@ import { canHost, useApp } from '@/lib/app-context';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/useLoad';
 import { unclaimed, balance } from '@/lib/money';
+import { payeeId } from '@/lib/session';
 import { fmtDate, inRange, toHHMM, type PastRange } from '@/lib/format';
 import { vnToday } from '@/lib/play';
 import type { Poll, Session, Status } from '@/lib/types';
@@ -30,9 +31,10 @@ type Row = Session & {
 };
 type PollRow = Poll & { poll_options: { id: string; day: string; part: string | null; sort: number; poll_votes: { user_id: string | null; guest_device: string | null }[] }[] };
 
-/** For a closed session I run: how many reported a transfer, how many still owe (not counting the host). */
+/** For a closed session I run or collect: how many reported a transfer, how many still owe (not counting the payee). */
 function toCollect(s: Row) {
-  const people = s.registrations.filter((r) => r.user_id !== s.host_id);
+  const pid = payeeId(s);
+  const people = s.registrations.filter((r) => !pid || r.user_id !== pid);
   const pays = (id: string) => s.payments.filter((p) => p.registration_id === id);
   const total = (id: string) => s.charges.find((c) => c.registration_id === id)?.total ?? 0;
   const waiting = people.filter((r) => pays(r.id).some((p) => p.status === 'claimed')).length;
@@ -67,7 +69,7 @@ export default function SessionsPage() {
   const past = all.filter((s) => s.status === 'closed' || s.status === 'cancelled');
   const shown = past.filter((s) => inRange(s.play_date, range, today, day));
   const collect = all
-    .filter((s) => s.status === 'closed' && (s.host_id === user!.id || s.session_cohosts.some((c) => c.user_id === user!.id)))
+    .filter((s) => s.status === 'closed' && (s.host_id === user!.id || s.session_cohosts.some((c) => c.user_id === user!.id) || payeeId(s) === user!.id))
     .map((s) => ({ s, ...toCollect(s) }))
     .filter((x) => x.waiting || x.unpaid);
   const fromOptions = new Set(all.filter((s) => s.status !== 'cancelled').map((s) => s.from_option).filter(Boolean));
