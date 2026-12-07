@@ -49,6 +49,7 @@ export default function Collect() {
   const others = people.map(total); // the host's own share is not collected
   const sum = others.reduce((a, b) => a + b, 0);
   const name = (r: Registration) => regName(r, d.members);
+  const label = (r: Registration) => (r.user_id === user!.id ? `${name(r)} (bạn)` : name(r));
   const photo = (r: Registration) => (r.user_id ? d.members.find((m) => m.user_id === r.user_id)?.profiles.avatar_url : null);
   const avatar = (r: Registration) => <Avatar name={name(r)} guest={!r.user_id} src={photo(r)} />;
   const log = (action: string, r: Registration, amount: number) =>
@@ -89,7 +90,7 @@ export default function Collect() {
       <Block strong inset className="!mt-2 !mb-0">
         <p className="text-[15px] text-black/60">{d.session.title} · {fmtDay(d.session.play_date)}</p>
         {sBank.isOther && (
-          <p className="text-[13px] font-medium text-black/60 tabular">
+          <p className="inline-flex mt-1.5 mb-1 px-2.5 py-0.5 rounded-full bg-black/[0.06] text-[13px] font-medium text-black/75 tabular">
             Tiền về {sBank.receiverName ? `TK ${sBank.receiverName}` : 'TK khác'}{sBank.tag ? ` · ${sBank.tag}` : ''}
           </p>
         )}
@@ -126,7 +127,7 @@ export default function Collect() {
             {unpaid.map((r) => {
               const left = rest(r);
               return (
-                <ListItem key={r.id} link={canManage} onClick={canManage ? () => setMenuFor(r) : undefined} media={avatar(r)} title={name(r)} strongTitle={false}
+                <ListItem key={r.id} link={canManage} onClick={canManage ? () => setMenuFor(r) : undefined} media={avatar(r)} title={label(r)} strongTitle={false}
                   after={<span className={`tabular ${left > 0 ? 'font-semibold text-black' : 'text-amber-800'}`}>{left > 0 ? fmt(left) : `Trả lại ${fmt(-left)}`}</span>} />
               );
             })}
@@ -138,7 +139,7 @@ export default function Collect() {
         <>
           <SectionTitle count={done.length}>Đã trả</SectionTitle>
           <List strong inset dividers className="!mt-0">
-            {done.map((r) => <ListItem key={r.id} media={avatar(r)} title={name(r)} strongTitle={false} after={<IconCheck className="w-5 h-5 text-primary" />} />)}
+            {done.map((r) => <ListItem key={r.id} media={avatar(r)} title={label(r)} strongTitle={false} after={<IconCheck className="w-5 h-5 text-primary" />} />)}
           </List>
         </>
       )}

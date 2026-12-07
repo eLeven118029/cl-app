@@ -166,7 +166,7 @@ export default function GuestSession() {
             <>
               <p className="pt-2 text-[34px] leading-tight font-bold tabular">{fmt(myRest)}</p>
               {p.host.is_other && (
-                <p className="mt-1 text-[13px] font-medium text-black/60">
+                <p className="mt-1.5 mb-1 text-[13px] font-medium text-black/70">
                   {transferToText({ receiverName: p.host.receiver_name ?? null, tag: bankTag(p.host.bank_bin, p.host.bank_acc) })}
                 </p>
               )}

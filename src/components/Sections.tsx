@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Block, BlockFooter, BlockHeader, BlockTitle, Button, Dialog, DialogButton, Link, List, ListButton, ListItem, Navbar, Sheet } from 'konsta/react';
 import { TIME_OPTIONS } from '@/lib/format';
-import { IconClose } from './Icons';
+import { IconChevron, IconClose } from './Icons';
 
 /** Grey tonal fill + label colour (iOS secondary buttons, alert cancel). */
 const NEUTRAL = {
@@ -78,7 +78,8 @@ export function SheetHeader({ title, onCancel, cancelLabel, action }: {
   title: string; onCancel: () => void; cancelLabel?: string; action?: React.ReactNode;
 }) {
   const left = cancelLabel === '' ? undefined
-    : (action || cancelLabel === 'Quay lại') ? <Link component="button" type="button" onClick={onCancel}>{cancelLabel ?? 'Hủy'}</Link>
+    : cancelLabel === 'Quay lại' ? <Link iconOnly component="button" type="button" onClick={onCancel} aria-label="Quay lại" title="Quay lại"><IconChevron className="w-5 h-5 rotate-180" /></Link>
+    : action ? <Link component="button" type="button" onClick={onCancel}>{cancelLabel ?? 'Hủy'}</Link>
     : <Link iconOnly component="button" type="button" onClick={onCancel} aria-label={cancelLabel ?? 'Đóng'} title={cancelLabel ?? 'Đóng'}><IconClose /></Link>;
   return <Navbar className="sticky top-0 z-20" title={title} left={left} right={action} />;
 }

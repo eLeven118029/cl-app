@@ -212,7 +212,7 @@ export default function CloseSession() {
   const payersLabel = (p: string[]) => (livePayers(p).length ? names(livePayers(p).map(nameOf)) : 'Mọi người chia đều');
 
   return (
-    <Page className="pb-[calc(env(safe-area-inset-bottom)+230px)]">
+    <Page className="pb-[calc(env(safe-area-inset-bottom)+260px)]">
       <Navbar title="Tính tiền" left={<BackButton onClick={back} />} />
       {ai && <AiNote verb="Tính tiền" />}
       {ai?.courtTotal && !d.courts.length && <p className="mx-4 mt-2 text-[15px] text-amber-800">Buổi này chưa có sân nên chưa ghi được tiền sân {fmt(ai.courtTotal)}. Thêm sân ở trang buổi trước nhé.</p>}

@@ -46,21 +46,20 @@ function Row({ label, value, copy }: { label: string; value: string; copy?: stri
   return (
     <ListItem strongTitle={false} titleFontSizeIos="text-[15px]" titleFontSizeMaterial="text-[15px]" innerClassName="!py-1"
       titleWrapClassName="min-h-11 gap-3 [&>:last-child]:!shrink [&>:last-child]:min-w-0"
-      title={<span className="text-black/60 whitespace-nowrap">{label}</span>}
+      title={<span className="text-black/60 whitespace-nowrap shrink-0">{label}</span>}
       after={<>
         <span className="min-w-0 text-right text-black tabular break-words">{value}</span>
-        <span className="w-11 shrink-0 flex justify-end">
-          {copy && (
+        {copy && (
+          <span className="w-11 shrink-0 flex justify-end">
             <button type="button" onClick={onCopy} aria-label={`Chép ${label.toLowerCase()}`}
               className="w-11 h-11 -mr-2 grid place-items-center active:opacity-40">
               <Chip component="span" className="min-w-7 !px-1.5 text-[13px] font-semibold"
-                colors={done ? { fillBgIos: 'bg-primary/12', fillTextIos: 'text-primary', fillBgMaterial: 'bg-primary/12', fillTextMaterial: 'text-primary' }
-                  : { fillBgIos: 'bg-primary/12', fillTextIos: 'text-primary', fillBgMaterial: 'bg-primary/12', fillTextMaterial: 'text-primary' }}>
+                colors={{ fillBgIos: 'bg-primary/12', fillTextIos: 'text-primary', fillBgMaterial: 'bg-primary/12', fillTextMaterial: 'text-primary' }}>
                 {done ? 'Đã chép' : <IconCopy className="w-4 h-4" />}
               </Chip>
             </button>
-          )}
-        </span>
+          </span>
+        )}
       </>} />
   );
 }
@@ -106,7 +105,7 @@ export default function QrSheet({ opened, onClose, amount, note, bank, status = 
               <Row label="Số tiền" value={fmt(amount)} copy={String(amount)} />
               <Row label="Nội dung" value={asciiNote(note)} copy={asciiNote(note)} />
             </List>
-            <p className="mt-3 px-8 text-[13px] leading-snug text-black/60">Trả bằng chính điện thoại này: lưu ảnh QR rồi mở app ngân hàng, chọn quét mã từ ảnh. Hoặc chép số tài khoản, số tiền, nội dung để dán vào.</p>
+            <p className="mt-3 px-6 text-center text-[13px] leading-snug text-black/60">Lưu ảnh QR rồi quét trong app ngân hàng.</p>
             {onClaim && status === 'none' && (
               <Block className="!mt-4 !mb-0">
                 <Button large rounded disabled={busy} onClick={async () => { setBusy(true); await onClaim(); setBusy(false); }}>

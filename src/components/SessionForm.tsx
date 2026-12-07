@@ -301,8 +301,8 @@ export function NewSession({ editId }: { editId?: string }) {
         )}
       </List>
 
-      <Confirm opened={askBank} onClose={() => setAskBank(false)} title="Đổi tài khoản nhận?" cancelLabel="Hủy" confirmLabel="Đổi tài khoản"
-        text={`QR sẽ chuyển sang TK ${describeBankChoice(bankChoice, members, effectiveHostId)}. Các khoản đã xác nhận trước đó vẫn giữ nguyên.`}
+      <Confirm opened={askBank} onClose={() => setAskBank(false)} title="Đổi tài khoản nhận?" cancelLabel="Hủy" confirmLabel="Đổi"
+        text={`Mã QR sẽ dùng ${describeBankChoice(bankChoice, members, effectiveHostId)}. Các khoản đã xác nhận trước đó vẫn giữ nguyên.`}
         onConfirm={doSave} />
     </Page>
   );

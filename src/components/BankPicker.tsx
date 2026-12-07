@@ -143,7 +143,8 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
     setOpen(false);
   };
   const cancelLabel = step === 'list' ? 'Đóng' : 'Quay lại';
-  const action = step === 'manual' ? <SheetAction onClick={doneManual}>Xong</SheetAction> : undefined;
+  const manualValid = Boolean(bin && /^\d{6,19}$/.test(acc.replace(/\D/g, '')));
+  const action = step === 'manual' ? <SheetAction disabled={!manualValid} onClick={doneManual}>Xong</SheetAction> : undefined;
 
   const selectedBankName = BANKS.find((b) => b[0] === bin)?.[1] ?? '';
 
@@ -187,18 +188,24 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
                 <>
                   <ListItem link chevron={false} strongTitle={false}
                     title={<span className="text-black/60 text-[15px]">{othersNoBank.length} thành viên chưa có STK</span>}
-                    after={<IconChevron className={`w-4 h-4 text-black/40 transition-transform ${showNoBank ? 'rotate-90' : ''}`} />}
+                    after={<IconChevron className={`w-4 h-4 text-black/40 transition-transform ${showNoBank ? '-rotate-90' : 'rotate-90'}`} />}
                     onClick={() => setShowNoBank(!showNoBank)} />
-                  {showNoBank && othersNoBank.map((m) => {
-                    const nm = nameOf(m);
-                    const isHost = m.user_id === hostId;
-                    return (
-                      <ListItem key={m.user_id} strongTitle={false} className="opacity-55"
-                        media={<Avatar name={nm} src={m.profiles.avatar_url} />}
-                        title={`${nm}${isHost ? ' (host)' : ''}`}
-                        subtitle={<span className="text-black/60">Chưa có STK</span>} />
-                    );
-                  })}
+                  {showNoBank && (
+                    <div className="max-h-[34vh] overflow-y-auto">
+                      {othersNoBank.map((m) => {
+                        const nm = nameOf(m);
+                        const isHost = m.user_id === hostId;
+                        return (
+                          <ListItem key={m.user_id} strongTitle={false} className="opacity-45"
+                            media={m.profiles.avatar_url
+                              ? <Avatar name={nm} src={m.profiles.avatar_url} />
+                              : <span className="w-9 h-9 text-[15px] shrink-0 rounded-full grid place-items-center font-semibold bg-black/[0.06] text-black/45">{nm.trim().charAt(0).toUpperCase()}</span>}
+                            title={`${nm}${isHost ? ' (host)' : ''}`}
+                            subtitle={<span className="text-black/60">Chưa có STK</span>} />
+                        );
+                      })}
+                    </div>
+                  )}
                 </>
               )}
             </List>
@@ -245,9 +252,9 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
                 value={query} onChange={(e) => setQuery(e.target.value)} />
             </List>
             {!query.trim() && (
-              <Block className="!my-2 flex flex-wrap gap-2">
+              <Block className="!my-2 grid grid-cols-3 gap-2">
                 {POPULAR_BANK_BINS.map((b) => (
-                  <ChoiceButton key={b} on={bin === b} className="!px-4" onClick={() => pickBank(b)}>
+                  <ChoiceButton key={b} on={bin === b} className="!h-9 !text-[14px]" onClick={() => pickBank(b)}>
                     {bankShort(b)}
                   </ChoiceButton>
                 ))}

@@ -168,7 +168,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
             <>
               <p className="text-[15px] text-black/60">{myPays.some((p) => p.status === 'confirmed') ? 'Bạn còn thiếu' : 'Bạn cần trả'}</p>
               <p className="text-[34px] leading-tight font-bold tabular">{fmt(myBal)}</p>
-              {sBank.isOther && <p className="mt-1 text-[13px] font-medium text-black/60">{transferToText(sBank)}</p>}
+              {sBank.isOther && <p className="mt-1.5 text-[13px] font-medium text-black/70">{transferToText(sBank)}</p>}
             </>
           )}
           {myBal < 0 && (
@@ -208,7 +208,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
             ? <Button large rounded tonal={s.play_date === vnToday()} onClick={() => router.push(`/buoi/${s.id}/chot`)}>Tính tiền</Button>
             : <Button large rounded onClick={() => setCourtsOpen(true)}>Nhập sân đã đặt để tính tiền</Button>
         )}
-        {(runner || isPayee) && s.status === 'closed' && <Button large rounded tonal={!isHost && !isPayee} onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền</Button>}
+        {(runner || isPayee) && s.status === 'closed' && <Button large rounded tonal={(!isHost && !isPayee) || (!!mine && !isPayee && myRest > 0)} onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền</Button>}
         {s.status === 'open' && mine && !isHost && <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>}
         {s.status === 'locked' && mine && <p className="text-[13px] text-center text-black/60">Danh sách đã chốt. Ai có tên vẫn chia tiền dù vắng.</p>}
       </Block>
