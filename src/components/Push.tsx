@@ -88,10 +88,10 @@ export function AppSection() {
       <SectionTitle>Ứng dụng</SectionTitle>
       <List strong inset dividers className="!mt-0">
         {showPush && (state === 'off' || state === 'on'
-          ? <ListItem label title="Thông báo" after={<Toggle checked={state === 'on'} disabled={busy} onChange={() => set(state !== 'on')} />} />
+          ? <ListItem label strongTitle={false} title="Thông báo" after={<Toggle checked={state === 'on'} disabled={busy} onChange={() => set(state !== 'on')} />} />
           : state === 'ios'
-            ? <ListItem title="Thông báo" subtitle={<span className="text-black/60 dark:text-white/60">Cài app ra màn hình chính để bật</span>} />
-            : <ListItem title="Thông báo"
+            ? <ListItem strongTitle={false} title="Thông báo" subtitle={<span className="text-black/60 dark:text-white/60">Cài app ra màn hình chính để bật</span>} />
+            : <ListItem strongTitle={false} title="Thông báo"
                 subtitle={state === 'inapp' ? (kind === 'inapp' ? undefined : inApp('bật'))
                   : state === 'denied' ? <span className="text-black/60 dark:text-white/60">Đã chặn trong cài đặt</span> : undefined}
                 after={state === 'denied' ? <Link onClick={() => setSheet('denied')}>Cách mở</Link>

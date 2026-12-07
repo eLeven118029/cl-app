@@ -134,7 +134,7 @@ export function Confirm({ opened, title, text, confirmLabel, danger, onConfirm, 
       buttons={<>
         <DialogButton onClick={onClose} {...{ colors: { ...NEUTRAL, textMaterial: 'text-black/70 dark:text-white/70' } }}>{cancelLabel}</DialogButton>
         {/* iOS: a destructive action is red text on the grey button, not a filled one. */}
-        <DialogButton strong={!danger} {...{ colors: danger ? { ...NEUTRAL, tonalTextIos: 'text-red-600 dark:text-red-400', textMaterial: 'text-red-600 dark:text-red-400' } : undefined }}
+        <DialogButton strong={!danger} {...{ colors: danger ? { ...NEUTRAL, tonalTextIos: 'text-red-600 dark:text-[#ff6961]', textMaterial: 'text-red-600 dark:text-[#ff6961]' } : undefined }}
           onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
       </>} />
     </TopLayer>
