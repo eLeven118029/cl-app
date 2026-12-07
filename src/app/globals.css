@@ -81,37 +81,53 @@ body {
 }
 
 /* iOS 26 Liquid Glass Prominent for filled primary CTAs and navbar confirm actions (Lưu, Tạo, Xong, Thêm).
-   Konsta's Button fill is flat bg-primary; this adds the translucent tint, diagonal specular rim highlight
-   (like Konsta's glass-fab / SwiftUI .buttonStyle(.glassProminent)), inner gloss, and soft tinted glow. */
+   Uses a masked ::before gradient border for the diagonal top-left / bottom-right specular rim catchlight
+   (matches SwiftUI .buttonStyle(.glassProminent) on both iPhone Safari and Chrome without heavy SVG/WebGL). */
 .k-ios .k-glass:has(> .nav-prominent):not(:has(> .nav-prominent:disabled)),
 .k-ios .k-button.bg-primary:not(:disabled) {
-  background-color: color-mix(in srgb, var(--color-brand-primary) 86%, transparent);
-  background-image: linear-gradient(
-    180deg,
-    rgb(255 255 255 / 0.2) 0%,
-    rgb(255 255 255 / 0.04) 45%,
-    rgb(0 0 0 / 0.06) 100%
-  );
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
-  backdrop-filter: blur(12px) saturate(180%);
+  position: relative;
+  isolation: isolate;
+  background-color: color-mix(in srgb, var(--color-brand-primary) 82%, transparent);
+  background-image:
+    radial-gradient(120% 100% at 15% 0%, rgb(255 255 255 / 0.28) 0%, transparent 55%),
+    radial-gradient(100% 100% at 85% 100%, rgb(255 255 255 / 0.14) 0%, transparent 50%);
+  -webkit-backdrop-filter: blur(16px) saturate(200%);
+  backdrop-filter: blur(16px) saturate(200%);
   box-shadow:
-    inset 1.25px 1.25px 0 0 rgb(255 255 255 / 0.65),
-    inset -1.25px -1.25px 0 0 rgb(255 255 255 / 0.32),
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.28),
-    inset 0 2px 8px 0 rgb(255 255 255 / 0.22),
-    0 4px 14px -2px color-mix(in srgb, var(--color-brand-primary) 36%, transparent),
-    0 1px 3px 0 rgb(0 0 0 / 0.1);
-  transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease;
+    inset 0 1px 1px rgb(255 255 255 / 0.35),
+    inset 0 -1px 2px rgb(0 0 0 / 0.12),
+    0 6px 20px -4px color-mix(in srgb, var(--color-brand-primary) 45%, transparent),
+    0 1px 3px rgb(0 0 0 / 0.08);
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 140ms ease, box-shadow 140ms ease;
+}
+.k-ios .k-glass:has(> .nav-prominent):not(:has(> .nav-prominent:disabled))::before,
+.k-ios .k-button.bg-primary:not(:disabled)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.92) 0%,
+    rgb(255 255 255 / 0.22) 26%,
+    rgb(255 255 255 / 0.04) 50%,
+    rgb(255 255 255 / 0.18) 74%,
+    rgb(255 255 255 / 0.78) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
 }
 .k-ios .k-glass:has(> .nav-prominent):not(:has(> .nav-prominent:disabled)):active,
 .k-ios .k-button.bg-primary:not(:disabled):active {
-  background-color: color-mix(in srgb, var(--color-brand-primary) 92%, black 6%);
+  background-color: color-mix(in srgb, var(--color-brand-primary) 90%, black 6%);
   transform: scale(0.985);
   box-shadow:
-    inset 1px 1px 0 0 rgb(255 255 255 / 0.5),
-    inset -1px -1px 0 0 rgb(255 255 255 / 0.24),
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.22),
-    0 2px 8px -2px color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
+    inset 0 1px 1px rgb(255 255 255 / 0.28),
+    0 3px 10px -2px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
 }
 .k-ios .k-glass:has(> .nav-prominent:disabled) {
   @apply bg-black/10 shadow-none;
