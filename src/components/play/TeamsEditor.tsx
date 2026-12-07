@@ -109,7 +109,12 @@ function Person({ id, name, selected, onTap, pill }: { id: string; name: string;
   return (
     <Chip component="button" {...{ type: 'button' }} ref={(n: HTMLElement | null) => { drag.setNodeRef(n); drop.setNodeRef(n); }} style={style} {...drag.listeners} {...drag.attributes}
       aria-pressed={selected} onClick={(e: React.MouseEvent) => { e.stopPropagation(); onTap(); }}
-      colors={{ fillBgIos: selected ? 'bg-primary shadow-lg' : drop.isOver ? 'bg-primary/20' : 'bg-[#f2f2f7]', fillTextIos: selected ? 'text-white' : 'text-black' }}
+      colors={{
+        fillBgIos: selected ? 'bg-primary shadow-lg' : drop.isOver ? 'bg-primary/20' : 'bg-[#f2f2f7]',
+        fillTextIos: selected ? 'text-white' : 'text-black',
+        fillBgMaterial: selected ? 'bg-primary shadow-lg' : drop.isOver ? 'bg-primary/20' : 'bg-[#f2f2f7]',
+        fillTextMaterial: selected ? 'text-white' : 'text-black',
+      }}
       className={`!h-12 min-w-0 max-w-full ${pill ? '!px-4' : '!rounded-xl'} !text-[15px] font-medium touch-manipulation select-none transition-shadow ${drag.isDragging ? 'shadow-xl opacity-90' : ''}`}>
       <span className="min-w-0 truncate">{name}</span>
     </Chip>

@@ -37,7 +37,10 @@ function QtyStepper({ value, onChange, label }: { value: string; onChange: (v: s
   }, [label]);
   return (
     <Stepper ref={ref} large rounded outline input inputType="text" inputPlaceholder="0" value={value === '' ? undefined : n}
-      colors={{ textIos: 'text-black', outlineBorderIos: 'border-black/10', outlineBgIos: 'bg-black/[0.04] active:bg-black/10' }}
+      colors={{
+        textIos: 'text-black', outlineBorderIos: 'border-black/10', outlineBgIos: 'bg-black/[0.04] active:bg-black/10',
+        textMaterial: 'text-black', outlineBorderMaterial: 'border-black/10', outlineBgMaterial: 'bg-black/[0.04] active:bg-black/10',
+      }}
       onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value.replace(/\D/g, ''))}
       onMinus={() => onChange(String(Math.max(0, n - 1)))} onPlus={() => onChange(String(n + 1))} />
   );

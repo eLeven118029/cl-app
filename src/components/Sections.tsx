@@ -10,7 +10,10 @@ import { TIME_OPTIONS } from '@/lib/format';
 import { IconClose } from './Icons';
 
 /** Grey tonal fill + label colour (iOS secondary buttons, alert cancel). */
-const NEUTRAL = { tonalBgIos: 'bg-black/[0.06] active:bg-black/10', tonalTextIos: 'text-black' };
+const NEUTRAL = {
+  tonalBgIos: 'bg-black/[0.06] active:bg-black/10', tonalTextIos: 'text-black',
+  tonalBgMaterial: 'bg-black/[0.06] active:bg-black/10', tonalTextMaterial: 'text-black',
+};
 
 /** Section header: Konsta's medium BlockTitle, an optional count right after the text, an optional action on the right. */
 export function SectionTitle({ children, action, count }: { children: React.ReactNode; action?: React.ReactNode; count?: number }) {
@@ -83,7 +86,12 @@ export function SheetHeader({ title, onCancel, cancelLabel, action }: {
 /** Confirm button for the right side of SheetHeader: same accent-tinted glass capsule as the navbar's Lưu/Tạo. */
 export const SheetAction = ({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) => (
   <Link component="button" type="button" onClick={onClick} {...{ disabled }}
-    colors={{ textIos: disabled ? 'text-black/30' : 'text-white', navbarTextIos: disabled ? 'text-black/30' : 'text-white', textMaterial: 'text-white' }} className="nav-prominent px-4 font-semibold">{children}</Link>
+    colors={{
+      textIos: disabled ? 'text-black/30' : 'text-white',
+      navbarTextIos: disabled ? 'text-black/30' : 'text-white',
+      textMaterial: disabled ? 'text-black/30' : 'text-white',
+      navbarTextMaterial: disabled ? 'text-black/30' : 'text-white',
+    }} className="nav-prominent px-4 font-semibold">{children}</Link>
 );
 
 /** The one bottom sheet of the app: grey grouped background, header with grabber, rendered at app
@@ -96,7 +104,7 @@ export function AppSheet({ opened, onClose, title, cancelLabel, action, children
   const [root, setRoot] = useState<HTMLElement | null>(null);
   useEffect(() => setRoot(document.getElementById('app-root')), []);
   const sheet = (
-    <Sheet opened={opened} onBackdropClick={onClose} colors={{ bgIos: 'bg-ios-light-surface' }} className={`pb-safe w-full ${className} overflow-auto overscroll-contain`}>
+    <Sheet opened={opened} onBackdropClick={onClose} colors={{ bgIos: 'bg-ios-light-surface', bgMaterial: 'bg-[#f4f6f5]' }} className={`pb-safe w-full ${className} overflow-auto overscroll-contain`}>
       <SheetHeader title={title} onCancel={onClose} cancelLabel={cancelLabel} action={action} />
       {children}
       <div className="h-4" />
@@ -123,9 +131,9 @@ export function Confirm({ opened, title, text, confirmLabel, danger, onConfirm, 
     <TopLayer>
     <Dialog opened={opened} onBackdropClick={onClose} title={title} content={text}
       buttons={<>
-        <DialogButton onClick={onClose} {...{ colors: NEUTRAL }}>{cancelLabel}</DialogButton>
+        <DialogButton onClick={onClose} {...{ colors: { ...NEUTRAL, textMaterial: 'text-black/70' } }}>{cancelLabel}</DialogButton>
         {/* iOS: a destructive action is red text on the grey button, not a filled one. */}
-        <DialogButton strong={!danger} {...{ colors: danger ? { ...NEUTRAL, tonalTextIos: 'text-red-600' } : undefined }}
+        <DialogButton strong={!danger} {...{ colors: danger ? { ...NEUTRAL, tonalTextIos: 'text-red-600', textMaterial: 'text-red-600' } : undefined }}
           onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
       </>} />
     </TopLayer>

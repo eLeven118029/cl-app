@@ -83,11 +83,24 @@ body {
 /* Navbar confirm action (Lưu, Tạo, Xong, Thêm): iOS 26 tints the whole glass capsule with the accent
    colour. Konsta wraps every navbar button in a white Glass, so the Glass itself takes the tint
    (a filled button inside it showed as two layers). */
-.k-glass:has(> .nav-prominent) {
+.k-ios .k-glass:has(> .nav-prominent) {
   @apply bg-primary shadow-none;
 }
-.k-glass:has(> .nav-prominent:disabled) {
+.k-ios .k-glass:has(> .nav-prominent:disabled) {
   @apply bg-black/10;
+}
+
+/* Android (Material): Navbar buttons sit directly on the Material bar without glass pills;
+   only standalone floating <Glass> panels (Tính tiền, Sân đấu, Xếp đội, Đang lưu) need a card surface. */
+.k-material .nav-prominent {
+  @apply bg-primary rounded-full h-9 mr-2;
+}
+.k-material .nav-prominent:disabled {
+  @apply bg-black/10;
+}
+.k-material .k-glass:not(.k-navbar .k-glass):not(.k-toolbar .k-glass) {
+  background-color: rgb(255 255 255 / 0.96);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.06);
 }
 
 /* iOS centres the disclosure chevron on the whole cell; Konsta puts it on the title line. */
@@ -106,13 +119,13 @@ body {
    The navbar keeps Konsta's own title fade (user: it was fine). The tab bar has no fade behind it
    (user: removed). The chat input bar and
    bottom bars holding content (chốt, sân, xếp đội, toast) keep Konsta's glass. */
-.k-navbar .k-glass:not(:has(> .nav-prominent)),
-.k-toolbar.fixed .k-glass {
+.k-ios .k-navbar .k-glass:not(:has(> .nav-prominent)),
+.k-ios .k-toolbar.fixed .k-glass {
   background-color: rgb(255 255 255 / 0.25);
   -webkit-backdrop-filter: blur(12px) saturate(180%);
   backdrop-filter: blur(12px) saturate(180%);
 }
-.k-toolbar.fixed > .bg-gradient-to-t,
-.k-toolbar.fixed > .backdrop-blur-\[2px\] {
+.k-ios .k-toolbar.fixed > .bg-gradient-to-t,
+.k-ios .k-toolbar.fixed > .backdrop-blur-\[2px\] {
   display: none;
 }

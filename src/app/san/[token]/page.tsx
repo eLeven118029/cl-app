@@ -214,7 +214,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
               );
               const a = team(active, m.team_a), z = team(active, m.team_b);
               return (
-                <Card key={label} className="!my-0" contentWrapPadding="p-3" colors={{ bgIos: 'bg-[#11553f]', textIos: 'text-white' }}>
+                <Card key={label} className="!my-0" contentWrapPadding="p-3" colors={{ bgIos: 'bg-[#11553f]', textIos: 'text-white', bgMaterial: 'bg-[#11553f]', textMaterial: 'text-white' }}>
                   <div className="flex items-center gap-2 h-11 px-1">
                     <p className="flex-1 text-[17px] font-semibold">
                       {label}
@@ -237,9 +237,9 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
                     </CourtLines>
                   </button>
                   <div className="mt-3 flex gap-2">
-                    <Button large rounded className="flex-1" colors={{ fillBgIos: 'bg-white/15 active:bg-white/25', fillTextIos: 'text-white' }} onClick={() => setWatch(m.id)}>Theo dõi</Button>
+                    <Button large rounded className="flex-1" colors={{ fillBgIos: 'bg-white/15 active:bg-white/25', fillTextIos: 'text-white', fillBgMaterial: 'bg-white/15 active:bg-white/25', fillTextMaterial: 'text-white' }} onClick={() => setWatch(m.id)}>Theo dõi</Button>
                     {canAct(m, active) && (
-                      <Button large rounded className="flex-1" colors={{ fillBgIos: 'bg-white active:bg-white/80', fillTextIos: 'text-[#0b3d2e]' }} onClick={() => setScoreFor(m)}>Xong set</Button>
+                      <Button large rounded className="flex-1" colors={{ fillBgIos: 'bg-white active:bg-white/80', fillTextIos: 'text-[#0b3d2e]', fillBgMaterial: 'bg-white active:bg-white/80', fillTextMaterial: 'text-[#0b3d2e]' }} onClick={() => setScoreFor(m)}>Xong set</Button>
                     )}
                   </div>
                   {!open && <p className="mt-2 px-1 text-[13px] text-white/75">Sân này đóng sau set này.</p>}
@@ -289,7 +289,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
           <div className="flex gap-2">
             <Button large rounded tonal className="flex-1" onClick={() => setEditTeams(true)}>Sửa đội</Button>
             <Button large rounded tonal className="flex-1" onClick={() => setAddOpen(true)}>Thêm người</Button>
-            <Button large rounded tonal className="!w-12 shrink-0 !px-0" colors={{ tonalBgIos: 'bg-black/5 active:bg-black/10', tonalTextIos: 'text-black' }}
+            <Button large rounded tonal className="!w-12 shrink-0 !px-0" colors={{ tonalBgIos: 'bg-black/5 active:bg-black/10', tonalTextIos: 'text-black', tonalBgMaterial: 'bg-black/5 active:bg-black/10', tonalTextMaterial: 'text-black' }}
               onClick={() => setMenu(true)} aria-label="Thêm tuỳ chọn"><IconEllipsis /></Button>
           </div>
         </BottomBar>
@@ -373,7 +373,7 @@ function YouCard({ b, r, myTeam, playing, next, waitFor }: {
     else { title = 'Bạn đã đánh hết lượt vòng này'; sub = `Đội ${myTeam.no} · chờ các đội khác.`; }
   }
   return (
-    <Block strong inset colors={{ strongBgIos: tone }} className="!mt-4 !mb-0 !py-3">
+    <Block strong inset colors={{ strongBgIos: tone, strongBgMaterial: tone }} className="!mt-4 !mb-0 !py-3">
       <p className="text-[17px] font-semibold">{title}</p>
       <p className={`text-[15px] ${tone.includes('text-white') ? 'text-white/80' : 'text-black/60'}`}>{sub}</p>
     </Block>
@@ -384,7 +384,7 @@ function YouCard({ b, r, myTeam, playing, next, waitFor }: {
 function Winner({ r, people, finished }: { r: PlayRound; people: (t: PlayTeam) => string; finished: boolean }) {
   const top = standings(r)[0];
   return (
-    <Block strong inset colors={{ strongBgIos: 'bg-[#0b3d2e] text-white' }} className="!mt-4 !mb-0 !py-5 text-center">
+    <Block strong inset colors={{ strongBgIos: 'bg-[#0b3d2e] text-white', strongBgMaterial: 'bg-[#0b3d2e] text-white' }} className="!mt-4 !mb-0 !py-5 text-center">
       <p className="text-[13px] text-white/75">{finished ? `Đã đánh hết lịch vòng ${r.no}` : `Vòng ${r.no} đã kết thúc`}</p>
       {top && top.played > 0 ? (
         <>
@@ -498,12 +498,14 @@ function TeamSide({ t, names, me, right }: { t: PlayTeam; names: string[]; me: s
   const isMe = !!me && t.members.includes(me);
   return (
     <div className={`relative min-w-0 flex flex-col justify-around items-center pt-9 pb-2 ${right ? 'pl-12 pr-2' : 'pl-2 pr-12'}`}>
-      <Chip component="span" colors={isMe ? { fillBgIos: 'bg-white', fillTextIos: 'text-[#0b3d2e]' } : { fillBgIos: 'bg-black/30', fillTextIos: 'text-white' }}
+      <Chip component="span" colors={isMe
+        ? { fillBgIos: 'bg-white', fillTextIos: 'text-[#0b3d2e]', fillBgMaterial: 'bg-white', fillTextMaterial: 'text-[#0b3d2e]' }
+        : { fillBgIos: 'bg-black/30', fillTextIos: 'text-white', fillBgMaterial: 'bg-black/30', fillTextMaterial: 'text-white' }}
         className={`!absolute top-1.5 ${right ? 'right-1.5' : 'left-1.5'} font-semibold`}>
         Đội {t.no}{isMe ? ' · bạn' : ''}
       </Chip>
       {(names.length ? names : ['Chưa có người']).map((n, i) => (
-        <Chip key={i} component="span" colors={{ fillBgIos: 'bg-black/30', fillTextIos: 'text-white' }} className="max-w-full font-medium">
+        <Chip key={i} component="span" colors={{ fillBgIos: 'bg-black/30', fillTextIos: 'text-white', fillBgMaterial: 'bg-black/30', fillTextMaterial: 'text-white' }} className="max-w-full font-medium">
           <span className="min-w-0 truncate">{n}</span>
         </Chip>
       ))}
@@ -658,7 +660,7 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
   return (
     <AppSheet opened={opened} onClose={onClose} title="Thêm người" cancelLabel="" action={<SheetAction onClick={onClose}>Xong</SheetAction>}>
       {added && (
-        <Block strong inset role="status" colors={{ strongBgIos: 'bg-primary/10' }} className="!mt-3 !mb-0 !p-3">
+        <Block strong inset role="status" colors={{ strongBgIos: 'bg-primary/10', strongBgMaterial: 'bg-primary/10' }} className="!mt-3 !mb-0 !p-3">
           <p className="text-[15px]">Đã thêm <b>{added.name}</b>{added.placed ? <> vào <b>{added.placed}</b>.</> : '.'}</p>
           {r && !added.placed && added.ids.length > 1 && added.ids.length === size && (
             <Button rounded inline disabled={busy} onClick={() => putIn(null)} className="mt-2 !h-11 px-4">Ghép thành Đội {newNo}</Button>
@@ -670,7 +672,7 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
                 <Button key={t.id} rounded inline disabled={busy} onClick={() => putIn(t)} className="!h-11 px-4">Cho vào Đội {t.no} · còn {size - t.members.length} chỗ</Button>
               ))}
               <Button rounded inline disabled={busy} onClick={() => putIn(null)} className="!h-11 px-4"
-                colors={{ fillBgIos: 'bg-white active:bg-white/70', fillTextIos: 'text-primary' }}>Vào đội mới</Button>
+                colors={{ fillBgIos: 'bg-white active:bg-white/70', fillTextIos: 'text-primary', fillBgMaterial: 'bg-white active:bg-white/70', fillTextMaterial: 'text-primary' }}>Vào đội mới</Button>
             </div>
           )}
         </Block>
@@ -841,7 +843,7 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
 }
 
 /** ChoiceButton's "off" look on the grey page: white, like the rows around it. */
-const OFF = { tonalBgIos: 'bg-white active:bg-black/10', tonalTextIos: 'text-black' };
+const OFF = { tonalBgIos: 'bg-white active:bg-black/10', tonalTextIos: 'text-black', tonalBgMaterial: 'bg-white active:bg-black/10', tonalTextMaterial: 'text-black' };
 /** Konsta's Stepper gives its − and + no names. */
 const nameCourtStepper = (el: HTMLElement | null) => {
   const [minus, plus] = el ? Array.from(el.querySelectorAll('[role=button]')) : [];

@@ -19,7 +19,12 @@ type BtnProps = {
 export function GlassButton({ children, onClick, href, label, prominent, disabled }: BtnProps) {
   // The navbar's own glass capsule takes the accent tint (globals.css .nav-prominent).
   if (prominent) return <Link component="button" type="button" onClick={onClick} {...{ disabled }}
-    colors={{ textIos: disabled ? 'text-black/30' : 'text-white', navbarTextIos: disabled ? 'text-black/30' : 'text-white', textMaterial: 'text-white' }} className="nav-prominent px-4 font-semibold">{children}</Link>;
+    colors={{
+      textIos: disabled ? 'text-black/30' : 'text-white',
+      navbarTextIos: disabled ? 'text-black/30' : 'text-white',
+      textMaterial: disabled ? 'text-black/30' : 'text-white',
+      navbarTextMaterial: disabled ? 'text-black/30' : 'text-white',
+    }} className="nav-prominent px-4 font-semibold">{children}</Link>;
   const extra = { 'aria-label': label, title: label, onClick, ...(disabled ? { 'aria-disabled': true, className: 'opacity-40 pointer-events-none' } : {}) };
   return href
     ? <Link iconOnly={!!label} component={NextLink} href={href} {...extra}>{children}</Link>

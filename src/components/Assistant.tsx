@@ -14,8 +14,8 @@ export type ChatMsg = { role: 'user' | 'assistant'; text: string; nav?: Nav; ima
 
 const EXAMPLES = ['Tháng này mình đánh mấy buổi?', 'Ai còn nợ tiền mình?', 'Tạo buổi tối thứ 5 tuần này', 'Tiền làm tròn thế nào?'];
 // Konsta's received bubble (#e5e5ea) is made for a white page; the sheet is grey, so white bubbles.
-const BUBBLES = { bubbleReceivedIos: 'bg-white' };
-const ICON = { toolbarTextIos: 'text-primary' };
+const BUBBLES = { bubbleReceivedIos: 'bg-white', bubbleReceivedMaterial: 'bg-white' };
+const ICON = { toolbarTextIos: 'text-primary', toolbarTextMaterial: 'text-primary' };
 
 /** Konsta's Messagebar does not pass these on to its textarea. */
 const nameInput = (el: HTMLElement | null) => {
@@ -123,7 +123,7 @@ export default function Assistant({ opened, onClose, msgs, setMsgs }: {
               <div className="relative inline-block">
                 <img src={image} alt="Ảnh sẽ gửi" className="h-20 rounded-xl" />
                 {/* 28px circle; the ::before ring makes the tap area 44px. */}
-                <Button small rounded inline aria-label="Bỏ ảnh" onClick={() => setImage(null)} colors={{ fillBgIos: 'bg-black/70 active:bg-black' }}
+                <Button small rounded inline aria-label="Bỏ ảnh" onClick={() => setImage(null)} colors={{ fillBgIos: 'bg-black/70 active:bg-black', fillBgMaterial: 'bg-black/70 active:bg-black' }}
                   className="!absolute -top-2 -right-2 !w-7 !px-0 !overflow-visible before:absolute before:-inset-2 before:content-['']"><IconClose className="w-4 h-4" /></Button>
               </div>
             </div>

@@ -73,7 +73,7 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
       </button>
       {canScore && (
         <Button rounded inline aria-label={`Bớt 1 điểm ${i ? teamB : teamA}`} onClick={() => add(i, -1)}
-          colors={{ fillBgIos: 'bg-white/15 active:bg-white/30', fillTextIos: 'text-white' }}
+          colors={{ fillBgIos: 'bg-white/15 active:bg-white/30', fillTextIos: 'text-white', fillBgMaterial: 'bg-white/15 active:bg-white/30', fillTextMaterial: 'text-white' }}
           className={`!absolute bottom-3 ${i ? 'right-3' : 'left-3'} !w-14 !h-14 !text-[20px] !font-semibold`}>−1</Button>
       )}
     </div>
@@ -105,6 +105,8 @@ export default function Scoreboard({ court, teamA, teamB, names, score, canScore
             colors={{
               fillBgIos: won !== null ? 'bg-amber-300 active:bg-amber-400' : 'bg-white active:bg-white/80',
               fillTextIos: won !== null ? 'text-black' : 'text-[#0b3d2e]',
+              fillBgMaterial: won !== null ? 'bg-amber-300 active:bg-amber-400' : 'bg-white active:bg-white/80',
+              fillTextMaterial: won !== null ? 'text-black' : 'text-[#0b3d2e]',
               disabledBg: 'bg-white/20', disabledText: 'text-white/60',
             }}>
             Xong set

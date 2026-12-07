@@ -21,8 +21,8 @@ export default function KonstaRoot({ children }: { children: React.ReactNode }) 
     <PlatformCtx.Provider value={theme}>
       <App id="app-root" theme={theme} dark={false} safeAreas>
         <AppProvider>{children}</AppProvider>
+        <BusySpinner />
       </App>
-      <BusySpinner />
     </PlatformCtx.Provider>
   );
 }
