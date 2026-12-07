@@ -15,10 +15,11 @@ import { must, useLoad } from '@/lib/useLoad';
 import { unclaimed, balance } from '@/lib/money';
 import { payeeId } from '@/lib/session';
 import { fmtDate, inRange, toHHMM, type PastRange } from '@/lib/format';
+import { isPollEnded, pollBadge } from '@/lib/poll';
 import { vnToday } from '@/lib/play';
 import type { Poll, Session, Status } from '@/lib/types';
 import TeamSwitcher from '@/components/TeamSwitcher';
-import StatusChip from '@/components/StatusChip';
+import StatusChip, { PollStatusChip } from '@/components/StatusChip';
 import { IconCalendarFill, IconChevron, IconPlus } from '@/components/Icons';
 
 type Pay = { registration_id: string; amount: number; kind: 'prepay' | 'pay' | 'refund'; status: 'claimed' | 'confirmed' | 'rejected' };
@@ -49,8 +50,9 @@ export default function SessionsPage() {
   // The assistant links here with ?tab=polls.
   useEffect(() => { if (new URLSearchParams(location.search).get('tab') === 'polls') setTab('polls'); }, []);
   const [newOpen, setNewOpen] = useState(false);
-  // Past sessions stay folded: most people only look ahead.
+  // Past sessions & ended polls stay folded: most people only look ahead.
   const [showPast, setShowPast] = useState(false);
+  const [showEndedPolls, setShowEndedPolls] = useState(false);
   const [range, setRange] = useState<PastRange>('week');
   const today = vnToday();
   const [day, setDay] = useState(today);
@@ -73,6 +75,9 @@ export default function SessionsPage() {
     .map((s) => ({ s, ...toCollect(s) }))
     .filter((x) => x.waiting || x.unpaid);
   const fromOptions = new Set(all.filter((s) => s.status !== 'cancelled').map((s) => s.from_option).filter(Boolean));
+  const allPolls = polls.data ?? [];
+  const activePolls = allPolls.filter((p) => !isPollEnded(p, p.poll_options.map((o) => o.day), today));
+  const endedPolls = allPolls.filter((p) => isPollEnded(p, p.poll_options.map((o) => o.day), today));
 
   return (
     <Page className="pb-28">
@@ -159,25 +164,36 @@ export default function SessionsPage() {
 
       {tab === 'polls' && (polls.loading && !polls.data ? <Block className="text-center"><Preloader /></Block> : (
         <>
-          {polls.data?.length === 0 && (
+          {allPolls.length === 0 ? (
             <EmptyState
               icon={<IconCalendarFill />}
               title="Chưa có vote nào"
               text={host ? 'Hỏi mọi người tuần này đánh ngày nào, chốt được rồi mới đặt sân.' : 'Host tạo vote lịch xong sẽ hiện ở đây.'}
               action={host ? <Button rounded component={Link} href="/vote/moi" className="px-6">Tạo vote</Button> : undefined}
             />
+          ) : (
+            <>
+              <SectionTitle>Đang diễn ra</SectionTitle>
+              {activePolls.length === 0
+                ? <p className="px-4 text-[15px] text-black/60">Chưa có vote đang diễn ra.</p>
+                : <List strong inset dividers className="!mt-0">{activePolls.map((p) => <PollItem key={p.id} p={p} fromOptions={fromOptions} ended={false} today={today} />)}</List>}
+            </>
           )}
-          {!!polls.data?.length && (
-            <List strong inset dividers>
-              {polls.data.map((p) => {
-                const voters = new Set(p.poll_options.flatMap((o) => o.poll_votes.map((v) => v.user_id ?? v.guest_device)));
-                const made = p.poll_options.some((o) => fromOptions.has(o.id));
-                return (
-                  <NavListItem key={p.id} href={`/v/${p.public_token}`} strongTitle={false} title={p.title}
-                    subtitle={<span className="text-black/60">{voters.size} đã vote{p.closed_at ? ' · Đã đóng' : ''}{made ? ' · Đã tạo buổi' : ''}</span>} />
-                );
-              })}
-            </List>
+          {endedPolls.length > 0 && (
+            <>
+              <Button clear rounded onClick={() => setShowEndedPolls(!showEndedPolls)} aria-expanded={showEndedPolls}
+                colors={{ textIos: 'text-black', textMaterial: 'text-black', clearBgIos: 'active:bg-black/5' }}
+                className="!mt-7 !mb-2 !h-11 !px-4 !justify-start gap-2 !font-normal">
+                <span className="text-[20px] font-semibold">Đã kết thúc</span>
+                <Count n={endedPolls.length} />
+                <IconChevron className={`w-5 h-5 text-black/60 transition-transform ${showEndedPolls ? 'rotate-90' : ''}`} />
+              </Button>
+              {showEndedPolls && (
+                <List strong inset dividers className="!mt-0">
+                  {endedPolls.map((p) => <PollItem key={p.id} p={p} fromOptions={fromOptions} ended today={today} />)}
+                </List>
+              )}
+            </>
           )}
         </>
       ))}
@@ -190,6 +206,21 @@ export default function SessionsPage() {
         <ActionsGroup><ActionsButton bold onClick={() => setNewOpen(false)}>Hủy</ActionsButton></ActionsGroup>
       </Actions>
     </Page>
+  );
+}
+
+function PollItem({ p, fromOptions, ended, today }: { p: PollRow; fromOptions: Set<string | null>; ended: boolean; today: string }) {
+  const voters = new Set(p.poll_options.flatMap((o) => o.poll_votes.map((v) => v.user_id ?? v.guest_device)));
+  const made = p.poll_options.some((o) => fromOptions.has(o.id));
+  const badge = pollBadge(p, p.poll_options.map((o) => o.day), made, today);
+  return (
+    <NavListItem
+      href={`/v/${p.public_token}`}
+      strongTitle={false}
+      title={p.title}
+      subtitle={<span className="text-black/60 tabular">{voters.size} đã vote{!ended && made ? ' · Đang mở' : ''}</span>}
+      after={<PollStatusChip status={badge} />}
+    />
   );
 }
 

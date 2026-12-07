@@ -1,5 +1,6 @@
 import { Chip } from 'konsta/react';
 import type { Status } from '@/lib/types';
+import type { PollBadge } from '@/lib/poll';
 
 const LABEL: Record<Status, string> = {
   open: 'Đang mở',
@@ -15,11 +16,33 @@ const COLOR: Record<Status, [string, string]> = {
   cancelled: ['bg-red-600/10', 'text-red-700'],
 };
 
+const POLL_LABEL: Record<PollBadge, string> = {
+  open: 'Đang mở',
+  created: 'Đã tạo buổi',
+  closed: 'Đã đóng',
+  expired: 'Đã qua',
+};
+const POLL_COLOR: Record<PollBadge, [string, string]> = {
+  open: ['bg-primary/12', 'text-primary'],
+  created: ['bg-sky-600/12', 'text-sky-800'],
+  closed: ['bg-black/6', 'text-black/60'],
+  expired: ['bg-black/6', 'text-black/60'],
+};
+
 /** Small tinted capsule, like iOS status labels: Konsta Chip. */
 export default function StatusChip({ status }: { status: Status }) {
   const [bg, text] = COLOR[status];
   return (
     <Chip colors={{ fillBgIos: bg, fillTextIos: text, fillBgMaterial: bg, fillTextMaterial: text }}
       className="!text-[13px] font-semibold whitespace-nowrap">{LABEL[status]}</Chip>
+  );
+}
+
+/** Small tinted capsule for a poll row in the Vote lịch list. */
+export function PollStatusChip({ status }: { status: PollBadge }) {
+  const [bg, text] = POLL_COLOR[status];
+  return (
+    <Chip colors={{ fillBgIos: bg, fillTextIos: text, fillBgMaterial: bg, fillTextMaterial: text }}
+      className="!text-[13px] font-semibold whitespace-nowrap">{POLL_LABEL[status]}</Chip>
   );
 }
