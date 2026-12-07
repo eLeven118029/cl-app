@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import KonstaRoot from '@/components/KonstaRoot';
+import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import './globals.css';
 
 // Apple devices use SF Pro via -apple-system; everything else gets Inter, the closest match.
@@ -24,6 +25,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <KonstaRoot>{children}</KonstaRoot>
       </body>

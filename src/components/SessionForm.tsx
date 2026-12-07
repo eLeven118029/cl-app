@@ -243,7 +243,7 @@ export function NewSession({ editId }: { editId?: string }) {
         right={<GlassButton prominent disabled={busy || !title.trim()} onClick={save}>{editId ? 'Lưu' : 'Tạo'}</GlassButton>} />
 
       {ai && <AiNote verb="Tạo" />}
-      {voters.length > 0 && <p className="px-8 pt-3 text-[15px] text-black/60">{voters.length} người đã vote sẽ có sẵn trong danh sách.</p>}
+      {voters.length > 0 && <p className="px-8 pt-3 text-[15px] text-black/60 dark:text-white/60">{voters.length} người đã vote sẽ có sẵn trong danh sách.</p>}
       {prefilled && (
         <Block strong inset colors={{ strongBgIos: 'bg-primary/10', strongBgMaterial: 'bg-primary/10' }}
           className="!mt-3 !mb-0 !py-0 !pr-1 flex items-center justify-between gap-3">
@@ -254,11 +254,11 @@ export function NewSession({ editId }: { editId?: string }) {
 
       <List strong inset>
         <ListInput placeholder="Tên buổi" aria-label="Tên buổi" value={title} onChange={(e) => { setTitle(e.target.value); setTitleEdited(true); }} />
-        <ListItem title="Ngày" after={<input type="date" aria-label="Ngày" value={date} onChange={(e) => setDate(e.target.value)} className="ios-field tabular text-black" />} />
+        <ListItem title="Ngày" after={<input type="date" aria-label="Ngày" value={date} onChange={(e) => setDate(e.target.value)} className="ios-field tabular text-black dark:text-white/92" />} />
         <ListItem title="Giờ chơi" after={
           <span className="flex items-center gap-2">
             <TimeSelect label="Giờ bắt đầu" value={start} onChange={(v) => changeTime(v, end)} className="w-20" />
-            <span className="text-black/60">–</span>
+            <span className="text-black/60 dark:text-white/60">–</span>
             <TimeSelect label="Giờ kết thúc" value={end} onChange={(v) => changeTime(start, v)} className="w-20" />
           </span>} />
         <VenuePicker teamId={teamId} venues={venues} value={venueId} onChange={setVenueId} onAdded={(v) => setVenues([...venues, v])} />

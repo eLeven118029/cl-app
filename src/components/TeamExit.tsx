@@ -11,7 +11,7 @@ import { fmtDay } from '@/lib/format';
 import type { Member } from '@/lib/types';
 import { AppSheet, Avatar, Confirm, Footnote, TopLayer } from './Sections';
 
-const RED = { textIos: 'text-red-600', textMaterial: 'text-red-600' };
+const RED = { textIos: 'text-red-600 dark:text-red-400', textMaterial: 'text-red-600 dark:text-red-400' };
 
 type Notice = { title: string; text: React.ReactNode; action?: { label: string; run: () => void } };
 
@@ -97,7 +97,7 @@ export default function TeamExit({ members }: { members: Member[] }) {
         text="Bạn không xem được buổi của team nữa. Muốn vào lại cần link mời mới." onConfirm={leave} />
 
       <AppSheet opened={pickAdmin} onClose={() => setPickAdmin(false)} title="Chọn quản trị mới">
-        <p className="px-8 pt-2 pb-1 text-[15px] text-black/60">Bạn là quản trị duy nhất. Chọn người thay bạn trước khi rời.</p>
+        <p className="px-8 pt-2 pb-1 text-[15px] text-black/60 dark:text-white/60">Bạn là quản trị duy nhất. Chọn người thay bạn trước khi rời.</p>
         <List strong inset dividers>
           {others.map((m) => {
             const nm = m.nickname || m.profiles.display_name;
@@ -115,7 +115,7 @@ export default function TeamExit({ members }: { members: Member[] }) {
           Mọi buổi, tiền (kể cả nợ chưa trả), vote, sân và cầu của team bị xóa vĩnh viễn, không lấy lại được. Gõ tên team để xác nhận.
           <label htmlFor="dissolve-name" className="sr-only">Tên team</label>
           <List strong inset colors={{ strongBgIos: 'bg-black/[0.06]', strongBgMaterial: 'bg-black/[0.06]' }} className="!mx-0 !mt-3 !mb-0 text-left">
-            <ListInput inputId="dissolve-name" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={teamName} inputClassName="text-black" />
+            <ListInput inputId="dissolve-name" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={teamName} inputClassName="text-black dark:text-white/92" />
           </List>
         </div>}
         buttons={<>

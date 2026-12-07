@@ -19,12 +19,12 @@ export default function SessionLog() {
     <Page>
       <Navbar title="Nhật ký thay đổi" left={<BackButton onClick={() => router.push(`/buoi/${id}`)} />} />
       {loading && !data && <Block className="text-center"><Preloader /></Block>}
-      {data?.length === 0 && <p className="px-4 pt-4 text-center text-[15px] text-black/60">Chưa có thay đổi nào.</p>}
+      {data?.length === 0 && <p className="px-4 pt-4 text-center text-[15px] text-black/60 dark:text-white/60">Chưa có thay đổi nào.</p>}
       {!!data?.length && <List strong inset dividers>
         {data?.map((l) => (
 
           <ListItem key={l.id} strongTitle={false} title={describe(l.action, l.detail)}
-            subtitle={<span className="text-black/60">{l.profiles?.display_name ?? l.actor_guest ?? 'Ai đó'} · {fmtTime(l.created_at)}</span>} />
+            subtitle={<span className="text-black/60 dark:text-white/60">{l.profiles?.display_name ?? l.actor_guest ?? 'Ai đó'} · {fmtTime(l.created_at)}</span>} />
         ))}
       </List>}
     </Page>

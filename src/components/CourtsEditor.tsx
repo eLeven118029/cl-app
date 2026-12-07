@@ -42,7 +42,7 @@ export default function CourtsEditor({ courts, onChange, slots, defaultTime }: {
             </div>
             <div className="flex items-center gap-2">
               <TimeSelect label="Bắt đầu" value={c.start} onChange={(v) => set(i, { start: v })} className="flex-1" />
-              <span className="text-black/60">–</span>
+              <span className="text-black/60 dark:text-white/60">–</span>
               <TimeSelect label="Kết thúc" value={c.end} onChange={(v) => set(i, { end: v })} className="flex-1" />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -55,9 +55,9 @@ export default function CourtsEditor({ courts, onChange, slots, defaultTime }: {
               })}
             </div>
             {fromHHMM(c.end) <= fromHHMM(c.start) ? (
-              <p className="text-[15px] text-red-600">Giờ kết thúc phải sau giờ bắt đầu.</p>
+              <p className="text-[15px] text-red-600 dark:text-red-400">Giờ kết thúc phải sau giờ bắt đầu.</p>
             ) : defaultTime && (fromHHMM(c.start) < fromHHMM(defaultTime.start) || fromHHMM(c.end) > fromHHMM(defaultTime.end)) && (
-              <Block strong nested colors={{ strongBgIos: 'bg-amber-100', strongBgMaterial: 'bg-amber-100' }} className="rounded-xl !px-3 !py-2 text-[15px] text-amber-900">
+              <Block strong nested colors={{ strongBgIos: 'bg-amber-100 dark:bg-amber-950/60', strongBgMaterial: 'bg-amber-100 dark:bg-amber-950/60' }} className="rounded-xl !px-3 !py-2 text-[15px] text-amber-900 dark:text-amber-200">
                 Giờ sân lệch giờ chơi ({defaultTime.start}–{defaultTime.end}). Kiểm tra lại nếu đặt nhầm.
               </Block>
             )}
@@ -66,10 +66,10 @@ export default function CourtsEditor({ courts, onChange, slots, defaultTime }: {
                 <span className="flex-1">Giá sân</span>
                 <input inputMode="numeric" placeholder="240" value={c.price ?? ''} onChange={(e) => set(i, { price: e.target.value.replace(/\D/g, '') })}
                   className="ios-field w-24 text-right tabular" />
-                <span className="text-black/60">nghìn</span>
+                <span className="text-black/60 dark:text-white/60">nghìn</span>
               </label>
             )}
-            {fromTable === null && !!price && <p className="text-[15px] text-black/60 tabular text-right">= {fmt(price)}</p>}
+            {fromTable === null && !!price && <p className="text-[15px] text-black/60 dark:text-white/60 tabular text-right">= {fmt(price)}</p>}
           </Block>
         );
       })}

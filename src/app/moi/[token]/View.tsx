@@ -68,10 +68,10 @@ export default function InvitePage({ next: rawNext }: { next?: string }) {
     <Page className="flex flex-col justify-center">
       <Block className="text-center space-y-2">
         <img src="/icon.svg" alt="" className="w-20 h-20 mx-auto rounded-2xl" />
-        <p className="text-[17px] text-black/60">{info.inviter} mời bạn vào team</p>
+        <p className="text-[17px] text-black/60 dark:text-white/60">{info.inviter} mời bạn vào team</p>
         <h1 className="text-[28px] leading-tight font-bold">{info.team_name}</h1>
       </Block>
-      {err && <p role="alert" className="px-8 text-red-600 text-[15px] text-center">{err}</p>}
+      {err && <p role="alert" className="px-8 text-red-600 dark:text-red-400 text-[15px] text-center">{err}</p>}
       {inApp ? <InAppBrowserNotice /> : <Block><Button large rounded onClick={signIn}>Tiếp tục với Google</Button><GoogleNote className="mt-2" /></Block>}
       {next && (
         <Button clear inline rounded onClick={() => router.push(next)} className="mx-auto !h-11 px-4 text-[17px]">Để sau, quay lại {next.startsWith('/v/') ? 'vote' : 'buổi chơi'}</Button>

@@ -88,15 +88,15 @@ export default function Collect() {
       <Navbar title="Thu tiền" left={<BackButton onClick={back} />} />
 
       <Block strong inset className="!mt-2 !mb-0">
-        <p className="text-[15px] text-black/60">{d.session.title} · {fmtDay(d.session.play_date)}</p>
+        <p className="text-[15px] text-black/60 dark:text-white/60">{d.session.title} · {fmtDay(d.session.play_date)}</p>
         {sBank.isOther && (
           <p className="inline-flex mt-1.5 mb-1 px-2.5 py-0.5 rounded-full bg-black/[0.06] text-[13px] font-medium text-black/75 tabular">
             Tiền về {sBank.receiverName ? `TK ${sBank.receiverName}` : 'TK khác'}{sBank.tag ? ` · ${sBank.tag}` : ''}
           </p>
         )}
-        {same ? <p className="text-[34px] leading-tight font-bold tabular">{fmt(per)}<span className="text-[17px] font-normal text-black/60">/người</span></p>
-          : <><p className="text-[34px] leading-tight font-bold tabular"><span className="text-[17px] font-normal text-black/60">Cần thu </span>{fmt(sum)}</p>
-            <p className="text-[15px] text-black/60 tabular">Có người bao: từ {fmt(Math.min(...totals))} đến {fmt(Math.max(...totals))}/người</p></>}
+        {same ? <p className="text-[34px] leading-tight font-bold tabular">{fmt(per)}<span className="text-[17px] font-normal text-black/60 dark:text-white/60">/người</span></p>
+          : <><p className="text-[34px] leading-tight font-bold tabular"><span className="text-[17px] font-normal text-black/60 dark:text-white/60">Cần thu </span>{fmt(sum)}</p>
+            <p className="text-[15px] text-black/60 dark:text-white/60 tabular">Có người bao: từ {fmt(Math.min(...totals))} đến {fmt(Math.max(...totals))}/người</p></>}
         <Progressbar className="mt-3" progress={done.length / Math.max(people.length, 1)} />
         <p className="mt-1.5 text-[15px] font-medium tabular">{done.length}/{people.length} người đã trả</p>
         {unpaid.some((r) => rest(r) > 0) && <Button large rounded tonal className="mt-3" onClick={remind}>Nhắc trả tiền</Button>}
@@ -108,7 +108,7 @@ export default function Collect() {
           <List strong inset dividers className="!mt-0">
             {waiting.map((r) => claimedOf(r).map((p) => (
               <ListItem key={p.id} media={avatar(r)} mediaClassName="self-start" strongTitle={false} title={name(r)}
-                subtitle={<span className="text-black/60 tabular">Báo đã chuyển {fmt(p.amount)}{p.kind === 'prepay' ? ' (trả trước)' : ''}</span>}
+                subtitle={<span className="text-black/60 dark:text-white/60 tabular">Báo đã chuyển {fmt(p.amount)}{p.kind === 'prepay' ? ' (trả trước)' : ''}</span>}
                 innerChildren={canManage && (
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <ChoiceButton onClick={() => setRejectAsk({ p, r })}>Chưa nhận</ChoiceButton>
@@ -128,7 +128,7 @@ export default function Collect() {
               const left = rest(r);
               return (
                 <ListItem key={r.id} link={canManage} onClick={canManage ? () => setMenuFor(r) : undefined} media={avatar(r)} title={label(r)} strongTitle={false}
-                  after={<span className={`tabular ${left > 0 ? 'font-semibold text-black' : 'text-amber-800'}`}>{left > 0 ? fmt(left) : `Trả lại ${fmt(-left)}`}</span>} />
+                  after={<span className={`tabular ${left > 0 ? 'font-semibold text-black dark:text-white/92' : 'text-amber-800 dark:text-amber-400'}`}>{left > 0 ? fmt(left) : `Trả lại ${fmt(-left)}`}</span>} />
               );
             })}
           </List>

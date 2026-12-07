@@ -19,7 +19,7 @@ export default function InviteCard({ invite, token, back }: { invite?: InviteTea
         <div className="min-w-0">
           <p className="text-[13px] font-semibold text-primary">Bạn được mời vào team</p>
           <p className="text-[17px] font-semibold truncate">{invite.team_name}</p>
-          <p className="text-[13px] text-black/60 truncate">{invite.count} thành viên{invite.names.length ? ` · ${invite.names.slice(0, 3).join(', ')}` : ''}</p>
+          <p className="text-[13px] text-black/60 dark:text-white/60 truncate">{invite.count} thành viên{invite.names.length ? ` · ${invite.names.slice(0, 3).join(', ')}` : ''}</p>
         </div>
       </div>
       <Button rounded tonal className="mt-3 !h-11 text-[17px] font-semibold" onClick={() => router.push(`/moi/${token}?next=${encodeURIComponent(back)}`)}>Vào team</Button>

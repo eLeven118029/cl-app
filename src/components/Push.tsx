@@ -64,42 +64,42 @@ function UnblockSteps({ opened, onClose }: { opened: boolean; onClose: () => voi
   );
 }
 
-const INSTALL_LAST = <>đăng nhập lại, rồi bật <b>Thông báo</b> ở <b>Của tôi</b></>;
+const INSTALL_LAST = <>đăng nhập lại, rồi bật <b>Thông báo</b> ở <b>Của tôi › Cài đặt</b></>;
 
 const Link = ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) =>
   <KLink component="button" type="button" onClick={onClick} className="h-11 -my-2 px-1 text-[17px]">{children}</KLink>;
 
-/** "Ứng dụng" section on the Của tôi tab: install CL, turn notifications on. */
+/** "Ứng dụng" section on the Cài đặt screen: install CL, turn notifications on/off. */
 export function AppSection() {
   const { state, busy, err, set } = usePush();
   const kind = useInstall();
   const [sheet, setSheet] = useState<'ios-install' | 'android' | 'denied' | null>(null);
   const [copied, setCopied] = useState(false);
   const showInstall = kind && kind !== 'installed' && kind !== 'none';
-  // iPhone before install: the install steps end with turning notifications on, so no second row.
-  // Already on: nothing to do here (turning it off is in the phone's settings).
-  const showPush = state && state !== 'none' && state !== 'ios' && state !== 'on';
+  const showPush = state && state !== 'none';
   if (!showInstall && !showPush) return null;
   const copy = async () => {
     try { await navigator.clipboard.writeText(location.origin); setCopied(true); } catch { prompt('Chép link này:', location.origin); }
   };
   const copyLink = <Link onClick={copy}>{copied ? 'Đã chép' : 'Chép link'}</Link>;
-  const inApp = (what: string) => <span className="text-black/60">Mở CL bằng Chrome hoặc Safari để {what}</span>;
+  const inApp = (what: string) => <span className="text-black/60 dark:text-white/60">Mở CL bằng Chrome hoặc Safari để {what}</span>;
   return (
     <>
       <SectionTitle>Ứng dụng</SectionTitle>
       <List strong inset dividers className="!mt-0">
+        {showPush && (state === 'off' || state === 'on'
+          ? <ListItem label title="Thông báo" after={<Toggle checked={state === 'on'} disabled={busy} onChange={() => set(state !== 'on')} />} />
+          : state === 'ios'
+            ? <ListItem title="Thông báo" subtitle={<span className="text-black/60 dark:text-white/60">Cài app ra màn hình chính để bật</span>} />
+            : <ListItem title="Thông báo"
+                subtitle={state === 'inapp' ? (kind === 'inapp' ? undefined : inApp('bật'))
+                  : state === 'denied' ? <span className="text-black/60 dark:text-white/60">Đã chặn trong cài đặt</span> : undefined}
+                after={state === 'denied' ? <Link onClick={() => setSheet('denied')}>Cách mở</Link>
+                  : kind === 'inapp' ? <span className="text-black/60 dark:text-white/60">Mở bằng trình duyệt</span> : copyLink} />)}
         {showInstall && (kind === 'inapp'
           ? <ListItem title="Cài app CL" subtitle={inApp('cài')} after={copyLink} />
           : <ListItem title="Cài app CL" link chevron
               onClick={kind === 'prompt' ? () => promptInstall() : () => setSheet(kind === 'ios' ? 'ios-install' : 'android')} />)}
-        {showPush && (state === 'off'
-          ? <ListItem label title="Thông báo" after={<Toggle checked={false} disabled={busy} onChange={() => set(true)} />} />
-          : <ListItem title="Thông báo"
-              subtitle={state === 'inapp' ? (kind === 'inapp' ? undefined : inApp('bật'))
-                : state === 'denied' ? <span className="text-black/60">Đã chặn trong cài đặt</span> : undefined}
-              after={state === 'denied' ? <Link onClick={() => setSheet('denied')}>Cách mở</Link>
-                : kind === 'inapp' ? <span className="text-black/60">Mở bằng trình duyệt</span> : copyLink} />)}
       </List>
       <FieldError>{err}</FieldError>
       <InstallSteps opened={sheet === 'ios-install'} onClose={() => setSheet(null)} last={INSTALL_LAST} />

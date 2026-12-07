@@ -99,7 +99,7 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
         <Row label={team ? 'Link mời' : 'Link chính'} meta="" onShare={() => share({ token: mainToken })} onCopy={() => copy({ token: mainToken })} />
         {note}
       </>
-    ) : <p className="px-8 py-6 text-center text-[15px] text-black/60">Chưa tải được link, thử lại sau nhé.</p>;
+    ) : <p className="px-8 py-6 text-center text-[15px] text-black/60 dark:text-white/60">Chưa tải được link, thử lại sau nhé.</p>;
   }
 
   const live = links.filter((l) => isLive(l)).sort((a, b) => Number(b.main) - Number(a.main) || b.created_at.localeCompare(a.created_at));
@@ -148,13 +148,13 @@ export default function LinkManager({ kind, target, mainToken, title, text, canI
       {old.length > 0 && (
         <>
           <Button clear inline rounded onClick={() => setShowOld(!showOld)} aria-expanded={showOld}
-            colors={{ textIos: 'text-black/60', textMaterial: 'text-black/60' }} className="mt-5 mx-2 !h-11 px-2 gap-1">
+            colors={{ textIos: 'text-black/60 dark:text-white/60', textMaterial: 'text-black/60 dark:text-white/60' }} className="mt-5 mx-2 !h-11 px-2 gap-1">
             Đã hủy hoặc hết hạn ({old.length}) <IconChevron className={`w-4 h-4 transition-transform ${showOld ? 'rotate-90' : ''}`} />
           </Button>
           {showOld && (
             <List strong inset dividers className="!mt-0">
-              {old.map((l) => <ListItem key={l.id} strongTitle={false} title={<span className="text-black/60 line-through">{l.label}</span>}
-                subtitle={<span className="text-black/60">{l.clicks} lượt mở · {l.revoked_at ? `hủy ${fmtDate(vnToday(new Date(l.revoked_at)))}` : `hết hạn ${fmtDeadline(l.expires_at!)}`}</span>} />)}
+              {old.map((l) => <ListItem key={l.id} strongTitle={false} title={<span className="text-black/60 dark:text-white/60 line-through">{l.label}</span>}
+                subtitle={<span className="text-black/60 dark:text-white/60">{l.clicks} lượt mở · {l.revoked_at ? `hủy ${fmtDate(vnToday(new Date(l.revoked_at)))}` : `hết hạn ${fmtDeadline(l.expires_at!)}`}</span>} />)}
             </List>
           )}
         </>
@@ -180,11 +180,11 @@ function Row({ label, meta, invite, fresh: isNew, onShare, onCopy, onRevoke, chi
         {invite && <Chip className="shrink-0 text-[13px] font-semibold"
           colors={{ fillBgIos: 'bg-primary/10', fillTextIos: 'text-primary', fillBgMaterial: 'bg-primary/10', fillTextMaterial: 'text-primary' }}>Kèm mời vào team</Chip>}
       </div>
-      {meta && <p className="text-[13px] text-black/60 tabular truncate">{meta}</p>}
+      {meta && <p className="text-[13px] text-black/60 dark:text-white/60 tabular truncate">{meta}</p>}
       <div className="mt-2 flex gap-2">
         <Button rounded className="flex-1 !h-11" onClick={onShare}>Chia sẻ</Button>
         <Button rounded tonal className="flex-1 !h-11" onClick={onCopy}>Chép link</Button>
-        {onRevoke && <Button rounded clear inline className="!h-11 px-4" colors={{ textIos: 'text-red-600', textMaterial: 'text-red-600', clearBgIos: 'active:bg-red-50' }} onClick={onRevoke}>Hủy link</Button>}
+        {onRevoke && <Button rounded clear inline className="!h-11 px-4" colors={{ textIos: 'text-red-600 dark:text-red-400', textMaterial: 'text-red-600 dark:text-red-400', clearBgIos: 'active:bg-red-50 dark:bg-red-950/50' }} onClick={onRevoke}>Hủy link</Button>}
       </div>
       {children}
     </Block>
@@ -207,29 +207,29 @@ function Viewers({ link, open, onToggle }: { link: ShareLink; open: boolean; onT
   const mine = rows.filter((r) => r.me).reduce((n, r) => n + r.opens, 0);
   const id = `viewers-${link.id}`;
   return (
-    <div className="mt-2 border-t border-black/10">
-      <Button clear onClick={onToggle} aria-expanded={open} aria-controls={id} colors={{ textIos: 'text-black', textMaterial: 'text-black' }}
+    <div className="mt-2 border-t border-black/10 dark:border-white/15">
+      <Button clear onClick={onToggle} aria-expanded={open} aria-controls={id} colors={{ textIos: 'text-black dark:text-white/92', textMaterial: 'text-black dark:text-white/92' }}
         className="!h-11 !px-0 !justify-between gap-2 !font-normal">
         <span className="tabular">Đã mở {open && v ? v.clicks - mine : link.clicks} lần{open && v && others ? ` trên ${others} máy` : ''}</span>
-        <IconChevron className={`w-4 h-4 text-black/40 transition-transform motion-reduce:transition-none ${open ? '-rotate-90' : 'rotate-90'}`} />
+        <IconChevron className={`w-4 h-4 text-black/40 dark:text-white/40 transition-transform motion-reduce:transition-none ${open ? '-rotate-90' : 'rotate-90'}`} />
       </Button>
       {open && (
         <div id={id}>
           {v === undefined ? <div className="py-3 text-center" role="status" aria-label="Đang tải"><Preloader /></div>
             : v === null ? (
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[15px] text-black/60">Chưa xem được máy nào đã mở.</p>
+                <p className="text-[15px] text-black/60 dark:text-white/60">Chưa xem được máy nào đã mở.</p>
                 <Button clear inline rounded className="!h-11 px-2 shrink-0" onClick={() => setTries(tries + 1)}>Thử lại</Button>
               </div>
             )
-            : !rows.length ? <p className="py-3 text-[15px] text-black/60">Chưa có máy nào.</p>
+            : !rows.length ? <p className="py-3 text-[15px] text-black/60 dark:text-white/60">Chưa có máy nào.</p>
             : (
               <List strong nested dividers colors={{ strongBgIos: 'bg-black/[0.03]', strongBgMaterial: 'bg-black/[0.03]' }} className="!my-0 rounded-xl overflow-hidden">
                 {(all ? rows : rows.slice(0, 5)).map((r, i) => (
                   <ListItem key={i} strongTitle={false} innerClassName="!py-2"
-                    title={<span className={`text-[15px] ${r.me ? 'text-black/60' : 'font-semibold'}`}>{r.me ? 'Bạn (không tính)' : r.name}</span>}
-                    after={<time dateTime={r.last_at} className="text-[13px] text-black/60 tabular">{fmtSeen(r.last_at)}</time>}
-                    footer={<span className="text-[13px] text-black/60">
+                    title={<span className={`text-[15px] ${r.me ? 'text-black/60 dark:text-white/60' : 'font-semibold'}`}>{r.me ? 'Bạn (không tính)' : r.name}</span>}
+                    after={<time dateTime={r.last_at} className="text-[13px] text-black/60 dark:text-white/60 tabular">{fmtSeen(r.last_at)}</time>}
+                    footer={<span className="text-[13px] text-black/60 dark:text-white/60">
                       {r.label || 'Thiết bị khác'} · <span className="whitespace-nowrap">{r.opens} lần</span>{r.opens > 1 && <span className="whitespace-nowrap"> · từ <time dateTime={r.first_at}>{fmtSeen(r.first_at)}</time></span>}
                     </span>} />
                 ))}

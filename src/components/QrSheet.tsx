@@ -46,9 +46,9 @@ function Row({ label, value, copy }: { label: string; value: string; copy?: stri
   return (
     <ListItem strongTitle={false} titleFontSizeIos="text-[15px]" titleFontSizeMaterial="text-[15px]" innerClassName="!py-1"
       titleWrapClassName="min-h-11 gap-3 [&>:last-child]:!shrink [&>:last-child]:min-w-0"
-      title={<span className="text-black/60 whitespace-nowrap shrink-0">{label}</span>}
+      title={<span className="text-black/60 dark:text-white/60 whitespace-nowrap shrink-0">{label}</span>}
       after={<>
-        <span className="min-w-0 text-right text-black tabular break-words">{value}</span>
+        <span className="min-w-0 text-right text-black dark:text-white/92 tabular break-words">{value}</span>
         {copy && (
           <span className="w-11 shrink-0 flex justify-end">
             <button type="button" onClick={onCopy} aria-label={`Chép ${label.toLowerCase()}`}
@@ -78,19 +78,19 @@ export default function QrSheet({ opened, onClose, amount, note, bank, status = 
   return (
     <AppSheet opened={opened} onClose={onClose} title="Chuyển khoản" cancelLabel="Đóng">
       <div className="pb-2">
-        <p className="mt-2 px-4 text-center text-[15px] text-black/60">{(() => {
+        <p className="mt-2 px-4 text-center text-[15px] text-black/60 dark:text-white/60">{(() => {
           if (bank.hostName) return payer ? `${payer} chuyển cho ${bank.hostName}` : `Chuyển cho ${bank.hostName}`;
           const tag = bankTag(bank.bin, bank.acc) ?? 'tài khoản nhận';
           return payer ? `${payer} chuyển vào ${tag}` : `Chuyển vào ${tag}`;
         })()}</p>
         <p className="px-4 text-center text-[34px] leading-tight font-bold tabular">{fmt(amount)}</p>
         {user?.is_anonymous && (
-          <Block strong inset colors={{ strongBgIos: 'bg-amber-100', strongBgMaterial: 'bg-amber-100' }} className="!mt-2 !mb-0 !py-2 text-[13px] text-amber-900">Bản demo: đây là tài khoản thật để thử quét mã. Chuyển là mất tiền thật.</Block>
+          <Block strong inset colors={{ strongBgIos: 'bg-amber-100 dark:bg-amber-950/60', strongBgMaterial: 'bg-amber-100 dark:bg-amber-950/60' }} className="!mt-2 !mb-0 !py-2 text-[13px] text-amber-900 dark:text-amber-200">Bản demo: đây là tài khoản thật để thử quét mã. Chuyển là mất tiền thật.</Block>
         )}
         {ok ? (
           <>
-            {/* Fixed square from the start, so nothing below jumps when the QR arrives. */}
-            <div className="mx-auto mt-3 w-60 h-60 rounded-2xl bg-white p-3">
+            {/* Fixed square from the start, with 16px white quiet zone so bank scanners work in dark mode too. */}
+            <div className="mx-auto mt-3 w-60 h-60 rounded-2xl bg-white p-4">
               {img && <img src={img} alt="Mã VietQR" className="w-full h-full" />}
             </div>
             <div className="text-center">
@@ -105,7 +105,7 @@ export default function QrSheet({ opened, onClose, amount, note, bank, status = 
               <Row label="Số tiền" value={fmt(amount)} copy={String(amount)} />
               <Row label="Nội dung" value={asciiNote(note)} copy={asciiNote(note)} />
             </List>
-            <p className="mt-3 px-6 text-center text-[13px] leading-snug text-black/60">Lưu ảnh QR rồi quét trong app ngân hàng.</p>
+            <p className="mt-3 px-6 text-center text-[13px] leading-snug text-black/60 dark:text-white/60">Lưu ảnh QR rồi quét trong app ngân hàng.</p>
             {onClaim && status === 'none' && (
               <Block className="!mt-4 !mb-0">
                 <Button large rounded disabled={busy} onClick={async () => { setBusy(true); await onClaim(); setBusy(false); }}>
@@ -113,11 +113,11 @@ export default function QrSheet({ opened, onClose, amount, note, bank, status = 
                 </Button>
               </Block>
             )}
-            {status === 'claimed' && <p className="mt-4 text-center font-medium text-amber-800">Đã báo chuyển, chờ host xác nhận</p>}
+            {status === 'claimed' && <p className="mt-4 text-center font-medium text-amber-800 dark:text-amber-400">Đã báo chuyển, chờ host xác nhận</p>}
             {status === 'confirmed' && <p className="mt-4 text-center font-medium text-primary">Host đã xác nhận</p>}
           </>
         ) : (
-          <p className="mt-4 px-4 text-center text-[15px] text-black/60">{bank.hostName ? `${bank.hostName} chưa` : 'Chưa'} nhập tài khoản ngân hàng nên chưa tạo được mã QR.</p>
+          <p className="mt-4 px-4 text-center text-[15px] text-black/60 dark:text-white/60">{bank.hostName ? `${bank.hostName} chưa` : 'Chưa'} nhập tài khoản ngân hàng nên chưa tạo được mã QR.</p>
         )}
       </div>
     </AppSheet>

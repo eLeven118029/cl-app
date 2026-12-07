@@ -65,7 +65,7 @@ export default function TeamPage() {
             {steps.map((s) => (
               <ListItem key={s.href} link={!s.done} chevron={!s.done} strongTitle={false} onClick={s.done ? undefined : () => router.push(s.href)}
                 media={<Checkbox component="span" checked={s.done} readOnly aria-hidden />}
-                title={<span className={s.done ? 'text-black/60 line-through' : ''}>{s.label}</span>} />
+                title={<span className={s.done ? 'text-black/60 dark:text-white/60 line-through' : ''}>{s.label}</span>} />
             ))}
           </List>
         </>
@@ -93,8 +93,8 @@ export default function TeamPage() {
                 strongTitle={false}
                 media={<Avatar name={nm} src={m.profiles.avatar_url} size="w-10 h-10" />}
                 title={nm}
-                subtitle={<span className="text-black/60">{me ? 'Bạn' : m.nickname ? m.profiles.display_name : ''}</span>}
-                after={<span className="text-[15px] text-black/60">{ROLE[m.role]}</span>}
+                subtitle={<span className="text-black/60 dark:text-white/60">{me ? 'Bạn' : m.nickname ? m.profiles.display_name : ''}</span>}
+                after={<span className="text-[15px] text-black/60 dark:text-white/60">{ROLE[m.role]}</span>}
                 onClick={isAdmin ? () => setEdit(m) : undefined}
               />
             );
@@ -106,10 +106,10 @@ export default function TeamPage() {
       {tab === 'courts' && (
         <>
           <SectionTitle action={isAdmin && <IconButton label="Thêm địa điểm" onClick={() => router.push('/team/san/moi')}><IconPlus /></IconButton>}>Địa điểm</SectionTitle>
-          {venues.data?.length === 0 && <p className="px-4 text-[15px] text-black/60">{isAdmin ? 'Thêm sân quen của team để tạo buổi nhanh.' : 'Quản trị chưa thêm sân nào.'}</p>}
+          {venues.data?.length === 0 && <p className="px-4 text-[15px] text-black/60 dark:text-white/60">{isAdmin ? 'Thêm sân quen của team để tạo buổi nhanh.' : 'Quản trị chưa thêm sân nào.'}</p>}
           {venues.data?.map((v) => (
             <List key={v.id} strong inset dividers className="!mt-0 !mb-4">
-              <ListItem title={<span className="font-semibold">{v.name}</span>} subtitle={v.address ? <span className="text-black/60">{v.address}</span> : undefined}
+              <ListItem title={<span className="font-semibold">{v.name}</span>} subtitle={v.address ? <span className="text-black/60 dark:text-white/60">{v.address}</span> : undefined}
                 after={isAdmin && <IconButton label={`Sửa ${v.name}`} onClick={() => router.push(`/team/san/${v.id}`)}><IconPencil /></IconButton>} />
               {v.venue_prices.map((p) => (
                 <ListItem key={p.id} strongTitle={false} title={<span className="tabular">{toHHMM(p.start_min)}–{toHHMM(p.end_min)}</span>}
@@ -121,7 +121,7 @@ export default function TeamPage() {
           ))}
 
           <SectionTitle action={isAdmin && <IconButton label="Thêm loại cầu" onClick={() => router.push('/team/cau/moi')}><IconPlus /></IconButton>}>Loại cầu</SectionTitle>
-          {shuttles.data?.length === 0 && <p className="px-4 text-[15px] text-black/60">{isAdmin ? 'Thêm các loại cầu team hay dùng.' : 'Quản trị chưa thêm loại cầu nào.'}</p>}
+          {shuttles.data?.length === 0 && <p className="px-4 text-[15px] text-black/60 dark:text-white/60">{isAdmin ? 'Thêm các loại cầu team hay dùng.' : 'Quản trị chưa thêm loại cầu nào.'}</p>}
           {!!shuttles.data?.length && <List strong inset dividers className="!mt-0">
             {shuttles.data?.map((s) => {
               const img = shuttleImg(s.image_path);
@@ -134,7 +134,7 @@ export default function TeamPage() {
                   onClick={isAdmin ? () => router.push(`/team/cau/${s.id}`) : undefined}
                   media={img ? <img src={img} alt="" className="w-12 h-12 rounded-lg object-cover" /> : undefined}
                   title={s.name}
-                  subtitle={<span className="text-black/60 tabular">{fmt(s.tube_price)}/lốc · ~{fmt(round100(s.tube_price / 12))}/quả</span>}
+                  subtitle={<span className="text-black/60 dark:text-white/60 tabular">{fmt(s.tube_price)}/lốc · ~{fmt(round100(s.tube_price / 12))}/quả</span>}
                 />
               );
             })}

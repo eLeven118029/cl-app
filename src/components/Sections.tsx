@@ -11,8 +11,8 @@ import { IconChevron, IconClose } from './Icons';
 
 /** Grey tonal fill + label colour (iOS secondary buttons, alert cancel). */
 const NEUTRAL = {
-  tonalBgIos: 'bg-black/[0.06] active:bg-black/10', tonalTextIos: 'text-black',
-  tonalBgMaterial: 'bg-black/[0.06] active:bg-black/10', tonalTextMaterial: 'text-black',
+  tonalBgIos: 'bg-black/[0.06] active:bg-black/10 dark:bg-white/10 dark:active:bg-white/20', tonalTextIos: 'text-black dark:text-white/92',
+  tonalBgMaterial: 'bg-black/[0.06] active:bg-black/10 dark:bg-white/10 dark:active:bg-white/20', tonalTextMaterial: 'text-black dark:text-white/92',
 };
 
 /** Section header: Konsta's medium BlockTitle, an optional count right after the text, an optional action on the right. */
@@ -29,7 +29,7 @@ export function SectionTitle({ children, action, count }: { children: React.Reac
 export function IconButton({ label, onClick, children, danger, disabled }: { label: string; onClick: () => void; children: React.ReactNode; danger?: boolean; disabled?: boolean }) {
   return (
     <Link iconOnly component="button" type="button" aria-label={label} title={label} onClick={onClick} {...{ disabled }}
-      colors={danger ? { textIos: 'text-red-600', textMaterial: 'text-red-600' } : undefined}
+      colors={danger ? { textIos: 'text-red-600 dark:text-red-400', textMaterial: 'text-red-600 dark:text-red-400' } : undefined}
       className="shrink-0 w-11 h-11 -my-2 -ml-1 -mr-[11px] disabled:opacity-30 [&>svg]:w-[22px] [&>svg]:h-[22px]">{children}</Link>
   );
 }
@@ -41,13 +41,13 @@ export function ChoiceButton({ on, className = '', ...rest }: React.ComponentPro
 }
 
 /** Count shown next to a section title. */
-export const Count = ({ n }: { n: number }) => <span className="text-[17px] text-black/60 tabular">{n}</span>;
+export const Count = ({ n }: { n: number }) => <span className="text-[17px] text-black/60 dark:text-white/60 tabular">{n}</span>;
 
 /** Destructive action as its own grouped row with centered red text (iOS "Delete Contact" style). */
 export function DangerRow({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
     <List strong inset>
-      <ListButton onClick={onClick} colors={{ textIos: 'text-red-600', textMaterial: 'text-red-600' }}>{children}</ListButton>
+      <ListButton onClick={onClick} colors={{ textIos: 'text-red-600 dark:text-red-400', textMaterial: 'text-red-600 dark:text-red-400' }}>{children}</ListButton>
     </List>
   );
 }
@@ -59,17 +59,17 @@ export const Footnote = ({ children, under }: { children: React.ReactNode; under
 
 /** Under every "Đăng nhập bằng Google" button. Matches /chinh-sach. */
 export const GoogleNote = ({ className = '' }: { className?: string }) => (
-  <p className={`px-4 text-center text-[13px] leading-snug text-black/60 ${className}`}>CL chỉ lấy tên, email và ảnh đại diện Google, không đọc dữ liệu riêng tư nào khác.</p>
+  <p className={`px-4 text-center text-[13px] leading-snug text-black/60 dark:text-white/60 ${className}`}>CL chỉ lấy tên, email và ảnh đại diện Google, không đọc dữ liệu riêng tư nào khác.</p>
 );
 
 /** Error text right under a field group. */
 export const FieldError = ({ children }: { children?: React.ReactNode }) =>
-  children ? <p role="alert" className="px-8 -mt-2 mb-4 text-[15px] text-red-600">{children}</p> : null;
+  children ? <p role="alert" className="px-8 -mt-2 mb-4 text-[15px] text-red-600 dark:text-red-400">{children}</p> : null;
 
 /** A row that does something (opens a sheet, adds, copies): blue text, no chevron, like iOS. */
 export function ActionRow({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) {
   return <ListItem link chevron={false} onClick={disabled ? undefined : onClick}
-    title={<span className={disabled ? 'text-black/30' : 'text-primary'}>{children}</span>} />;
+    title={<span className={disabled ? 'text-black/30 dark:text-white/30' : 'text-primary'}>{children}</span>} />;
 }
 
 /** Sheet top bar: Konsta Navbar. With a confirm action: Hủy on the left, action on the right.
@@ -88,10 +88,10 @@ export function SheetHeader({ title, onCancel, cancelLabel, action }: {
 export const SheetAction = ({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) => (
   <Link component="button" type="button" onClick={onClick} {...{ disabled }}
     colors={{
-      textIos: disabled ? 'text-black/30' : 'text-white',
-      navbarTextIos: disabled ? 'text-black/30' : 'text-white',
-      textMaterial: disabled ? 'text-black/30' : 'text-white',
-      navbarTextMaterial: disabled ? 'text-black/30' : 'text-white',
+      textIos: disabled ? 'text-black/30 dark:text-white/30' : 'text-white',
+      navbarTextIos: disabled ? 'text-black/30 dark:text-white/30' : 'text-white',
+      textMaterial: disabled ? 'text-black/30 dark:text-white/30' : 'text-white',
+      navbarTextMaterial: disabled ? 'text-black/30 dark:text-white/30' : 'text-white',
     }} className="nav-prominent px-4 font-semibold">{children}</Link>
 );
 
@@ -105,7 +105,7 @@ export function AppSheet({ opened, onClose, title, cancelLabel, action, children
   const [root, setRoot] = useState<HTMLElement | null>(null);
   useEffect(() => setRoot(document.getElementById('app-root')), []);
   const sheet = (
-    <Sheet opened={opened} onBackdropClick={onClose} colors={{ bgIos: 'bg-ios-light-surface', bgMaterial: 'bg-[#f4f6f5]' }} className={`pb-safe w-full ${className} overflow-auto overscroll-contain`}>
+    <Sheet opened={opened} onBackdropClick={onClose} colors={{ bgIos: 'bg-ios-light-surface dark:bg-ios-dark-surface', bgMaterial: 'bg-[#f4f6f5] dark:bg-md-dark-surface' }} className={`pb-safe w-full ${className} overflow-auto overscroll-contain`}>
       <SheetHeader title={title} onCancel={onClose} cancelLabel={cancelLabel} action={action} />
       {children}
       <div className="h-4" />
@@ -132,9 +132,9 @@ export function Confirm({ opened, title, text, confirmLabel, danger, onConfirm, 
     <TopLayer>
     <Dialog opened={opened} onBackdropClick={onClose} title={title} content={text}
       buttons={<>
-        <DialogButton onClick={onClose} {...{ colors: { ...NEUTRAL, textMaterial: 'text-black/70' } }}>{cancelLabel}</DialogButton>
+        <DialogButton onClick={onClose} {...{ colors: { ...NEUTRAL, textMaterial: 'text-black/70 dark:text-white/70' } }}>{cancelLabel}</DialogButton>
         {/* iOS: a destructive action is red text on the grey button, not a filled one. */}
-        <DialogButton strong={!danger} {...{ colors: danger ? { ...NEUTRAL, tonalTextIos: 'text-red-600', textMaterial: 'text-red-600' } : undefined }}
+        <DialogButton strong={!danger} {...{ colors: danger ? { ...NEUTRAL, tonalTextIos: 'text-red-600 dark:text-red-400', textMaterial: 'text-red-600 dark:text-red-400' } : undefined }}
           onClick={() => { onClose(); onConfirm(); }}>{confirmLabel}</DialogButton>
       </>} />
     </TopLayer>
@@ -145,7 +145,7 @@ export function Confirm({ opened, title, text, confirmLabel, danger, onConfirm, 
 export function Avatar({ name, src, guest, size = 'w-9 h-9', text = 'text-[15px]' }: { name: string; src?: string | null; guest?: boolean; size?: string; text?: string }) {
   if (src) return <img src={src} alt="" className={`${size} shrink-0 rounded-full object-cover`} />;
   return (
-    <span className={`${size} ${text} shrink-0 rounded-full grid place-items-center font-semibold ${guest ? 'border border-dashed border-black/30 text-black/60' : 'bg-primary/15 text-primary'}`}>
+    <span className={`${size} ${text} shrink-0 rounded-full grid place-items-center font-semibold ${guest ? 'border border-dashed border-black/30 dark:border-white/30 text-black/60 dark:text-white/60' : 'bg-primary/15 text-primary'}`}>
       {name.trim().charAt(0).toUpperCase()}
     </span>
   );
@@ -156,7 +156,7 @@ export function TimeSelect({ value, onChange, label, className = '' }: { value: 
   const opts = TIME_OPTIONS.includes(value) || !value ? TIME_OPTIONS : [...TIME_OPTIONS, value].sort();
   return (
     <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}
-      className={`ios-field tabular text-center text-black appearance-none ${className}`}>
+      className={`ios-field tabular text-center appearance-none ${className}`}>
       {opts.map((t) => <option key={t} value={t}>{t}</option>)}
     </select>
   );
@@ -168,9 +168,9 @@ export function EmptyState({ icon, title, text, action }: {
 }) {
   return (
     <div className="flex flex-col items-center text-center px-8 py-12 gap-2">
-      <div className="text-black/30 mb-1 [&>svg]:w-12 [&>svg]:h-12">{icon}</div>
+      <div className="text-black/30 dark:text-white/30 mb-1 [&>svg]:w-12 [&>svg]:h-12">{icon}</div>
       <p className="text-[20px] font-semibold">{title}</p>
-      <p className="text-[15px] text-black/60 leading-snug">{text}</p>
+      <p className="text-[15px] text-black/60 dark:text-white/60 leading-snug">{text}</p>
       {action && <div className="mt-3">{action}</div>}
     </div>
   );

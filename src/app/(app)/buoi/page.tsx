@@ -106,8 +106,8 @@ export default function SessionsPage() {
               <List strong inset dividers className="!mt-0">
                 {collect.map(({ s, waiting, unpaid }) => (
                   <NavListItem key={s.id} href={`/buoi/${s.id}/thu-tien`} strongTitle={false} title={s.title}
-                    subtitle={<span className="text-black/60">{fmtDate(s.play_date)}{waiting > 0 && <span className="text-amber-800"> · {waiting} chờ xác nhận</span>}</span>}
-                    after={unpaid > 0 ? <span className="text-black">{unpaid} chưa trả</span> : undefined} />
+                    subtitle={<span className="text-black/60 dark:text-white/60">{fmtDate(s.play_date)}{waiting > 0 && <span className="text-amber-800 dark:text-amber-400"> · {waiting} chờ xác nhận</span>}</span>}
+                    after={unpaid > 0 ? <span className="text-black dark:text-white/92">{unpaid} chưa trả</span> : undefined} />
                 ))}
               </List>
             </>
@@ -123,18 +123,18 @@ export default function SessionsPage() {
             <>
               <SectionTitle>Sắp tới</SectionTitle>
               {upcoming.length === 0
-                ? <p className="px-4 text-[15px] text-black/60">Chưa có buổi sắp tới.</p>
+                ? <p className="px-4 text-[15px] text-black/60 dark:text-white/60">Chưa có buổi sắp tới.</p>
                 : <List strong inset dividers className="!mt-0">{upcoming.map((s) => <SessionItem key={s.id} s={s} />)}</List>}
             </>
           )}
           {past.length > 0 && (
             <>
               <Button clear rounded onClick={() => setShowPast(!showPast)} aria-expanded={showPast}
-                colors={{ textIos: 'text-black', textMaterial: 'text-black', clearBgIos: 'active:bg-black/5' }}
+                colors={{ textIos: 'text-black dark:text-white/92', textMaterial: 'text-black dark:text-white/92', clearBgIos: 'active:bg-black/5 dark:active:bg-white/10' }}
                 className="!mt-7 !mb-2 !h-11 !px-4 !justify-start gap-2 !font-normal">
                 <span className="text-[20px] font-semibold">Đã chơi</span>
                 <Count n={past.length} />
-                <IconChevron className={`w-5 h-5 text-black/60 transition-transform ${showPast ? 'rotate-90' : ''}`} />
+                <IconChevron className={`w-5 h-5 text-black/60 dark:text-white/60 transition-transform ${showPast ? 'rotate-90' : ''}`} />
               </Button>
               {showPast && (
                 <>
@@ -152,7 +152,7 @@ export default function SessionsPage() {
                   )}
                   {shown.length
                     ? <List strong inset dividers className="!mt-2">{shown.map((s) => <SessionItem key={s.id} s={s} />)}</List>
-                    : <p className="px-4 pt-3 text-[15px] text-black/60">
+                    : <p className="px-4 pt-3 text-[15px] text-black/60 dark:text-white/60">
                         {range === 'week' ? '7 ngày qua chưa có buổi nào.' : range === 'month' ? '30 ngày qua chưa có buổi nào.' : `Không có buổi nào ngày ${fmtDate(day)}.`}
                       </p>}
                 </>
@@ -175,18 +175,18 @@ export default function SessionsPage() {
             <>
               <SectionTitle>Đang diễn ra</SectionTitle>
               {activePolls.length === 0
-                ? <p className="px-4 text-[15px] text-black/60">Chưa có vote đang diễn ra.</p>
+                ? <p className="px-4 text-[15px] text-black/60 dark:text-white/60">Chưa có vote đang diễn ra.</p>
                 : <List strong inset dividers className="!mt-0">{activePolls.map((p) => <PollItem key={p.id} p={p} fromOptions={fromOptions} ended={false} today={today} />)}</List>}
             </>
           )}
           {endedPolls.length > 0 && (
             <>
               <Button clear rounded onClick={() => setShowEndedPolls(!showEndedPolls)} aria-expanded={showEndedPolls}
-                colors={{ textIos: 'text-black', textMaterial: 'text-black', clearBgIos: 'active:bg-black/5' }}
+                colors={{ textIos: 'text-black dark:text-white/92', textMaterial: 'text-black dark:text-white/92', clearBgIos: 'active:bg-black/5 dark:active:bg-white/10' }}
                 className="!mt-7 !mb-2 !h-11 !px-4 !justify-start gap-2 !font-normal">
                 <span className="text-[20px] font-semibold">Đã kết thúc</span>
                 <Count n={endedPolls.length} />
-                <IconChevron className={`w-5 h-5 text-black/60 transition-transform ${showEndedPolls ? 'rotate-90' : ''}`} />
+                <IconChevron className={`w-5 h-5 text-black/60 dark:text-white/60 transition-transform ${showEndedPolls ? 'rotate-90' : ''}`} />
               </Button>
               {showEndedPolls && (
                 <List strong inset dividers className="!mt-0">
@@ -218,7 +218,7 @@ function PollItem({ p, fromOptions, ended, today }: { p: PollRow; fromOptions: S
       href={`/v/${p.public_token}`}
       strongTitle={false}
       title={p.title}
-      subtitle={<span className="text-black/60 tabular">{voters.size} đã vote{!ended && made && <> · <span className="text-primary font-medium">Đang mở</span></>}</span>}
+      subtitle={<span className="text-black/60 dark:text-white/60 tabular">{voters.size} đã vote{!ended && made && <> · <span className="text-primary font-medium">Đang mở</span></>}</span>}
       after={<PollStatusChip status={badge} />}
     />
   );
@@ -232,7 +232,7 @@ function SessionItem({ s }: { s: Row & { status: Status } }) {
       href={`/buoi/${s.id}`}
       strongTitle={false}
       title={s.title}
-      subtitle={<span className="text-black/60 tabular">{bits.join(' · ')}</span>}
+      subtitle={<span className="text-black/60 dark:text-white/60 tabular">{bits.join(' · ')}</span>}
       after={<StatusChip status={s.status} />}
     />
   );

@@ -138,23 +138,23 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
           <h1 className="flex-1 min-w-0 text-[28px] leading-tight font-bold tracking-tight">{s.title}</h1>
           {canManage && <span className="pt-0.5"><IconButton label="Sửa thông tin buổi" onClick={() => router.push(`/buoi/${s.id}/sua`)}><IconPencil /></IconButton></span>}
         </div>
-        <p className="text-[17px] text-black/60 tabular">{fmtWhen(s.play_date, time)}</p>
+        <p className="text-[17px] text-black/60 dark:text-white/60 tabular">{fmtWhen(s.play_date, time)}</p>
       </div>
 
       <List strong inset dividers>
         <ListItem title="Địa điểm" link={!!d.venue} onClick={d.venue ? () => window.open(mapsLink(d.venue!), '_blank') : undefined}
           after={d.venue
             ? <span className="flex items-center gap-1 text-primary min-w-0"><IconMap className="w-4 h-4 shrink-0" /><span className="truncate max-w-[45vw]">{d.venue.name}</span></span>
-            : <span className="text-black/60">Chưa chốt</span>} />
+            : <span className="text-black/60 dark:text-white/60">Chưa chốt</span>} />
         {d.poll && canManage && (
           <ListItem title="Vote lịch" link onClick={() => router.push(`/v/${d.poll!.public_token}`)}
-            after={<span className="truncate max-w-[60vw] text-black/60">{d.poll.title}</span>} />
+            after={<span className="truncate max-w-[60vw] text-black/60 dark:text-white/60">{d.poll.title}</span>} />
         )}
         {(canEditPeople || d.courts.length > 0) && (
           <ListItem title="Sân" strongTitle={false} link={canEditPeople} chevron={false} onClick={canEditPeople ? () => setCourtsOpen(true) : undefined}
-            subtitle={d.courts.length > 0 && live && est > 0 ? <span className="text-black/60 tabular">Khoảng {fmt(est)}/người</span> : undefined}
+            subtitle={d.courts.length > 0 && live && est > 0 ? <span className="text-black/60 dark:text-white/60 tabular">Khoảng {fmt(est)}/người</span> : undefined}
             after={<span className="flex items-center gap-1 min-w-0">
-              <span className="truncate max-w-[45vw] text-black/60 tabular">{d.courts.length === 0 ? 'Chưa nhập'
+              <span className="truncate max-w-[45vw] text-black/60 dark:text-white/60 tabular">{d.courts.length === 0 ? 'Chưa nhập'
                 : d.courts.length === 1 ? `${d.courts[0].label} · ${fmt(courtTotal(d.courts, true))}` : `${d.courts.length} sân · ${fmt(courtTotal(d.courts, true))}`}</span>
               {canEditPeople && <IconButton label={d.courts.length ? 'Sửa sân' : 'Nhập sân đã đặt'} onClick={() => setCourtsOpen(true)}>{d.courts.length ? <IconPencil /> : <IconPlus />}</IconButton>}
             </span>} />
@@ -166,20 +166,20 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         <Block strong inset className="!mt-4 !mb-0">
           {myBal > 0 && (
             <>
-              <p className="text-[15px] text-black/60">{myPays.some((p) => p.status === 'confirmed') ? 'Bạn còn thiếu' : 'Bạn cần trả'}</p>
+              <p className="text-[15px] text-black/60 dark:text-white/60">{myPays.some((p) => p.status === 'confirmed') ? 'Bạn còn thiếu' : 'Bạn cần trả'}</p>
               <p className="text-[34px] leading-tight font-bold tabular">{fmt(myBal)}</p>
-              {sBank.isOther && <p className="mt-1.5 text-[13px] font-medium text-black/70">{transferToText(sBank)}</p>}
+              {sBank.isOther && <p className="mt-1.5 text-[13px] font-medium text-black/70 dark:text-white/70">{transferToText(sBank)}</p>}
             </>
           )}
           {myBal < 0 && (
             <>
-              <p className="text-[15px] text-black/60">Host trả lại bạn</p>
+              <p className="text-[15px] text-black/60 dark:text-white/60">Host trả lại bạn</p>
               <p className="text-[34px] leading-tight font-bold tabular text-primary">{fmt(-myBal)}</p>
             </>
           )}
           {myBal === 0 && <p className="text-[20px] font-semibold text-primary">Bạn đã trả đủ</p>}
-          {claimedSum > 0 && <p className="mt-1 text-[15px] text-amber-800">Đã báo chuyển {fmt(claimedSum)}, chờ host xác nhận</p>}
-          {rejected && !claimedSum && <p className="mt-1 text-[15px] text-red-700">Host chưa thấy khoản {fmt(rejected.amount)} bạn báo. Kiểm tra lại rồi báo lại nhé.</p>}
+          {claimedSum > 0 && <p className="mt-1 text-[15px] text-amber-800 dark:text-amber-400">Đã báo chuyển {fmt(claimedSum)}, chờ host xác nhận</p>}
+          {rejected && !claimedSum && <p className="mt-1 text-[15px] text-red-700 dark:text-red-400">Host chưa thấy khoản {fmt(rejected.amount)} bạn báo. Kiểm tra lại rồi báo lại nhé.</p>}
           {myRest > 0 && (
             <div className="mt-3 space-y-2">
               <Button large rounded onClick={() => setQr({ amount: myRest, kind: 'pay' })}>Mở mã QR để trả {fmt(myRest)}</Button>
@@ -191,7 +191,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
 
       {/* The one main action for this state */}
       <Block className="space-y-3">
-        {msg && <p className="text-[15px] text-center text-black/60">{msg}</p>}
+        {msg && <p className="text-[15px] text-center text-black/60 dark:text-white/60">{msg}</p>}
         {/* Sân đấu: all of the play day, whether or not the list is locked. */}
         {s.status !== 'cancelled' && s.play_date === vnToday() && (
           <Button large rounded tonal={s.status !== 'locked'} onClick={() => router.push(`/san/${s.public_token}`)}>Vào sân đấu</Button>
@@ -199,7 +199,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
         {s.status === 'open' && !mine && (
           <>
             <Button large rounded onClick={register}>Đăng ký</Button>
-            <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>
+            <p className="text-[13px] text-center text-black/60 dark:text-white/60">{cancelRule(s.lock_at)}</p>
           </>
         )}
         {canManage && s.status === 'open' && <Button large rounded tonal={d.regs.length <= 1} onClick={() => setAsk('lock')}>Chốt danh sách</Button>}
@@ -209,8 +209,8 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
             : <Button large rounded onClick={() => setCourtsOpen(true)}>Nhập sân đã đặt để tính tiền</Button>
         )}
         {(runner || isPayee) && s.status === 'closed' && <Button large rounded tonal={(!isHost && !isPayee) || (!!mine && !isPayee && myRest > 0)} onClick={() => router.push(`/buoi/${s.id}/thu-tien`)}>Thu tiền</Button>}
-        {s.status === 'open' && mine && !isHost && <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>}
-        {s.status === 'locked' && mine && <p className="text-[13px] text-center text-black/60">Danh sách đã chốt. Ai có tên vẫn chia tiền dù vắng.</p>}
+        {s.status === 'open' && mine && !isHost && <p className="text-[13px] text-center text-black/60 dark:text-white/60">{cancelRule(s.lock_at)}</p>}
+        {s.status === 'locked' && mine && <p className="text-[13px] text-center text-black/60 dark:text-white/60">Danh sách đã chốt. Ai có tên vẫn chia tiền dù vắng.</p>}
       </Block>
 
       <SectionTitle count={d.regs.length} action={canEditPeople && <IconButton label="Thêm người" onClick={() => setAddOpen(true)}><IconPersonPlus /></IconButton>}>Danh sách</SectionTitle>
@@ -224,9 +224,9 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
               media={<Avatar name={name} guest={!r.user_id} src={photo} />}
               title={name}
               subtitle={r.user_id
-                ? (r.user_id === s.host_id ? <span className="text-black/60">Host</span>
-                  : d.cohosts.includes(r.user_id) ? <span className="text-black/60">Co-host</span> : undefined)
-                : <span className="text-black/60">Khách · {fmtTime(r.created_at)}</span>}
+                ? (r.user_id === s.host_id ? <span className="text-black/60 dark:text-white/60">Host</span>
+                  : d.cohosts.includes(r.user_id) ? <span className="text-black/60 dark:text-white/60">Co-host</span> : undefined)
+                : <span className="text-black/60 dark:text-white/60">Khách · {fmtTime(r.created_at)}</span>}
               after={s.status === 'closed' ? <PayBadge d={d} r={r} /> : undefined} />
           );
         })}
@@ -234,7 +234,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
 
       <List strong inset dividers>
         {s.status === 'open' && mine && !isHost && (
-          <ListItem link chevron={false} title={<span className="text-red-600">Hủy đăng ký</span>} onClick={() => setAsk('leave')} />
+          <ListItem link chevron={false} title={<span className="text-red-600 dark:text-red-400">Hủy đăng ký</span>} onClick={() => setAsk('leave')} />
         )}
         {canManage && s.status === 'locked' && <ActionRow onClick={() => setStatus('open', 'reopen_signup')}>Mở lại đăng ký</ActionRow>}
         {runner && s.status === 'closed' && <ActionRow onClick={() => setAsk('reopen')}>Mở lại buổi để sửa</ActionRow>}
@@ -257,7 +257,7 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
             <ActionsButton onClick={() => { setMerge(rowMenu); setRowMenu(null); }}>Đây là thành viên team…</ActionsButton>
           )}
           {canEditPeople && (
-            <ActionsButton colors={{ textIos: 'text-red-600', textMaterial: 'text-red-600' }}
+            <ActionsButton colors={{ textIos: 'text-red-600 dark:text-red-400', textMaterial: 'text-red-600 dark:text-red-400' }}
               onClick={() => { const r = rowMenu!; setRowMenu(null); removeReg(r); }}>Xóa khỏi buổi</ActionsButton>
           )}
         </ActionsGroup>
@@ -283,11 +283,11 @@ function Detail({ d, reload, userId, isAdmin }: { d: SessionData; reload: () => 
       <MergeSheet reg={merge} d={d} onClose={() => setMerge(null)} onDone={() => { setMerge(null); reload(); }} />
 
       <AppSheet opened={debts.length > 0} onClose={() => setDebts([])} title="Đã đăng ký" cancelLabel="Đóng">
-        <p className="px-8 pt-3 text-[15px] text-black/60">Bạn còn khoản chưa trả ở các buổi trước:</p>
+        <p className="px-8 pt-3 text-[15px] text-black/60 dark:text-white/60">Bạn còn khoản chưa trả ở các buổi trước:</p>
         <List strong inset dividers>
           {debts.map((l) => (
             <NavListItem key={l.registration_id} href={`/buoi/${l.session.id}`}
-              title={l.session.title} after={<span className="font-semibold text-black tabular">{fmt(l.balance)}</span>} />
+              title={l.session.title} after={<span className="font-semibold text-black dark:text-white/92 tabular">{fmt(l.balance)}</span>} />
           ))}
         </List>
       </AppSheet>
@@ -300,14 +300,14 @@ function PayBadge({ d, r }: { d: SessionData; r: Registration }) {
   if (r.user_id && r.user_id === payeeId(d.session)) return null;
   const bal = regBalance(d, r.id);
   const claimed = regPayments(d, r.id).some((p) => p.status === 'claimed');
-  if (bal < 0) return <span className="text-[15px] text-amber-800 tabular">Trả lại {fmt(-bal)}</span>;
+  if (bal < 0) return <span className="text-[15px] text-amber-800 dark:text-amber-400 tabular">Trả lại {fmt(-bal)}</span>;
   if (bal === 0) return <span className="text-primary" aria-label="Đã trả"><IconCheck className="w-5 h-5" /></span>;
-  if (claimed) return <span className="text-[15px] text-amber-800">Chờ xác nhận</span>;
-  return <span className="text-[15px] font-semibold text-black tabular">{fmt(bal)}</span>;
+  if (claimed) return <span className="text-[15px] text-amber-800 dark:text-amber-400">Chờ xác nhận</span>;
+  return <span className="text-[15px] font-semibold text-black dark:text-white/92 tabular">{fmt(bal)}</span>;
 }
 
-const NAME_CHIP = { fillBgIos: 'bg-white', fillBgMaterial: 'bg-white', fillTextIos: 'text-black', fillTextMaterial: 'text-black' };
-const DUPE_CHIP = { fillBgIos: 'bg-amber-100', fillBgMaterial: 'bg-amber-100', fillTextIos: 'text-amber-900', fillTextMaterial: 'text-amber-900' };
+const NAME_CHIP = { fillBgIos: 'bg-white dark:bg-ios-dark-surface-1', fillBgMaterial: 'bg-white dark:bg-md-dark-surface-2', fillTextIos: 'text-black dark:text-white/92', fillTextMaterial: 'text-black dark:text-white/92' };
+const DUPE_CHIP = { fillBgIos: 'bg-amber-100 dark:bg-amber-950/60', fillBgMaterial: 'bg-amber-100 dark:bg-amber-950/60', fillTextIos: 'text-amber-900 dark:text-amber-200', fillTextMaterial: 'text-amber-900 dark:text-amber-200' };
 
 function AddPersonSheet({ opened, onClose, d, onDone }: { opened: boolean; onClose: () => void; d: SessionData; onDone: () => void }) {
   const { user } = useApp();
@@ -342,7 +342,7 @@ function AddPersonSheet({ opened, onClose, d, onDone }: { opened: boolean; onClo
           {dupes.map((n, i) => <Chip key={`d${i}`} colors={DUPE_CHIP} className="!text-[15px] line-through">{n}</Chip>)}
         </div>
       )}
-      {dupes.length > 0 && <p className="px-8 mt-2 text-[13px] text-amber-800">{dupes.length === 1 ? nameTakenMsg(dupes[0]) : `Tên ${dupes.join(', ')} đã có trong danh sách. Thêm họ hoặc đặc điểm để phân biệt.`}</p>}
+      {dupes.length > 0 && <p className="px-8 mt-2 text-[13px] text-amber-800 dark:text-amber-400">{dupes.length === 1 ? nameTakenMsg(dupes[0]) : `Tên ${dupes.join(', ')} đã có trong danh sách. Thêm họ hoặc đặc điểm để phân biệt.`}</p>}
       <Block className="!my-3">
         <Button large rounded disabled={!names.length || busy} onClick={() => add(names.map((n) => ({ guest_name: n })))}>
           {names.length > 1 ? `Thêm ${names.length} khách` : 'Thêm khách'}
@@ -399,10 +399,10 @@ function CourtsSheet({ opened, onClose, d, onDone }: { opened: boolean; onClose:
       </List>
       <CourtsEditor courts={courts} onChange={setCourts} slots={slots} defaultTime={defaultTime} />
       <List strong inset className="!mt-8 !mb-0">
-        <ListItem title="Tổng tiền sân" after={<span className="font-semibold text-black tabular">{fmt(total)}</span>} />
+        <ListItem title="Tổng tiền sân" after={<span className="font-semibold text-black dark:text-white/92 tabular">{fmt(total)}</span>} />
       </List>
-      {before > 0 && before !== total && <p className="px-8 mt-2 text-[13px] text-black/60 tabular">Trước khi sửa: {fmt(before)}</p>}
-      {err && <p role="alert" className="px-8 mt-3 text-red-600 text-[15px]">{err}</p>}
+      {before > 0 && before !== total && <p className="px-8 mt-2 text-[13px] text-black/60 dark:text-white/60 tabular">Trước khi sửa: {fmt(before)}</p>}
+      {err && <p role="alert" className="px-8 mt-3 text-red-600 dark:text-red-400 text-[15px]">{err}</p>}
     </AppSheet>
   );
 }
@@ -437,7 +437,7 @@ function MergeSheet({ reg, d, onClose, onDone }: { reg: Registration | null; d: 
   };
   return (
     <AppSheet opened={!!reg} onClose={onClose} title={reg?.guest_name ?? ''}>
-      <p className="px-8 pt-3 text-[15px] text-black/60">Người này là ai trong team?</p>
+      <p className="px-8 pt-3 text-[15px] text-black/60 dark:text-white/60">Người này là ai trong team?</p>
       <List strong inset dividers>
         {notIn.map((m) => {
           const n = m.nickname || m.profiles.display_name;

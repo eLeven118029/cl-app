@@ -30,7 +30,7 @@ function Voters({ names }: { names: string[] }) {
   const shown = all ? names : names.slice(0, 3);
   const more = names.length - shown.length;
   return (
-    <p className="ml-9 text-[13px] text-black/60">
+    <p className="ml-9 text-[13px] text-black/60 dark:text-white/60">
       {shown.join(', ')}
       {more > 0 && <> và <KLink component="button" type="button" onClick={() => setAll(true)} className="font-medium">{more} người khác</KLink></>}
     </p>
@@ -257,7 +257,7 @@ export default function PollPage() {
             <GlassButton onClick={share} label="Chia sẻ"><IconShare /></GlassButton>
           </span>} />
       <div className="px-4 pt-1 pb-2">
-        <p className="text-[15px] text-black/60">{p.team_name} · Vote lịch</p>
+        <p className="text-[15px] text-black/60 dark:text-white/60">{p.team_name} · Vote lịch</p>
         {!editing && <h1 className="text-[28px] leading-tight font-bold tracking-tight">{p.poll.title}</h1>}
       </div>
       {editing && <>
@@ -271,9 +271,9 @@ export default function PollPage() {
 
       <InviteCard invite={link?.invite} token={token} back={`/v/${token}`} />
       {closed && (
-        <Block strong inset colors={{ strongBgIos: 'bg-black/5', strongBgMaterial: 'bg-black/5' }} className="!mt-2 !mb-0 !py-3 text-[15px] text-black/60">Vote đã đóng.</Block>
+        <Block strong inset colors={{ strongBgIos: 'bg-black/5 dark:bg-white/10', strongBgMaterial: 'bg-black/5 dark:bg-white/10' }} className="!mt-2 !mb-0 !py-3 text-[15px] text-black/60 dark:text-white/60">Vote đã đóng.</Block>
       )}
-      {msg && <p className="px-8 pt-2 text-[15px] text-black/60">{msg}</p>}
+      {msg && <p className="px-8 pt-2 text-[15px] text-black/60 dark:text-white/60">{msg}</p>}
 
       <SectionTitle action={canAdd && !editing && addLeft > 0 && (host
         ? <IconButton label="Thêm ngày" onClick={openAdd}><IconPlus /></IconButton>
@@ -283,7 +283,7 @@ export default function PollPage() {
         <List strong inset dividers className="!mt-0">
           {p.options.map((o) => (
             <ListItem key={o.id} strongTitle={false} innerClassName="!py-2" title={label(o)}
-              subtitle={<span className="text-[13px] text-black/60">{o.votes.length} người chọn{o.session_token ? ' · đã tạo buổi' : ''}{o.added_name ? ` · ${o.added_name} thêm` : ''}</span>}
+              subtitle={<span className="text-[13px] text-black/60 dark:text-white/60">{o.votes.length} người chọn{o.session_token ? ' · đã tạo buổi' : ''}{o.added_name ? ` · ${o.added_name} thêm` : ''}</span>}
               after={<IconButton danger label={`Xóa ${label(o)}`} disabled={p.options.length === 1} onClick={() => setDelAsk(o)}><IconTrash /></IconButton>} />
           ))}
         </List>
@@ -293,7 +293,7 @@ export default function PollPage() {
           const on = mine.includes(o.id);
           const top = isTop(o);
           return (
-            <li key={o.id} className="px-4 py-3 space-y-2 [&:not(:first-child)]:border-t border-black/10">
+            <li key={o.id} className="px-4 py-3 space-y-2 [&:not(:first-child)]:border-t border-black/10 dark:border-white/15">
               <button type="button" onClick={() => toggle(o)} aria-pressed={on} disabled={closed} className="w-full min-h-11 flex items-center gap-3 text-left disabled:cursor-default">
                 <Checkbox component="span" checked={on} readOnly aria-hidden className="shrink-0 w-6 justify-center" />
                 <span className="flex-1 text-[17px]">
@@ -301,7 +301,7 @@ export default function PollPage() {
                   {top && <Chip component="span" className="ml-2 align-middle !h-6 !px-2 text-[13px] font-semibold"
                     colors={{ fillBgIos: 'bg-primary/12', fillTextIos: 'text-primary', fillBgMaterial: 'bg-primary/12', fillTextMaterial: 'text-primary' }}>Đông nhất</Chip>}
                 </span>
-                <span className={`tabular text-[17px] ${top ? 'font-semibold' : 'text-black/60'}`}>{o.votes.length}<span className="sr-only"> người chọn</span></span>
+                <span className={`tabular text-[17px] ${top ? 'font-semibold' : 'text-black/60 dark:text-white/60'}`}>{o.votes.length}<span className="sr-only"> người chọn</span></span>
               </button>
               <Progressbar progress={max ? o.votes.length / max : 0} className="ml-9" />
               {host && !o.session_token && !top && o.votes.length > 0 ? (
@@ -312,7 +312,7 @@ export default function PollPage() {
               ) : <Voters names={o.votes.map((v) => v.name)} />}
               {o.added_by && (
                 <div className="ml-9 flex items-center justify-between gap-2">
-                  <span className="text-[13px] text-black/60 truncate">{o.added_name ?? 'Thành viên'} thêm</span>
+                  <span className="text-[13px] text-black/60 dark:text-white/60 truncate">{o.added_name ?? 'Thành viên'} thêm</span>
                   {!closed && (host || o.added_by === user?.id) && (
                     <IconButton danger label={`Xóa ${label(o)}`} onClick={() => setDelAsk(o)}><IconTrash /></IconButton>
                   )}
@@ -334,7 +334,7 @@ export default function PollPage() {
           <List strong inset dividers className="!mt-0">
             {voters.map((v) => (
               <ListItem key={v.name} strongTitle={false} innerClassName="!py-2" title={<span className="block truncate">{v.name}</span>}
-                subtitle={<span className="text-[13px] text-black/60">{v.days} ngày{v.is_guest ? ' · khách' : ''}</span>}
+                subtitle={<span className="text-[13px] text-black/60 dark:text-white/60">{v.days} ngày{v.is_guest ? ' · khách' : ''}</span>}
                 after={<span className="flex items-center gap-2">
                   {v.is_guest && <IconButton label={`Đổi tên ${v.name}`} onClick={() => openRename(v.name, false)}><IconPencil /></IconButton>}
                   <IconButton danger label={`Xóa ${v.name}`} onClick={() => setDropVoter(v.name)}><IconTrash /></IconButton>
@@ -349,7 +349,7 @@ export default function PollPage() {
             after={<IconButton label="Đổi tên" onClick={() => openRename(name, true)}><IconPencil /></IconButton>} />
         </List>
       )}
-      {canAdd && !editing && addLeft <= 0 && <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60">Bạn đã thêm đủ 2 lựa chọn.</p>}
+      {canAdd && !editing && addLeft <= 0 && <p className="px-8 -mt-4 mb-6 text-[13px] text-black/60 dark:text-white/60">Bạn đã thêm đủ 2 lựa chọn.</p>}
       <FieldError>{err}</FieldError>
       <AppSheet opened={!!pending} onClose={() => { setPending(null); setNameErr(''); }} title={pending ? label(pending) : ''}>
         <List strong inset>
@@ -380,8 +380,8 @@ export default function PollPage() {
 
       {canAdd && <AppSheet opened={addOpen} onClose={() => setAddOpen(false)} title={host ? 'Thêm ngày' : 'Thêm ngày khác'}
         action={<SheetAction onClick={addDays} disabled={adding || !addCount || addCount > addLeft || pickBadTime(addPick)}>Thêm</SheetAction>}>
-        {!host && <p className={`px-8 pt-2 pb-3 text-[15px] tabular ${addCount > addLeft ? 'text-red-700 font-medium' : 'text-black/60'}`}>Đã chọn {addCount}/{addLeft}.</p>}
-        {addErr && <p role="alert" className="px-8 pb-3 text-[15px] text-red-700">{addErr}</p>}
+        {!host && <p className={`px-8 pt-2 pb-3 text-[15px] tabular ${addCount > addLeft ? 'text-red-700 dark:text-red-400 font-medium' : 'text-black/60 dark:text-white/60'}`}>Đã chọn {addCount}/{addLeft}.</p>}
+        {addErr && <p role="alert" className="px-8 pb-3 text-[15px] text-red-700 dark:text-red-400">{addErr}</p>}
         <PollDayPicker className="" value={addPick} taken={taken} onChange={(v) => { setAddPick(v); setAddErr(''); }} />
       </AppSheet>}
       <Confirm opened={!!delAsk} onClose={() => setDelAsk(null)} danger confirmLabel="Xóa"

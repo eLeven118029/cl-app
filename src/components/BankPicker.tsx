@@ -107,8 +107,8 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
       const h = value.holder.trim();
       return (
         <span className="flex items-center justify-end gap-1 min-w-0 max-w-[58vw] text-[15px]">
-          {h && <span className="truncate text-black/60">{h}</span>}
-          <span className="shrink-0 text-black/60 tabular">{h ? `· ${tag}` : tag}</span>
+          {h && <span className="truncate text-black/60 dark:text-white/60">{h}</span>}
+          <span className="shrink-0 text-black/60 dark:text-white/60 tabular">{h ? `· ${tag}` : tag}</span>
         </span>
       );
     }
@@ -119,10 +119,10 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
     const tag = bankTag(p?.bank_bin, p?.bank_acc);
     return (
       <span className="flex items-center justify-end gap-1 min-w-0 max-w-[58vw] text-[15px]">
-        <span className="truncate text-black/60">{who}</span>
+        <span className="truncate text-black/60 dark:text-white/60">{who}</span>
         {tag
-          ? <span className="shrink-0 text-black/60 tabular">· {tag}</span>
-          : <span className="shrink-0 text-amber-800 font-medium">· Chưa nhập</span>}
+          ? <span className="shrink-0 text-black/60 dark:text-white/60 tabular">· {tag}</span>
+          : <span className="shrink-0 text-amber-800 dark:text-amber-400 font-medium">· Chưa nhập</span>}
       </span>
     );
   })();
@@ -167,7 +167,7 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
                   <ListItem key={m.user_id} link chevron={false} strongTitle={false}
                     media={<Avatar name={nm} src={m.profiles.avatar_url} />}
                     title={`${nm}${suffix}`}
-                    subtitle={<span className="text-black/60 tabular">{bankTag(m.profiles.bank_bin, m.profiles.bank_acc)}</span>}
+                    subtitle={<span className="text-black/60 dark:text-white/60 tabular">{bankTag(m.profiles.bank_bin, m.profiles.bank_acc)}</span>}
                     after={selected ? <IconCheck className="w-5 h-5 text-primary shrink-0" /> : undefined}
                     onClick={() => { onChange({ kind: 'member', userId: m.user_id }); setOpen(false); }} />
                 );
@@ -177,7 +177,7 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
                 <ListItem strongTitle={false}
                   media={<Avatar name={nameOf(myNoBank)} src={myNoBank.profiles.avatar_url} />}
                   title={`${nameOf(myNoBank)} (bạn)`}
-                  subtitle={<span className="text-amber-800">Chưa có STK</span>}
+                  subtitle={<span className="text-amber-800 dark:text-amber-400">Chưa có STK</span>}
                   after={
                     <Link component={NextLink} href="/toi/ngan-hang" onClick={() => setOpen(false)}
                       className="!h-11 px-2 text-[15px] font-semibold">Thêm</Link>
@@ -187,8 +187,8 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
               {othersNoBank.length > 0 && (
                 <>
                   <ListItem link chevron={false} strongTitle={false}
-                    title={<span className="text-black/60 text-[15px]">{othersNoBank.length} thành viên chưa có STK</span>}
-                    after={<IconChevron className={`w-4 h-4 text-black/40 transition-transform ${showNoBank ? '-rotate-90' : 'rotate-90'}`} />}
+                    title={<span className="text-black/60 dark:text-white/60 text-[15px]">{othersNoBank.length} thành viên chưa có STK</span>}
+                    after={<IconChevron className={`w-4 h-4 text-black/40 dark:text-white/40 transition-transform ${showNoBank ? '-rotate-90' : 'rotate-90'}`} />}
                     onClick={() => setShowNoBank(!showNoBank)} />
                   {showNoBank && (
                     <div className="max-h-[34vh] overflow-y-auto">
@@ -199,9 +199,9 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
                           <ListItem key={m.user_id} strongTitle={false} className="opacity-45"
                             media={m.profiles.avatar_url
                               ? <Avatar name={nm} src={m.profiles.avatar_url} />
-                              : <span className="w-9 h-9 text-[15px] shrink-0 rounded-full grid place-items-center font-semibold bg-black/[0.06] text-black/45">{nm.trim().charAt(0).toUpperCase()}</span>}
+                              : <span className="w-9 h-9 text-[15px] shrink-0 rounded-full grid place-items-center font-semibold bg-black/[0.06] text-black/45 dark:text-white/45">{nm.trim().charAt(0).toUpperCase()}</span>}
                             title={`${nm}${isHost ? ' (host)' : ''}`}
-                            subtitle={<span className="text-black/60">Chưa có STK</span>} />
+                            subtitle={<span className="text-black/60 dark:text-white/60">Chưa có STK</span>} />
                         );
                       })}
                     </div>
@@ -215,7 +215,7 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
               {value.kind === 'manual' ? (
                 <ListItem link chevron={false} strongTitle={false} onClick={openManual}
                   title={value.holder.trim() || bankShort(value.bin) || 'Tài khoản khác'}
-                  subtitle={<span className="text-black/60 tabular">{bankTag(value.bin, value.acc) ?? value.acc}</span>}
+                  subtitle={<span className="text-black/60 dark:text-white/60 tabular">{bankTag(value.bin, value.acc) ?? value.acc}</span>}
                   after={
                     <span className="flex items-center gap-3 shrink-0">
                       <IconCheck className="w-5 h-5 text-primary" />
@@ -233,7 +233,7 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
           <>
             <List strong inset dividers>
               <ListItem link title="Ngân hàng" onClick={() => { setQuery(''); setStep('bank'); }}
-                after={<span className={`truncate max-w-[55vw] ${selectedBankName ? 'text-black' : 'text-black/30'}`}>{selectedBankName || 'Chọn'}</span>} />
+                after={<span className={`truncate max-w-[55vw] ${selectedBankName ? 'text-black dark:text-white/92' : 'text-black/30 dark:text-white/30'}`}>{selectedBankName || 'Chọn'}</span>} />
               <ListInput label="Số tài khoản" inputMode="numeric" placeholder="VD: 0987654321" value={acc}
                 onChange={(e) => { setAcc(e.target.value.replace(/\D/g, '')); setErr(''); }}
                 // Attach ref via inputProps-compatible callback if needed
@@ -271,7 +271,7 @@ export default function BankPicker({ value, onChange, members, hostId, currentUs
                 );
               })}
               {filteredBanks.length === 0 && (
-                <ListItem strongTitle={false} title={<span className="text-black/60">Không tìm thấy ngân hàng này.</span>} />
+                <ListItem strongTitle={false} title={<span className="text-black/60 dark:text-white/60">Không tìm thấy ngân hàng này.</span>} />
               )}
             </List>
           </>

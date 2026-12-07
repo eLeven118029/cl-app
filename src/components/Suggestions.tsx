@@ -44,14 +44,14 @@ export default function Suggestions({ teamId, onAdded }: { teamId: string; onAdd
             title={s.kind === 'price'
               ? <span className="tabular">{s.venues?.name ?? 'Sân'} · {toHHMM(s.start_min ?? 0)}–{toHHMM(s.end_min ?? 0)} · {fmt(s.price_per_hour ?? 0)}/giờ</span>
               : <span className="tabular">Cầu {s.name} · {fmt(s.tube_price ?? 0)}/lốc</span>}
-            subtitle={<span className="text-black/60">{[s.profiles?.display_name, s.sessions?.title, fmtDay(s.created_at.slice(0, 10))].filter(Boolean).join(' · ')}</span>}
+            subtitle={<span className="text-black/60 dark:text-white/60">{[s.profiles?.display_name, s.sessions?.title, fmtDay(s.created_at.slice(0, 10))].filter(Boolean).join(' · ')}</span>}
             text={<span className="mt-2 grid grid-cols-2 gap-2">
               <ChoiceButton disabled={!!busy} onClick={() => finish(s, false)}>Bỏ qua</ChoiceButton>
               <ChoiceButton on disabled={!!busy} onClick={() => finish(s, true)}>Thêm</ChoiceButton>
             </span>} />
         ))}
       </List>
-      {err && <p role="alert" className="px-8 -mt-2 text-[15px] text-red-700">{err}</p>}
+      {err && <p role="alert" className="px-8 -mt-2 text-[15px] text-red-700 dark:text-red-400">{err}</p>}
     </>
   );
 }

@@ -61,7 +61,7 @@ export default function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<
       className="pointer-events-none fixed left-0 right-0 z-30 flex justify-center"
       style={{ top: 'calc(env(safe-area-inset-top) + 56px)', transform: `translateY(${pull - 40}px)`, opacity: shown ? Math.min(1, pull / TRIGGER) : 0,
         transition: start0(pull, busy) ? 'transform .2s, opacity .2s' : 'none' }}>
-      <span className="w-9 h-9 rounded-full bg-white shadow-md grid place-items-center">
+      <span className="w-9 h-9 rounded-full bg-white dark:bg-ios-dark-surface-1 shadow-md grid place-items-center">
         {/* Konsta's spinner while loading; the arrow only follows the finger (Konsta has no pull indicator). */}
         {busy ? <Preloader className="!w-5 !h-5" /> : (
           <svg viewBox="0 0 24 24" className="w-5 h-5 text-primary" style={{ transform: `rotate(${(pull / TRIGGER) * 270}deg)` }}

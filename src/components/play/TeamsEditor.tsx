@@ -54,19 +54,19 @@ export default function TeamsEditor({ people, teams, size, onChange, footer }: {
           const label = `Đội ${t.no ?? i + 1}`;
           return (
             <Zone key={i} id={`t:${i}`} onTap={() => tapTarget(i)} active={!!sel && !full && !t.members.includes(sel)} label={label} full={full}
-              className={`border-2 border-transparent ${full ? 'bg-primary/5' : 'bg-white'}`}>
+              className={`border-2 border-transparent ${full ? 'bg-primary/5 dark:bg-primary/15' : 'bg-white dark:bg-ios-dark-surface-1'}`}>
               <div className="w-14 shrink-0">
                 <p className="text-[15px] font-semibold leading-tight">{label}</p>
-                <Badge colors={{ bg: 'bg-black/[0.06]', text: 'text-black/60' }} className="tabular">{t.members.length}/{size}</Badge>
+                <Badge colors={{ bg: 'bg-black/[0.06]', text: 'text-black/60 dark:text-white/60' }} className="tabular">{t.members.length}/{size}</Badge>
               </div>
               <div className={`flex-1 min-w-0 grid gap-2 ${size === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
                 {t.members.map((id) => <Person key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} />)}
                 {Array.from({ length: Math.max(size - t.members.length, 0) }, (_, k) => (
-                  <span key={k} className="h-12 rounded-xl border border-dashed border-black/15 text-[15px] text-black/60 grid place-items-center">Trống</span>
+                  <span key={k} className="h-12 rounded-xl border border-dashed border-black/15 dark:border-white/20 text-[15px] text-black/60 dark:text-white/60 grid place-items-center">Trống</span>
                 ))}
               </div>
               {!t.members.length && (
-                <Link iconOnly component="button" type="button" aria-label={`Bỏ ${label}`} colors={{ textIos: 'text-black/60', textMaterial: 'text-black/60' }}
+                <Link iconOnly component="button" type="button" aria-label={`Bỏ ${label}`} colors={{ textIos: 'text-black/60 dark:text-white/60', textMaterial: 'text-black/60 dark:text-white/60' }}
                   onClick={(e: React.MouseEvent) => { e.stopPropagation(); onChange(teams.filter((_, j) => j !== i)); }}
                   className="w-11 h-11 -mr-1 shrink-0"><IconClose className="w-5 h-5" /></Link>
               )}
@@ -76,11 +76,11 @@ export default function TeamsEditor({ people, teams, size, onChange, footer }: {
       </div>
       {/* Tray: stays at the bottom while scrolling, with whatever the screen puts under it (its main button). */}
       <Glass highlight={false} className="sticky bottom-[calc(env(safe-area-inset-bottom)+12px)] z-10 mt-3 rounded-[28px] p-3">
-        <Zone id="pool" onTap={() => tapTarget(null)} active={!!sel && placed.has(sel)} label="Chưa vào đội" className="bg-white flex-col !items-stretch">
-          <p className="text-[13px] font-semibold text-black/60">Chưa vào đội <span className="font-normal tabular">{pool.length}</span></p>
+        <Zone id="pool" onTap={() => tapTarget(null)} active={!!sel && placed.has(sel)} label="Chưa vào đội" className="bg-white dark:bg-ios-dark-surface-1 flex-col !items-stretch">
+          <p className="text-[13px] font-semibold text-black/60 dark:text-white/60">Chưa vào đội <span className="font-normal tabular">{pool.length}</span></p>
           <div className="flex flex-wrap gap-2">
             {pool.length ? pool.map((id) => <Person key={id} id={id} name={name(id)} selected={sel === id} onTap={() => tapPerson(id)} pill />)
-              : <span className="text-[15px] text-black/60">Mọi người đã có đội</span>}
+              : <span className="text-[15px] text-black/60 dark:text-white/60">Mọi người đã có đội</span>}
           </div>
         </Zone>
         {footer}
@@ -111,9 +111,9 @@ function Person({ id, name, selected, onTap, pill }: { id: string; name: string;
       aria-pressed={selected} onClick={(e: React.MouseEvent) => { e.stopPropagation(); onTap(); }}
       colors={{
         fillBgIos: selected ? 'bg-primary shadow-lg' : drop.isOver ? 'bg-primary/20' : 'bg-[#f2f2f7]',
-        fillTextIos: selected ? 'text-white' : 'text-black',
+        fillTextIos: selected ? 'text-white' : 'text-black dark:text-white/92',
         fillBgMaterial: selected ? 'bg-primary shadow-lg' : drop.isOver ? 'bg-primary/20' : 'bg-[#f2f2f7]',
-        fillTextMaterial: selected ? 'text-white' : 'text-black',
+        fillTextMaterial: selected ? 'text-white' : 'text-black dark:text-white/92',
       }}
       className={`!h-12 min-w-0 max-w-full ${pill ? '!px-4' : '!rounded-xl'} !text-[15px] font-medium touch-manipulation select-none transition-shadow ${drag.isDragging ? 'shadow-xl opacity-90' : ''}`}>
       <span className="min-w-0 truncate">{name}</span>

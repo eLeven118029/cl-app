@@ -57,7 +57,7 @@ export default function PollDayPicker({ value, onChange, taken, className = '!mt
               <Checkbox component="span" checked={!!s} readOnly aria-hidden className="shrink-0" />
               <span className="min-w-0">
                 <span className="block text-[17px]">{i === 0 ? 'Hôm nay · ' : i === 1 ? 'Ngày mai · ' : ''}{fmtDate(d)}</span>
-                {taken?.[d] && <span className="block text-[13px] text-black/60">Đã có: {taken[d].join(', ')}</span>}
+                {taken?.[d] && <span className="block text-[13px] text-black/60 dark:text-white/60">Đã có: {taken[d].join(', ')}</span>}
               </span>
             </button>
             {s && (
@@ -76,11 +76,11 @@ export default function PollDayPicker({ value, onChange, taken, className = '!mt
                     <div key={i}>
                     <div className="flex items-center gap-2">
                       <TimeSelect label={`Giờ bắt đầu ${i + 1}, ${fmtDate(d)}`} value={t.start} onChange={(v) => put({ ...t, start: v })} className="flex-1 h-11" />
-                      <span className="text-black/60">–</span>
-                      <TimeSelect label={`Giờ kết thúc ${i + 1}, ${fmtDate(d)}`} value={t.end} onChange={(v) => put({ ...t, end: v })} className={`flex-1 h-11 ${bad ? '!text-red-700' : ''}`} />
+                      <span className="text-black/60 dark:text-white/60">–</span>
+                      <TimeSelect label={`Giờ kết thúc ${i + 1}, ${fmtDate(d)}`} value={t.end} onChange={(v) => put({ ...t, end: v })} className={`flex-1 h-11 ${bad ? '!text-red-700 dark:text-red-400' : ''}`} />
                       <IconButton danger label={`Bỏ giờ ${i + 1}, ${fmtDate(d)}`} onClick={() => set(d, { ...s, times: s.times.filter((_, j) => j !== i) })}><IconTrash /></IconButton>
                     </div>
-                    {bad && <p className="pt-1 text-[13px] text-red-700">Giờ kết thúc phải sau giờ bắt đầu.</p>}
+                    {bad && <p className="pt-1 text-[13px] text-red-700 dark:text-red-400">Giờ kết thúc phải sau giờ bắt đầu.</p>}
                     </div>
                   );
                 })}

@@ -136,10 +136,10 @@ export default function GuestSession() {
       <PullToRefresh onRefresh={load} />
       {/* No account here: a plain large title instead of a navbar with buttons */}
       <div className="px-4 pt-[calc(env(safe-area-inset-top)+20px)] pb-2">
-        <p className="text-[15px] text-black/60">{p.team_name}</p>
+        <p className="text-[15px] text-black/60 dark:text-white/60">{p.team_name}</p>
         <h1 className="text-[34px] leading-tight font-bold tracking-tight">{s.title}</h1>
         <div className="mt-1 flex items-center gap-2 min-w-0">
-          <span className="text-[17px] text-black/60 tabular truncate">{fmtWhen(s.play_date, time)}</span>
+          <span className="text-[17px] text-black/60 dark:text-white/60 tabular truncate">{fmtWhen(s.play_date, time)}</span>
           <StatusChip status={s.status} />
         </div>
       </div>
@@ -149,34 +149,34 @@ export default function GuestSession() {
         <ListItem title="Địa điểm" link={!!p.venue} chevron={false} onClick={p.venue ? () => window.open(mapsLink(p.venue!), '_blank') : undefined}
           after={p.venue
             ? <span className="flex items-center gap-1 text-primary truncate max-w-[60vw]"><IconMap className="w-4 h-4 shrink-0" /><span className="truncate">{p.venue.name}</span></span>
-            : <span className="text-black/60">Chưa chốt</span>} />
-        <ListItem title="Host" after={<span className="text-black/60 truncate">{p.host.name}</span>} />
+            : <span className="text-black/60 dark:text-white/60">Chưa chốt</span>} />
+        <ListItem title="Host" after={<span className="text-black/60 dark:text-white/60 truncate">{p.host.name}</span>} />
         {p.courts.map((c) => (
-          <ListItem key={c.id} strongTitle={false} title={c.label} subtitle={<span className="tabular text-black/60">{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>}
-            after={<span className="tabular text-black">{fmt(c.actual_price ?? c.est_price)}</span>} />
+          <ListItem key={c.id} strongTitle={false} title={c.label} subtitle={<span className="tabular text-black/60 dark:text-white/60">{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>}
+            after={<span className="tabular text-black dark:text-white/92">{fmt(c.actual_price ?? c.est_price)}</span>} />
         ))}
       </List>
       {est > 0 && !closed && <Footnote>Tạm tính tiền sân khoảng {fmt(est)}/người.</Footnote>}
 
       {mine && (
         <Block strong inset className="!mt-4 !mb-0">
-          <p className="text-[15px] text-black/60">{closed ? 'Phần của' : 'Bạn đã đăng ký là'}</p>
+          <p className="text-[15px] text-black/60 dark:text-white/60">{closed ? 'Phần của' : 'Bạn đã đăng ký là'}</p>
           <p className="text-[20px] font-semibold">{mine.name}</p>
           {closed && myRest > 0 && (
             <>
               <p className="pt-2 text-[34px] leading-tight font-bold tabular">{fmt(myRest)}</p>
               {p.host.is_other && (
-                <p className="mt-1.5 mb-1 text-[13px] font-medium text-black/70">
+                <p className="mt-1.5 mb-1 text-[13px] font-medium text-black/70 dark:text-white/70">
                   {transferToText({ receiverName: p.host.receiver_name ?? null, tag: bankTag(p.host.bank_bin, p.host.bank_acc) })}
                 </p>
               )}
             </>
           )}
           {closed && myBal <= 0 && <p className="pt-1 text-[17px] font-semibold text-primary">{myBal < 0 ? `Host trả lại bạn ${fmt(-myBal)}` : 'Bạn đã trả đủ'}</p>}
-          {claimedSum > 0 && <p className="mt-1 text-[15px] text-amber-800">Đã báo chuyển {fmt(claimedSum)}, chờ host xác nhận</p>}
-          {rejected && !claimedSum && <p className="mt-1 text-[15px] text-red-700">Host chưa thấy khoản {fmt(rejected.amount)} bạn báo. Kiểm tra lại rồi báo lại nhé.</p>}
-          {s.status === 'locked' && <p className="mt-1 text-[15px] text-black/60">Danh sách đã chốt. Bạn vẫn chia tiền dù vắng.</p>}
-          {s.status === 'open' && <p className="mt-1 text-[13px] text-black/60">{lockPassed ? 'Đã qua hạn hủy. Bạn vẫn chia tiền dù vắng.' : cancelRule(s.lock_at)}</p>}
+          {claimedSum > 0 && <p className="mt-1 text-[15px] text-amber-800 dark:text-amber-400">Đã báo chuyển {fmt(claimedSum)}, chờ host xác nhận</p>}
+          {rejected && !claimedSum && <p className="mt-1 text-[15px] text-red-700 dark:text-red-400">Host chưa thấy khoản {fmt(rejected.amount)} bạn báo. Kiểm tra lại rồi báo lại nhé.</p>}
+          {s.status === 'locked' && <p className="mt-1 text-[15px] text-black/60 dark:text-white/60">Danh sách đã chốt. Bạn vẫn chia tiền dù vắng.</p>}
+          {s.status === 'open' && <p className="mt-1 text-[13px] text-black/60 dark:text-white/60">{lockPassed ? 'Đã qua hạn hủy. Bạn vẫn chia tiền dù vắng.' : cancelRule(s.lock_at)}</p>}
           {closed && myRest > 0 && (
             <div className="mt-3 space-y-2">
               <Button large rounded onClick={() => setQr(true)}>Mở mã QR để trả {fmt(myRest)}</Button>
@@ -196,7 +196,7 @@ export default function GuestSession() {
         {regs.map((r) => (
           <ListItem key={r.id} strongTitle={false} media={<Avatar name={r.name} guest={r.is_guest} />} title={r.name}
             link={closed && !mine} chevron={false} onClick={closed && !mine ? () => setPick(r) : undefined}
-            subtitle={r.is_guest ? <span className="text-black/60">Khách · {fmtTime(r.created_at)}</span> : undefined}
+            subtitle={r.is_guest ? <span className="text-black/60 dark:text-white/60">Khách · {fmtTime(r.created_at)}</span> : undefined}
             after={r.id === myRegId ? <span className="text-[15px] text-primary font-semibold">Bạn</span> : undefined} />
         ))}
       </List>
@@ -205,11 +205,11 @@ export default function GuestSession() {
         <Block className="!mt-4"><Button large rounded tonal component={Link} href={`/san/${token}`}>Xem sân đấu</Button></Block>
       )}
       {!mine && s.status === 'locked' && (
-        <p className="mt-6 px-8 text-center text-[15px] text-black/60">Danh sách đã chốt. Muốn chơi thì nhắn host {p.host.name} thêm bạn vào.</p>
+        <p className="mt-6 px-8 text-center text-[15px] text-black/60 dark:text-white/60">Danh sách đã chốt. Muốn chơi thì nhắn host {p.host.name} thêm bạn vào.</p>
       )}
-      {s.status === 'cancelled' && <p className="mt-6 px-8 text-center text-[15px] text-black/60">Buổi này đã hủy.</p>}
+      {s.status === 'cancelled' && <p className="mt-6 px-8 text-center text-[15px] text-black/60 dark:text-white/60">Buổi này đã hủy.</p>}
       {mine && s.status === 'open' && !lockPassed && <DangerRow onClick={() => setAskCancel(true)}>Hủy đăng ký</DangerRow>}
-      {err && <p role="alert" className="mt-3 px-8 text-red-600 text-[15px] text-center">{err}</p>}
+      {err && <p role="alert" className="mt-3 px-8 text-red-600 dark:text-red-400 text-[15px] text-center">{err}</p>}
 
       {showSignUp && (
         <div className="fixed left-4 right-4 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-20">
@@ -223,7 +223,7 @@ export default function GuestSession() {
         </List>
         <FieldError>{nameErr}</FieldError>
         <Block className="!mt-0 space-y-2">
-          <p className="text-[13px] text-center text-black/60">{cancelRule(s.lock_at)}</p>
+          <p className="text-[13px] text-center text-black/60 dark:text-white/60">{cancelRule(s.lock_at)}</p>
           <Button large rounded disabled={busy} onClick={register}>Đăng ký</Button>
           {!user && !isInAppBrowser() && (
             <><Button clear rounded component={Link} href={`/login?next=${encodeURIComponent(`/b/${token}?dk=1`)}`}

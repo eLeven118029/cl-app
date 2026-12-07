@@ -4,7 +4,7 @@ export const metadata = { title: 'Chính sách riêng tư · CL' };
 
 export default function Privacy() {
   return (
-    <main className="max-w-xl mx-auto p-6 space-y-4 text-[15px] leading-relaxed">
+    <main className="h-full overflow-y-auto max-w-xl mx-auto p-6 space-y-4 text-[15px] leading-relaxed text-black dark:text-white/92">
       <h1 className="text-2xl font-bold">Chính sách riêng tư</h1>
       <p>CL là app nội bộ giúp các nhóm bạn tổ chức buổi cầu lông và chia tiền sân, tiền cầu.</p>
       <h2 className="font-semibold">Thông tin app lưu</h2>

@@ -79,7 +79,7 @@ export default function CourtPage() {
 
 /** The app frame is pinned to the screen (globals.css), so this screen scrolls inside itself. */
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="h-full overflow-y-auto overscroll-y-none bg-ios-light-surface">{children}</div>;
+  return <div className="h-full overflow-y-auto overscroll-y-none bg-ios-light-surface dark:bg-ios-dark-surface">{children}</div>;
 }
 
 /** Konsta's navbar: one glass button on the left, title + one line under it. */
@@ -184,10 +184,10 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
         sub={`${b.session.title}${shown ? ` · Vòng ${shown.no} · ${shown.mode === 'double' ? 'Đôi' : 'Đơn'}` : ''}`}
         left={<Link iconOnly component="button" type="button" onClick={exit} aria-label="Đóng sân đấu" title="Đóng sân đấu"><IconClose /></Link>} />
 
-      {msg && <p role="alert" className="mx-4 mt-3 rounded-xl bg-red-50 px-4 py-2.5 text-[15px] text-red-700">{msg}</p>}
+      {msg && <p role="alert" className="mx-4 mt-3 rounded-xl bg-red-50 dark:bg-red-950/50 px-4 py-2.5 text-[15px] text-red-700 dark:text-red-400">{msg}</p>}
 
       {!shown && (
-        <p className="mt-16 px-8 text-center text-[17px] text-black/60">Chưa bắt đầu vòng đấu.</p>
+        <p className="mt-16 px-8 text-center text-[17px] text-black/60 dark:text-white/60">Chưa bắt đầu vòng đấu.</p>
       )}
 
       {active && !finished && (
@@ -205,8 +205,8 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
               const dropCourt = () => run(() => supabase.rpc('play_courts', { p_round: active.id, p_courts: active.courts.filter((c) => c !== label) }));
               if (!m) return (
                 <List key={label} strong inset className="!my-0">
-                  <ListItem title={<>{label} <span className="font-normal text-black/60">· trống</span></>}
-                    subtitle={<span className="block truncate text-black/60">
+                  <ListItem title={<>{label} <span className="font-normal text-black/60 dark:text-white/60">· trống</span></>}
+                    subtitle={<span className="block truncate text-black/60 dark:text-white/60">
                       {over ? `Hết giờ ${toHHMM(span!.end_min)}` : next[0] ? `Kế tiếp: Đội ${team(active, next[0].team_a).no} – Đội ${team(active, next[0].team_b).no} · ${waitFor(next[0], active)}` : 'Không còn trận chờ'}
                     </span>}
                     after={canDrop && <IconButton label={`Bỏ ${label}`} onClick={dropCourt}><IconClose /></IconButton>} />
@@ -248,7 +248,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
             })}
             {b.can_manage && closedCourts.map((c) => (
               <List key={c.label} strong inset className="!my-0">
-                <ListItem strongTitle={false} title={<>{c.label} <span className="text-black/60">· đến {toHHMM(c.end_min)}</span></>}
+                <ListItem strongTitle={false} title={<>{c.label} <span className="text-black/60 dark:text-white/60">· đến {toHHMM(c.end_min)}</span></>}
                   after={<Button tonal rounded inline className="!h-11 px-4 -mr-2" onClick={() => run(() => supabase.rpc('play_courts', { p_round: active.id, p_courts: [...active.courts, c.label] }))}>Mở sân</Button>} />
               </List>
             ))}
@@ -262,10 +262,10 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
                   const a = team(active, m.team_a), z = team(active, m.team_b);
                   return (
                     <ListItem key={m.id} strongTitle={false}
-                      media={<Badge colors={{ bg: 'bg-black/5', text: 'text-black' }} className={NUM}>{i + 1}</Badge>}
+                      media={<Badge colors={{ bg: 'bg-black/5 dark:bg-white/12', text: 'text-black dark:text-white/92' }} className={NUM}>{i + 1}</Badge>}
                       title={<span className={mine(m, active) ? 'font-semibold' : ''}>Đội {a.no} – Đội {z.no}{mine(m, active) ? ' · bạn' : ''}</span>}
-                      subtitle={<span className="block truncate text-black/60">{people(a)} / {people(z)}</span>}
-                      text={<span className="text-[13px] text-black/60">{waitFor(m, active)[0].toUpperCase() + waitFor(m, active).slice(1)}</span>} />
+                      subtitle={<span className="block truncate text-black/60 dark:text-white/60">{people(a)} / {people(z)}</span>}
+                      text={<span className="text-[13px] text-black/60 dark:text-white/60">{waitFor(m, active)[0].toUpperCase() + waitFor(m, active).slice(1)}</span>} />
                   );
                 })}
               </List>
@@ -289,7 +289,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
           <div className="flex gap-2">
             <Button large rounded tonal className="flex-1" onClick={() => setEditTeams(true)}>Sửa đội</Button>
             <Button large rounded tonal className="flex-1" onClick={() => setAddOpen(true)}>Thêm người</Button>
-            <Button large rounded tonal className="!w-12 shrink-0 !px-0" colors={{ tonalBgIos: 'bg-black/5 active:bg-black/10', tonalTextIos: 'text-black', tonalBgMaterial: 'bg-black/5 active:bg-black/10', tonalTextMaterial: 'text-black' }}
+            <Button large rounded tonal className="!w-12 shrink-0 !px-0" colors={{ tonalBgIos: 'bg-black/5 active:bg-black/10 dark:bg-white/12 dark:active:bg-white/20', tonalTextIos: 'text-black dark:text-white/92', tonalBgMaterial: 'bg-black/5 active:bg-black/10 dark:bg-white/12 dark:active:bg-white/20', tonalTextMaterial: 'text-black dark:text-white/92' }}
               onClick={() => setMenu(true)} aria-label="Thêm tuỳ chọn"><IconEllipsis /></Button>
           </div>
         </BottomBar>
@@ -308,7 +308,7 @@ function Court({ b, reload, exit, userId }: { b: Board; reload: () => Promise<vo
       <Actions opened={menu} onBackdropClick={() => setMenu(false)}>
         <ActionsGroup>
           <ActionsLabel>Vòng {active?.no}</ActionsLabel>
-          <ActionsButton colors={{ textIos: 'text-red-600', textMaterial: 'text-red-600' }} onClick={() => { setMenu(false); setAskEnd(true); }}>Kết thúc vòng đấu</ActionsButton>
+          <ActionsButton colors={{ textIos: 'text-red-600 dark:text-red-400', textMaterial: 'text-red-600 dark:text-red-400' }} onClick={() => { setMenu(false); setAskEnd(true); }}>Kết thúc vòng đấu</ActionsButton>
         </ActionsGroup>
         <ActionsGroup><ActionsButton bold onClick={() => setMenu(false)}>Hủy</ActionsButton></ActionsGroup>
       </Actions>
@@ -359,7 +359,7 @@ function YouCard({ b, r, myTeam, playing, next, waitFor }: {
   if (!b.me) return null;
   const no = (id: string) => r.teams.find((t) => t.id === id)!.no;
   const has = (m: PlayMatch) => !!myTeam && (m.team_a === myTeam.id || m.team_b === myTeam.id);
-  let tone = 'bg-white', title: string, sub: string;
+  let tone = 'bg-white dark:bg-ios-dark-surface-1', title: string, sub: string;
   if (!myTeam) {
     if (!b.regs.find((x) => x.id === b.me)?.present) return null;
     title = 'Bạn chưa vào đội nào'; sub = 'Nhờ host xếp bạn vào đội.';
@@ -368,14 +368,14 @@ function YouCard({ b, r, myTeam, playing, next, waitFor }: {
     const idx = next.findIndex(has);
     const left = r.matches.filter((m) => m.status === 'todo' && has(m)).length;
     if (on) { tone = 'bg-primary text-white'; title = `Bạn đang đánh · ${on.court}`; sub = `Đội ${no(on.team_a)} – Đội ${no(on.team_b)} · ${on.score_a}–${on.score_b}`; }
-    else if (idx >= 0) { tone = 'bg-amber-100'; title = idx === 0 ? 'Bạn vào sân trận tới' : 'Bạn sắp vào sân'; sub = `Đội ${no(next[idx].team_a)} – Đội ${no(next[idx].team_b)} · ${waitFor(next[idx], r)}`; }
+    else if (idx >= 0) { tone = 'bg-amber-100 dark:bg-amber-950/60'; title = idx === 0 ? 'Bạn vào sân trận tới' : 'Bạn sắp vào sân'; sub = `Đội ${no(next[idx].team_a)} – Đội ${no(next[idx].team_b)} · ${waitFor(next[idx], r)}`; }
     else if (left) { title = 'Bạn đang nghỉ'; sub = `Đội ${myTeam.no} còn ${left} trận trong vòng này.`; }
     else { title = 'Bạn đã đánh hết lượt vòng này'; sub = `Đội ${myTeam.no} · chờ các đội khác.`; }
   }
   return (
     <Block strong inset colors={{ strongBgIos: tone, strongBgMaterial: tone }} className="!mt-4 !mb-0 !py-3">
       <p className="text-[17px] font-semibold">{title}</p>
-      <p className={`text-[15px] ${tone.includes('text-white') ? 'text-white/80' : 'text-black/60'}`}>{sub}</p>
+      <p className={`text-[15px] ${tone.includes('text-white') ? 'text-white/80' : 'text-black/60 dark:text-white/60'}`}>{sub}</p>
     </Block>
   );
 }
@@ -411,23 +411,23 @@ function Ranking({ b, r, people }: { b: Board; r: PlayRound; people: (t: PlayTea
   const least = counts.length && Math.max(...counts) > Math.min(...counts) ? Math.min(...counts) : null;
   return (
     <>
-      <SectionTitle action={<span className="text-[15px] text-black/60 tabular">{r.matches.filter((m) => m.status === 'done').length}/{r.matches.length} trận</span>}>Bảng xếp hạng</SectionTitle>
+      <SectionTitle action={<span className="text-[15px] text-black/60 dark:text-white/60 tabular">{r.matches.filter((m) => m.status === 'done').length}/{r.matches.length} trận</span>}>Bảng xếp hạng</SectionTitle>
       <Block className="!mt-0 !mb-2"><Seg label="Xếp hạng theo" value={tab} onChange={setTab} options={[['team', 'Đội'], ['person', 'Người']]} /></Block>
       <List strong inset dividers className="!mt-0">
         {tab === 'team' ? standings(r).map((s, i) => {
           const me = !!b.me && s.team.members.includes(b.me);
           return (
             <ListItem key={s.team.id} strongTitle={false} className={me ? 'bg-primary/[0.08]' : ''}
-              media={<Badge colors={{ bg: (s.played && medal[i]) || 'bg-black/5', text: 'text-black' }} className={`${NUM} !font-bold`}>{s.played ? i + 1 : '–'}</Badge>}
+              media={<Badge colors={{ bg: (s.played && medal[i]) || 'bg-black/5 dark:bg-white/12', text: (s.played && medal[i]) ? 'text-black' : 'text-black dark:text-white/92' }} className={`${NUM} !font-bold`}>{s.played ? i + 1 : '–'}</Badge>}
               title={<span className={me ? 'font-semibold' : ''}>Đội {s.team.no}{me ? ' · Bạn' : ''}</span>}
-              subtitle={<span className="block truncate text-black/60">{people(s.team)}</span>}
-              after={<span className="text-[15px] text-black tabular text-right leading-tight">{s.won} thắng · {s.lost} thua<br /><span className="text-black/60">hiệu số {s.diff > 0 ? '+' : ''}{s.diff}</span></span>} />
+              subtitle={<span className="block truncate text-black/60 dark:text-white/60">{people(s.team)}</span>}
+              after={<span className="text-[15px] text-black dark:text-white/92 tabular text-right leading-tight">{s.won} thắng · {s.lost} thua<br /><span className="text-black/60 dark:text-white/60">hiệu số {s.diff > 0 ? '+' : ''}{s.diff}</span></span>} />
           );
         }) : persons.map((p) => (
           <ListItem key={p.id} strongTitle={false} className={p.id === b.me ? 'bg-primary/[0.08]' : ''}
             title={<span className={p.id === b.me ? 'font-semibold' : ''}>{p.name}{p.id === b.me ? ' · Bạn' : ''}</span>}
             subtitle={least !== null && p.present && p.sets === least ? <span className="text-amber-700">Đánh ít nhất</span> : undefined}
-            after={<span className="text-[15px] text-black tabular">{p.sets} set · {p.won} thắng</span>} />
+            after={<span className="text-[15px] text-black dark:text-white/92 tabular">{p.sets} set · {p.won} thắng</span>} />
         ))}
       </List>
     </>
@@ -446,7 +446,7 @@ function Schedule({ r, name, people, me, onTap }: {
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
         className="mx-4 mt-7 mb-2 w-[calc(100%-2rem)] h-11 flex items-center justify-between">
         <h2 className="text-[20px] font-bold tracking-tight">Lịch vòng đấu</h2>
-        <span className="flex items-center gap-1 text-[15px] text-black/60 tabular">{done}/{r.matches.length} trận
+        <span className="flex items-center gap-1 text-[15px] text-black/60 dark:text-white/60 tabular">{done}/{r.matches.length} trận
           <IconChevron className={`w-5 h-5 transition-transform ${open ? 'rotate-90' : ''}`} /></span>
       </button>
       {open && (
@@ -459,15 +459,15 @@ function Schedule({ r, name, people, me, onTap }: {
             const win = done ? (m.score_a > m.score_b ? 0 : 1) : null;
             // Finished sets show who was on court then; others show the teams as they are now.
             const who = (t: PlayTeam, ids: string[]) => (done && ids.length ? ids.map(name).join(' · ') : people(t));
-            const status = done ? <b className="tabular text-black">{m.score_a}–{m.score_b}</b>
+            const status = done ? <b className="tabular text-black dark:text-white/92">{m.score_a}–{m.score_b}</b>
               : m.status === 'playing' ? <span className="text-primary">Đang đánh · {m.court}</span>
-              : <span className="text-black/60">{r.ended_at ? 'Không đánh' : 'Chưa đánh'}</span>;
+              : <span className="text-black/60 dark:text-white/60">{r.ended_at ? 'Không đánh' : 'Chưa đánh'}</span>;
             return (
               <ListItem key={m.id} strongTitle={false} link={!!onTap && done} chevron={false} onClick={onTap && done ? () => onTap(m) : undefined}
                 title={<span className={isMine ? 'font-semibold' : ''}>
                   <span className={win === 0 ? 'font-bold' : ''}>Đội {a.no}</span> – <span className={win === 1 ? 'font-bold' : ''}>Đội {z.no}</span>
                   {a.removed || z.removed ? ' (đội đã bỏ)' : ''}</span>}
-                subtitle={<span className="block truncate text-black/60">{who(a, m.players_a)} / {who(z, m.players_b)}</span>}
+                subtitle={<span className="block truncate text-black/60 dark:text-white/60">{who(a, m.players_a)} / {who(z, m.players_b)}</span>}
                 after={<span className="text-[15px]">{status}</span>} />
             );
           })}
@@ -537,7 +537,7 @@ function ScoreSheet({ m, r, name, onClose, onSave }: {
   const box = (t: PlayTeam, ids: string[], v: string, set: (s: string) => void) => (
     <label className="min-w-0 flex flex-col items-center text-center">
       <span className="text-[17px] font-semibold">Đội {t.no}</span>
-      <span className="text-[13px] text-black/60 leading-snug min-h-9">{(ids.length ? ids : t.members).map(name).join(' · ') || 'Chưa có người'}</span>
+      <span className="text-[13px] text-black/60 dark:text-white/60 leading-snug min-h-9">{(ids.length ? ids : t.members).map(name).join(' · ') || 'Chưa có người'}</span>
       <input type="number" inputMode="numeric" min={0} max={30} placeholder="0" value={v} aria-label={`Điểm Đội ${t.no}`}
         onChange={(e) => { set(e.target.value); setErr(''); }}
         className={`mt-2 w-full h-16 rounded-xl bg-[#f2f2f7] text-center text-[34px] font-bold tabular outline-none ${tie ? 'ring-2 ring-red-500' : 'focus:ring-2 focus:ring-primary'}`} />
@@ -549,15 +549,15 @@ function ScoreSheet({ m, r, name, onClose, onSave }: {
       action={<SheetAction onClick={save} disabled={busy || !filled || tie || big}>Lưu</SheetAction>}>
       <Block strong inset className="!mt-3 !mb-0 grid grid-cols-[1fr_auto_1fr] items-end gap-3">
         {box(a, m.players_a, sa, setSa)}
-        <span className="h-16 grid place-items-center text-[28px] text-black/60">–</span>
+        <span className="h-16 grid place-items-center text-[28px] text-black/60 dark:text-white/60">–</span>
         {box(z, m.players_b, sb, setSb)}
       </Block>
       <div className="px-8 mt-3 text-[15px]" role={tie || big || err ? 'alert' : undefined}>
-        {big ? <p className="text-red-600">Một set tối đa 30 điểm, kiểm tra lại nhé.</p>
-          : tie ? <p className="text-red-600">Tỉ số đang hòa. Cầu lông không có hòa, kiểm tra lại nhé.</p>
-          : err ? <p className="text-red-600">{err}</p>
-          : w ? <p>Đội {w.no} thắng{setWinner(x, y) === null ? <span className="text-black/60"> · chưa đội nào đủ 21 điểm</span> : ''}</p>
-          : <p className="text-black/60">Nhập điểm của cả 2 đội.</p>}
+        {big ? <p className="text-red-600 dark:text-red-400">Một set tối đa 30 điểm, kiểm tra lại nhé.</p>
+          : tie ? <p className="text-red-600 dark:text-red-400">Tỉ số đang hòa. Cầu lông không có hòa, kiểm tra lại nhé.</p>
+          : err ? <p className="text-red-600 dark:text-red-400">{err}</p>
+          : w ? <p>Đội {w.no} thắng{setWinner(x, y) === null ? <span className="text-black/60 dark:text-white/60"> · chưa đội nào đủ 21 điểm</span> : ''}</p>
+          : <p className="text-black/60 dark:text-white/60">Nhập điểm của cả 2 đội.</p>}
       </div>
     </AppSheet>
   );
@@ -582,7 +582,7 @@ function EditTeamsSheet({ opened, onClose, b, r, onSave }: {
   const list = dropped.map((t) => `Đội ${t.no}`).join(', ');
   return (
     <AppSheet opened={opened} onClose={onClose} title="Sửa đội" action={<SheetAction onClick={() => (dropped.length ? setAsk(true) : save())}>Lưu</SheetAction>}>
-      {err && <p role="alert" className="px-8 pb-2 text-[15px] text-red-600">{err}</p>}
+      {err && <p role="alert" className="px-8 pb-2 text-[15px] text-red-600 dark:text-red-400">{err}</p>}
       <div className="px-4 pt-3">
         <TeamsEditor people={people} teams={teams} size={teamSize(r.mode)} onChange={setTeams}
           footer={<List strong inset className="!mx-0 !mt-3 !mb-0"><ListButton onClick={() => setTeams([...teams, { no: nextNo, members: [] }])}>Thêm đội</ListButton></List>} />
@@ -594,8 +594,8 @@ function EditTeamsSheet({ opened, onClose, b, r, onSave }: {
 }
 
 // Same guest-name chips as the session screen's Thêm người.
-const NAME_CHIP = { fillBgIos: 'bg-white', fillBgMaterial: 'bg-white', fillTextIos: 'text-black', fillTextMaterial: 'text-black' };
-const DUPE_CHIP = { fillBgIos: 'bg-amber-100', fillBgMaterial: 'bg-amber-100', fillTextIos: 'text-amber-900', fillTextMaterial: 'text-amber-900' };
+const NAME_CHIP = { fillBgIos: 'bg-white dark:bg-ios-dark-surface-1', fillBgMaterial: 'bg-white dark:bg-md-dark-surface-2', fillTextIos: 'text-black dark:text-white/92', fillTextMaterial: 'text-black dark:text-white/92' };
+const DUPE_CHIP = { fillBgIos: 'bg-amber-100 dark:bg-amber-950/60', fillBgMaterial: 'bg-amber-100 dark:bg-amber-950/60', fillTextIos: 'text-amber-900 dark:text-amber-200', fillTextMaterial: 'text-amber-900 dark:text-amber-200' };
 
 /** Late arrivals: someone already on the list, a team member who did not sign up, or a new guest.
  *  Right after adding, offer a team with a free spot so nobody has to go to Sửa đội. */
@@ -665,14 +665,14 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
           {r && !added.placed && added.ids.length > 1 && added.ids.length === size && (
             <Button rounded inline disabled={busy} onClick={() => putIn(null)} className="mt-2 !h-11 px-4">Ghép thành Đội {newNo}</Button>
           )}
-          {r && !added.placed && added.ids.length > 1 && added.ids.length !== size && <p className="mt-1 text-[13px] text-black/60">Xếp đội cho họ ở Sửa đội.</p>}
+          {r && !added.placed && added.ids.length > 1 && added.ids.length !== size && <p className="mt-1 text-[13px] text-black/60 dark:text-white/60">Xếp đội cho họ ở Sửa đội.</p>}
           {r && !added.placed && added.ids.length === 1 && (
             <div className="mt-2 flex flex-wrap gap-2">
               {open.map((t) => (
                 <Button key={t.id} rounded inline disabled={busy} onClick={() => putIn(t)} className="!h-11 px-4">Cho vào Đội {t.no} · còn {size - t.members.length} chỗ</Button>
               ))}
               <Button rounded inline disabled={busy} onClick={() => putIn(null)} className="!h-11 px-4"
-                colors={{ fillBgIos: 'bg-white active:bg-white/70', fillTextIos: 'text-primary', fillBgMaterial: 'bg-white active:bg-white/70', fillTextMaterial: 'text-primary' }}>Vào đội mới</Button>
+                colors={{ fillBgIos: 'bg-white active:bg-white/70 dark:bg-ios-dark-surface-1 dark:active:bg-white/15', fillTextIos: 'text-primary', fillBgMaterial: 'bg-white active:bg-white/70 dark:bg-md-dark-surface-2 dark:active:bg-white/15', fillTextMaterial: 'text-primary' }}>Vào đội mới</Button>
             </div>
           )}
         </Block>
@@ -705,13 +705,13 @@ function AddPeopleSheet({ opened, onClose, b, r, userId, onDone }: {
           {dupes.map((n, i) => <Chip key={`d${i}`} colors={DUPE_CHIP} className="!text-[15px] line-through">{n}</Chip>)}
         </div>
       )}
-      {dupes.length > 0 && <p className="px-8 mb-2 text-[13px] text-amber-800">{dupes.length === 1 ? nameTakenMsg(dupes[0]) : `Tên ${dupes.join(', ')} đã có trong danh sách. Thêm họ hoặc đặc điểm để phân biệt.`}</p>}
+      {dupes.length > 0 && <p className="px-8 mb-2 text-[13px] text-amber-800 dark:text-amber-400">{dupes.length === 1 ? nameTakenMsg(dupes[0]) : `Tên ${dupes.join(', ')} đã có trong danh sách. Thêm họ hoặc đặc điểm để phân biệt.`}</p>}
       <Block className="!my-3">
         <Button large rounded disabled={!names.length || busy} onClick={() => step(() => insert(names.map((n) => ({ guest_name: n }))), names).then((ok) => ok && setGuest(''))}>
           {names.length > 1 ? `Thêm ${names.length} khách` : 'Thêm khách'}
         </Button>
       </Block>
-      {err && <p role="alert" className="px-8 mt-3 text-[15px] text-red-600">{err}</p>}
+      {err && <p role="alert" className="px-8 mt-3 text-[15px] text-red-600 dark:text-red-400">{err}</p>}
     </AppSheet>
   );
 }
@@ -784,7 +784,7 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
                     {on && <IconCheck className="w-4 h-4 shrink-0" />}
                     <span className="min-w-0 leading-tight">
                       <b className="block truncate font-semibold">{c.label}</b>
-                      <span className={`block text-[13px] tabular ${on ? 'text-white/80' : 'text-black/60'}`}>{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>
+                      <span className={`block text-[13px] tabular ${on ? 'text-white/80' : 'text-black/60 dark:text-white/60'}`}>{toHHMM(c.start_min)}–{toHHMM(c.end_min)}</span>
                     </span>
                   </ChoiceButton>
                 );
@@ -811,15 +811,15 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
                   {on && <IconCheck className="w-4 h-4 shrink-0" />}
                   <span className="min-w-0 leading-tight">
                     <span className="block truncate">{r.name}</span>
-                    {r.is_guest && <span className={`block text-[13px] ${on ? 'text-white/80' : 'text-black/60'}`}>Khách</span>}
+                    {r.is_guest && <span className={`block text-[13px] ${on ? 'text-white/80' : 'text-black/60 dark:text-white/60'}`}>Khách</span>}
                   </span>
                 </ChoiceButton>
               );
             })}
           </div>
-          {err && <p role="alert" className="px-6 mt-3 text-[15px] text-red-600">{err}</p>}
+          {err && <p role="alert" className="px-6 mt-3 text-[15px] text-red-600 dark:text-red-400">{err}</p>}
           <BottomBar>
-            <p className="mb-2 text-center text-[15px] text-black/60 tabular">{here.size} người · {nTeams} đội {mode === 'double' ? 'đôi' : 'đơn'} · {nCourts} sân</p>
+            <p className="mb-2 text-center text-[15px] text-black/60 dark:text-white/60 tabular">{here.size} người · {nTeams} đội {mode === 'double' ? 'đôi' : 'đơn'} · {nCourts} sân</p>
             <Button large rounded onClick={toTeams}>Tiếp: xếp đội</Button>
           </BottomBar>
         </>
@@ -828,7 +828,7 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
           <TeamsEditor people={people} teams={teams} size={size} onChange={setTeams} footer={
             <>
               <List strong inset className="!mx-0 !mt-3 !mb-3"><ListButton onClick={() => setTeams([...teams, { members: [] }])}>Thêm đội</ListButton></List>
-              {(blocked || err) && <p role="alert" className={`mb-2 text-center text-[15px] ${err ? 'text-red-600' : 'text-black/60'}`}>{err || blocked}</p>}
+              {(blocked || err) && <p role="alert" className={`mb-2 text-center text-[15px] ${err ? 'text-red-600 dark:text-red-400' : 'text-black/60 dark:text-white/60'}`}>{err || blocked}</p>}
               <Button large rounded disabled={busy || !!blocked} onClick={() => (left.length ? setAsk(true) : start())}>
                 {busy ? 'Đang bắt đầu…' : 'Chốt đội và bắt đầu vòng đấu'}
               </Button>
@@ -843,7 +843,7 @@ function Setup({ b, prev, onCancel, onDone }: { b: Board; prev: PlayRound | null
 }
 
 /** ChoiceButton's "off" look on the grey page: white, like the rows around it. */
-const OFF = { tonalBgIos: 'bg-white active:bg-black/10', tonalTextIos: 'text-black', tonalBgMaterial: 'bg-white active:bg-black/10', tonalTextMaterial: 'text-black' };
+const OFF = { tonalBgIos: 'bg-white active:bg-black/10 dark:bg-ios-dark-surface-1 dark:active:bg-white/15', tonalTextIos: 'text-black dark:text-white/92', tonalBgMaterial: 'bg-white active:bg-black/10 dark:bg-md-dark-surface-2 dark:active:bg-white/15', tonalTextMaterial: 'text-black dark:text-white/92' };
 /** Konsta's Stepper gives its − and + no names. */
 const nameCourtStepper = (el: HTMLElement | null) => {
   const [minus, plus] = el ? Array.from(el.querySelectorAll('[role=button]')) : [];

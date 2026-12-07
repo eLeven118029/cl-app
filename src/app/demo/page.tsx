@@ -44,7 +44,7 @@ export default function Demo() {
         ) : (
           <>
             <Preloader />
-            <p className="text-black/60">Đang chuẩn bị team mẫu…</p>
+            <p className="text-black/60 dark:text-white/60">Đang chuẩn bị team mẫu…</p>
           </>
         )}
       </Block>

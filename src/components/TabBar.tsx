@@ -21,12 +21,12 @@ const TABS = [
 ];
 
 /** Forms and the close screen hide the tab bar, like iOS does for pushed editing screens. */
-const FORMS = [/^\/buoi\/moi/, /^\/vote\/moi/, /\/chot$/, /\/sua$/, /^\/team\/(san|cau|tao|link)/, /^\/toi\/ngan-hang/];
+const FORMS = [/^\/buoi\/moi/, /^\/vote\/moi/, /\/chot$/, /\/sua$/, /^\/team\/(san|cau|tao|link)/, /^\/toi\/(ngan-hang|cai-dat)/];
 export const hidesTabBar = (path: string) => FORMS.some((r) => r.test(path));
 
 /** Konsta Tabbar. "Của tôi" shows how many sessions you still owe; "Team" shows open suggestions for admins. */
 /** Darker brand green on the selected tab: brand green on the grey selection pill is 3.8:1, too low for 12px text. */
-const ACTIVE = { textActiveIos: 'text-[#085e46]', textActiveMaterial: 'text-[#085e46]' };
+const ACTIVE = { textActiveIos: 'text-[#085e46] dark:text-[#2dd49c]', textActiveMaterial: 'text-[#085e46] dark:text-[#2dd49c]' };
 
 export default function TabBar() {
   const [aiOpen, setAiOpen] = useState(false);

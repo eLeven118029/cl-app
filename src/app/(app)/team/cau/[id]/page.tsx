@@ -70,7 +70,7 @@ export default function ShuttleEdit() {
         <label className="inline-block cursor-pointer">
           {preview
             ? <img src={preview} alt="Ảnh lốc cầu" className="w-32 h-32 rounded-3xl object-cover mx-auto" />
-            : <div className="w-32 h-32 rounded-3xl bg-white flex flex-col items-center justify-center gap-1 text-[15px] text-primary mx-auto"><IconPlus className="w-8 h-8" />Thêm ảnh lốc</div>}
+            : <div className="w-32 h-32 rounded-3xl bg-white dark:bg-ios-dark-surface-1 flex flex-col items-center justify-center gap-1 text-[15px] text-primary mx-auto"><IconPlus className="w-8 h-8" />Thêm ảnh lốc</div>}
           <input type="file" accept="image/*" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
       </Block>

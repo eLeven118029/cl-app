@@ -20,7 +20,7 @@ export default function PickerRow<T extends string>({ label, value, options, onC
   return (
     <>
       <ListItem link title={label} onClick={() => setOpen(true)}
-        after={<span className={`truncate max-w-[55vw] ${current ? 'text-black/60' : 'text-black/30'}`}>{current ?? placeholder}</span>} />
+        after={<span className={`truncate max-w-[55vw] ${current ? 'text-black/60 dark:text-white/60' : 'text-black/30 dark:text-white/30'}`}>{current ?? placeholder}</span>} />
       <AppSheet opened={open} onClose={() => setOpen(false)} title={label}>
         <List strong inset dividers>
           {options.map((o) => (

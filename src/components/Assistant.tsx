@@ -14,7 +14,7 @@ export type ChatMsg = { role: 'user' | 'assistant'; text: string; nav?: Nav; ima
 
 const EXAMPLES = ['Tháng này mình đánh mấy buổi?', 'Ai còn nợ tiền mình?', 'Tạo buổi tối thứ 5 tuần này', 'Tiền làm tròn thế nào?'];
 // Konsta's received bubble (#e5e5ea) is made for a white page; the sheet is grey, so white bubbles.
-const BUBBLES = { bubbleReceivedIos: 'bg-white', bubbleReceivedMaterial: 'bg-white' };
+const BUBBLES = { bubbleReceivedIos: 'bg-white dark:bg-ios-dark-surface-1', bubbleReceivedMaterial: 'bg-white dark:bg-md-dark-surface-2' };
 const ICON = { toolbarTextIos: 'text-primary', toolbarTextMaterial: 'text-primary' };
 
 /** Konsta's Messagebar does not pass these on to its textarea. */
@@ -81,7 +81,7 @@ export default function Assistant({ opened, onClose, msgs, setMsgs }: {
           {!msgs.length && (
             <div className="mt-auto px-4 pt-4">
               <p className="text-[17px] font-semibold">Bạn cần gì?</p>
-              <p className="mt-1 text-[15px] text-black/60">Hỏi về buổi chơi, tiền, thành viên, hoặc nhờ điền sẵn.</p>
+              <p className="mt-1 text-[15px] text-black/60 dark:text-white/60">Hỏi về buổi chơi, tiền, thành viên, hoặc nhờ điền sẵn.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {EXAMPLES.map((e) => <Button key={e} tonal rounded inline className="!h-11 px-3.5" onClick={() => setText(e)}>{e}</Button>)}
               </div>
@@ -101,16 +101,16 @@ export default function Assistant({ opened, onClose, msgs, setMsgs }: {
               m.nav && m.nav.summary.length > 0 && (
                 <Card key={`${i}n`} className="!m-0 !mb-2 w-[85%]" contentWrapPadding="px-4 pt-4"
                   footer={<Button large rounded onClick={() => go(m.nav!)}>{m.nav.label} →</Button>}>
-                  {m.nav.summary.map((s, j) => <p key={j} className={`text-[15px] ${j ? 'text-black/60' : 'font-semibold'}`}>{s}</p>)}
+                  {m.nav.summary.map((s, j) => <p key={j} className={`text-[15px] ${j ? 'text-black/60 dark:text-white/60' : 'font-semibold'}`}>{s}</p>)}
                 </Card>
               ),
             ])}
             {busy && (
               <Message type="received" colors={BUBBLES} aria-live="polite"
-                text={<span className="inline-flex items-center gap-2 text-[15px] text-black/60"><Preloader className="!w-5 !h-5" />{slow ? 'Đang xem dữ liệu team…' : 'Đang nghĩ…'}</span>} />
+                text={<span className="inline-flex items-center gap-2 text-[15px] text-black/60 dark:text-white/60"><Preloader className="!w-5 !h-5" />{slow ? 'Đang xem dữ liệu team…' : 'Đang nghĩ…'}</span>} />
             )}
             {left !== null && left <= 5 && !busy && (
-              <MessagesTitle className="!text-[13px] !text-black/60">{left ? `Còn ${left} lượt hôm nay` : 'Hết lượt hôm nay, mai hỏi tiếp nhé.'}</MessagesTitle>
+              <MessagesTitle className="!text-[13px] !text-black/60 dark:text-white/60">{left ? `Còn ${left} lượt hôm nay` : 'Hết lượt hôm nay, mai hỏi tiếp nhé.'}</MessagesTitle>
             )}
           </Messages>
         </div>
@@ -119,7 +119,7 @@ export default function Assistant({ opened, onClose, msgs, setMsgs }: {
             The sheet already pads for the home indicator, so the bar drops its own safe-area padding. */}
         <div className="sticky bottom-0 z-20">
           {image && (
-            <div className="px-4 pt-2 bg-ios-light-surface">
+            <div className="px-4 pt-2 bg-ios-light-surface dark:bg-ios-dark-surface">
               <div className="relative inline-block">
                 <img src={image} alt="Ảnh sẽ gửi" className="h-20 rounded-xl" />
                 {/* 28px circle; the ::before ring makes the tap area 44px. */}

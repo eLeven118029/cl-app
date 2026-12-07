@@ -132,23 +132,23 @@ export default function VenueEdit() {
       </List>
       <input ref={photoRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden disabled={reading} onChange={(e) => { readPhoto(e.target.files?.[0]); e.target.value = ''; }} />
       {readMsg && (
-        <div role={readFail ? 'alert' : 'status'} className={`px-8 pb-2 flex items-center gap-2 text-[15px] ${readFail ? 'text-amber-800' : 'text-black/60'}`}>
+        <div role={readFail ? 'alert' : 'status'} className={`px-8 pb-2 flex items-center gap-2 text-[15px] ${readFail ? 'text-amber-800 dark:text-amber-400' : 'text-black/60 dark:text-white/60'}`}>
           <p className="flex-1">{readMsg}</p>
           {prevRows && !readFail && <Button clear inline rounded className="!h-11 px-2 shrink-0" onClick={() => { setRows(prevRows); setPrevRows(null); setReadMsg('Đã trả lại bảng giá cũ.'); }}>Hoàn tác</Button>}
         </div>
       )}
       <Block strong inset className="space-y-2 !mt-0">
         {rows.map((r, i) => (
-          <div key={i} className="space-y-2 pb-3 border-b border-black/5 last:border-0">
+          <div key={i} className="space-y-2 pb-3 border-b border-black/5 dark:border-white/10 last:border-0">
             <div className="flex items-center gap-2">
               <TimeSelect label="Từ giờ" value={r.start} onChange={(v) => set(i, 'start', v)} className="flex-1 min-w-0" />
-              <span className="text-black/60">–</span>
+              <span className="text-black/60 dark:text-white/60">–</span>
               <TimeSelect label="Đến giờ" value={r.end} onChange={(v) => set(i, 'end', v)} className="flex-1 min-w-0" />
               <IconButton danger label="Xóa khung giờ" onClick={() => setRows(rows.filter((_, j) => j !== i))}><IconTrash /></IconButton>
             </div>
-            <label className="flex items-center gap-2 text-[15px] text-black/60">
+            <label className="flex items-center gap-2 text-[15px] text-black/60 dark:text-white/60">
               Giá
-              <input inputMode="numeric" placeholder="60" value={r.price} onChange={(e) => set(i, 'price', e.target.value)} className="flex-1 ios-field !px-2.5 text-right text-black tabular" />
+              <input inputMode="numeric" placeholder="60" value={r.price} onChange={(e) => set(i, 'price', e.target.value)} className="flex-1 ios-field !px-2.5 text-right text-black dark:text-white/92 tabular" />
               nghìn/giờ
             </label>
           </div>
