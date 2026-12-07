@@ -80,17 +80,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* iOS 26 Liquid Glass Prominent (matches SwiftUI .buttonStyle(.glassProminent)):
-   Flat translucent brand fill (no inner gradient), crisp 1.5px diagonal specular rim via masked ::before
-   brightest at top-left & bottom-right arcs, and a soft brand-tinted ambient glow. iOS only. */
+/* iOS 26 Liquid Glass Prominent (matches SwiftUI .buttonStyle(.glassProminent) on light backgrounds):
+   Full-saturation solid brand fill (no grey-white bleed-through on light mode), crisp 1.25px diagonal
+   specular rim via masked ::before brightest at top-left & bottom-right arcs, and a soft brand-tinted glow. */
 .k-ios .k-glass:has(> .nav-prominent):not(:has(> .nav-prominent:disabled)),
 .k-ios .k-button.bg-primary:not(:disabled) {
   position: relative;
   isolation: isolate;
-  background-color: color-mix(in srgb, var(--color-brand-primary) 88%, transparent);
+  background-color: var(--color-brand-primary);
   background-image: none;
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow:
     inset 0 0 0 0.5px rgb(255 255 255 / 0.22),
     0 6px 20px -4px color-mix(in srgb, var(--color-brand-primary) 42%, transparent),
