@@ -10,7 +10,7 @@ const LABEL: Record<Status, string> = {
 };
 /** [background, text] per status. */
 const COLOR: Record<Status, [string, string]> = {
-  open: ['bg-primary/12 dark:bg-primary/25', 'text-primary'],
+  open: ['bg-primary/12 dark:bg-primary/25', 'text-[#0062cc] dark:text-primary'],
   locked: ['bg-orange-500/12 dark:bg-orange-400/20', 'text-orange-800 dark:text-orange-300'],
   closed: ['bg-black/6 dark:bg-white/12', 'text-black/60 dark:text-white/70'],
   cancelled: ['bg-red-600/10 dark:bg-red-500/20', 'text-red-700 dark:text-red-300'],
@@ -23,7 +23,7 @@ const POLL_LABEL: Record<PollBadge, string> = {
   expired: 'Đã qua',
 };
 const POLL_COLOR: Record<PollBadge, [string, string]> = {
-  open: ['bg-primary/12 dark:bg-primary/25', 'text-primary'],
+  open: ['bg-primary/12 dark:bg-primary/25', 'text-[#0062cc] dark:text-primary'],
   created: ['bg-indigo-500/12 dark:bg-indigo-400/20', 'text-indigo-700 dark:text-indigo-300'],
   closed: ['bg-black/6 dark:bg-white/12', 'text-black/60 dark:text-white/70'],
   expired: ['bg-black/6 dark:bg-white/12', 'text-black/60 dark:text-white/70'],

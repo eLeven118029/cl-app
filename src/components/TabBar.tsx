@@ -26,7 +26,7 @@ export const hidesTabBar = (path: string) => FORMS.some((r) => r.test(path));
 
 /** Konsta Tabbar. "Của tôi" shows how many sessions you still owe; "Team" shows open suggestions for admins. */
 /** Darker brand blue on the selected tab in light mode & lighter iOS blue in dark mode for crisp 12px contrast. */
-const ACTIVE = { textActiveIos: 'text-[#0066d6] dark:text-[#409cff]', textActiveMaterial: 'text-[#0066d6] dark:text-[#409cff]' };
+const ACTIVE = { textActiveIos: 'text-[#005ec4] dark:text-[#409cff]', textActiveMaterial: 'text-[#005ec4] dark:text-[#409cff]' };
 
 export default function TabBar() {
   const [aiOpen, setAiOpen] = useState(false);
