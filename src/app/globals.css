@@ -80,14 +80,41 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Navbar confirm action (Lưu, Tạo, Xong, Thêm): iOS 26 tints the whole glass capsule with the accent
-   colour. Konsta wraps every navbar button in a white Glass, so the Glass itself takes the tint
-   (a filled button inside it showed as two layers). */
-.k-ios .k-glass:has(> .nav-prominent) {
-  @apply bg-primary shadow-none;
+/* iOS 26 Liquid Glass Prominent for filled primary CTAs and navbar confirm actions (Lưu, Tạo, Xong, Thêm).
+   Konsta's Button fill is flat bg-primary; this adds the translucent tint, diagonal specular rim highlight
+   (like Konsta's glass-fab / SwiftUI .buttonStyle(.glassProminent)), inner gloss, and soft tinted glow. */
+.k-ios .k-glass:has(> .nav-prominent):not(:has(> .nav-prominent:disabled)),
+.k-ios .k-button.bg-primary:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-brand-primary) 86%, transparent);
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.2) 0%,
+    rgb(255 255 255 / 0.04) 45%,
+    rgb(0 0 0 / 0.06) 100%
+  );
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  box-shadow:
+    inset 1.25px 1.25px 0 0 rgb(255 255 255 / 0.65),
+    inset -1.25px -1.25px 0 0 rgb(255 255 255 / 0.32),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.28),
+    inset 0 2px 8px 0 rgb(255 255 255 / 0.22),
+    0 4px 14px -2px color-mix(in srgb, var(--color-brand-primary) 36%, transparent),
+    0 1px 3px 0 rgb(0 0 0 / 0.1);
+  transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease;
+}
+.k-ios .k-glass:has(> .nav-prominent):not(:has(> .nav-prominent:disabled)):active,
+.k-ios .k-button.bg-primary:not(:disabled):active {
+  background-color: color-mix(in srgb, var(--color-brand-primary) 92%, black 6%);
+  transform: scale(0.985);
+  box-shadow:
+    inset 1px 1px 0 0 rgb(255 255 255 / 0.5),
+    inset -1px -1px 0 0 rgb(255 255 255 / 0.24),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.22),
+    0 2px 8px -2px color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
 }
 .k-ios .k-glass:has(> .nav-prominent:disabled) {
-  @apply bg-black/10;
+  @apply bg-black/10 shadow-none;
 }
 
 /* Android (Material): Navbar buttons sit directly on the Material bar without glass pills;
