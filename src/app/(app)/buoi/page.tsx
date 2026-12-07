@@ -218,7 +218,7 @@ function PollItem({ p, fromOptions, ended, today }: { p: PollRow; fromOptions: S
       href={`/v/${p.public_token}`}
       strongTitle={false}
       title={p.title}
-      subtitle={<span className="text-black/60 tabular">{voters.size} đã vote{!ended && made ? ' · Đang mở' : ''}</span>}
+      subtitle={<span className="text-black/60 tabular">{voters.size} đã vote{!ended && made && <> · <span className="text-primary font-medium">Đang mở</span></>}</span>}
       after={<PollStatusChip status={badge} />}
     />
   );
