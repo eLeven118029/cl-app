@@ -24,7 +24,7 @@ const POLL_LABEL: Record<PollBadge, string> = {
 };
 const POLL_COLOR: Record<PollBadge, [string, string]> = {
   open: ['bg-primary/12 dark:bg-primary/25', 'text-primary'],
-  created: ['bg-sky-600/12 dark:bg-sky-400/20', 'text-sky-800 dark:text-sky-300'],
+  created: ['bg-indigo-500/12 dark:bg-indigo-400/20', 'text-indigo-700 dark:text-indigo-300'],
   closed: ['bg-black/6 dark:bg-white/12', 'text-black/60 dark:text-white/70'],
   expired: ['bg-black/6 dark:bg-white/12', 'text-black/60 dark:text-white/70'],
 };

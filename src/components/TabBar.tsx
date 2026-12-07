@@ -25,8 +25,8 @@ const FORMS = [/^\/buoi\/moi/, /^\/vote\/moi/, /\/chot$/, /\/sua$/, /^\/team\/(s
 export const hidesTabBar = (path: string) => FORMS.some((r) => r.test(path));
 
 /** Konsta Tabbar. "Của tôi" shows how many sessions you still owe; "Team" shows open suggestions for admins. */
-/** Darker brand green on the selected tab: brand green on the grey selection pill is 3.8:1, too low for 12px text. */
-const ACTIVE = { textActiveIos: 'text-[#085e46] dark:text-[#2dd49c]', textActiveMaterial: 'text-[#085e46] dark:text-[#2dd49c]' };
+/** Darker brand blue on the selected tab in light mode & lighter iOS blue in dark mode for crisp 12px contrast. */
+const ACTIVE = { textActiveIos: 'text-[#0066d6] dark:text-[#409cff]', textActiveMaterial: 'text-[#0066d6] dark:text-[#409cff]' };
 
 export default function TabBar() {
   const [aiOpen, setAiOpen] = useState(false);

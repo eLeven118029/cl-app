@@ -105,7 +105,7 @@ export function AppSheet({ opened, onClose, title, cancelLabel, action, children
   const [root, setRoot] = useState<HTMLElement | null>(null);
   useEffect(() => setRoot(document.getElementById('app-root')), []);
   const sheet = (
-    <Sheet opened={opened} onBackdropClick={onClose} colors={{ bgIos: 'bg-ios-light-surface dark:bg-ios-dark-surface', bgMaterial: 'bg-[#f4f6f5] dark:bg-md-dark-surface' }} className={`pb-safe w-full ${className} overflow-auto overscroll-contain`}>
+    <Sheet opened={opened} onBackdropClick={onClose} colors={{ bgIos: 'bg-ios-light-surface dark:bg-ios-dark-surface', bgMaterial: 'bg-[#f4f6fa] dark:bg-md-dark-surface' }} className={`pb-safe w-full ${className} overflow-auto overscroll-contain`}>
       <SheetHeader title={title} onCancel={onClose} cancelLabel={cancelLabel} action={action} />
       {children}
       <div className="h-4" />
